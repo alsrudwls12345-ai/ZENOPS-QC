@@ -1411,7 +1411,7 @@
     function updatePackingButtons(activeVal) {
       document.querySelectorAll("#packingBtnGroup .pack-check-btn").forEach(btn => {
         const v = btn.getAttribute("data-val");
-        if (v === activeVal) btn.className = `pack-check-btn py-2 px-2 rounded-lg text-xs font-bold border shadow-xs transition ${v === "포장 완료" ? "border-sky-300 bg-sky-50 text-blue-700" : v === "포장 미완료" ? "border-slate-400 bg-slate-100 text-slate-800" : "border-slate-300 bg-white text-slate-600"}`;
+        if (v === activeVal) btn.className = `pack-check-btn py-2 px-2 rounded-lg text-xs font-bold border shadow-sm transition ${v === "포장 완료" ? "border-blue-600 bg-blue-600 text-white" : v === "포장 미완료" ? "border-amber-500 bg-amber-500 text-white" : "border-slate-600 bg-slate-600 text-white"}`;
         else btn.className = "pack-check-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 transition";
       });
     }
@@ -1424,7 +1424,7 @@
     function updatePhotoStatusButtons(activeVal) {
       document.querySelectorAll("#photoStatusBtnGroup .photo-check-btn").forEach(btn => {
         const v = btn.getAttribute("data-val");
-        if (v === activeVal) btn.className = `photo-check-btn py-2 px-2 rounded-lg text-xs font-bold border shadow-xs transition ${v === "사진 업데이트 완료" ? "border-sky-300 bg-sky-50 text-blue-700" : v === "사진 미완료" ? "border-slate-400 bg-slate-100 text-slate-800" : "border-slate-300 bg-white text-slate-600"}`;
+        if (v === activeVal) btn.className = `photo-check-btn py-2 px-2 rounded-lg text-xs font-bold border shadow-sm transition ${v === "사진 업데이트 완료" ? "border-blue-600 bg-blue-600 text-white" : v === "사진 미완료" ? "border-amber-500 bg-amber-500 text-white" : "border-slate-600 bg-slate-600 text-white"}`;
         else btn.className = "photo-check-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 transition";
       });
     }
@@ -1504,8 +1504,13 @@
     function updateDocCheckButtons(gid, active) {
       document.querySelectorAll(`#${gid} .doc-check-btn`).forEach(btn => {
         const v = btn.getAttribute("data-val");
-        if (v === active) btn.className = `doc-check-btn py-2 px-2 rounded-lg text-xs font-bold border shadow-xs transition ${(v.includes("완료") || v.includes("있음")) ? "border-sky-300 bg-sky-50 text-blue-700" : (v.includes("미완료") || v.includes("대기")) ? "border-slate-400 bg-slate-100 text-slate-800" : "border-slate-300 bg-white text-slate-600"}`;
-        else btn.className = "doc-check-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 transition";
+        if (v === active) {
+          const isDone = (v === "성적서 완료" || v === "코팅데이터 있음");
+          const isPending = (v === "성적서 미완료" || v === "코팅데이터 대기");
+          btn.className = `doc-check-btn py-2 px-2 rounded-lg text-xs font-bold border shadow-sm transition ${isDone ? "border-blue-600 bg-blue-600 text-white" : isPending ? "border-amber-500 bg-amber-500 text-white" : "border-slate-600 bg-slate-600 text-white"}`;
+        } else {
+          btn.className = "doc-check-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 transition";
+        }
       });
     }
 
@@ -3198,4 +3203,4 @@
   </script>
 </body>
 </html>
-코드에서 처리 및 분석됨
+Resolving optical inspection filter button highlight colors
