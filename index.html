@@ -2030,7 +2030,7 @@
       requestCloseModal("detailModal"); showToast("업무 이력과 첨부 사진이 모두 삭제되었습니다.");
     };
 
-    function buildPhotoFilename(r, i) { const w = (r?.workNo || "ZENOPS").replace(/[^a-zA-Z0-9-_]/g, ""), l = (r?.lotNo || r?.partNo || "").replace(/[^a-zA-Z0-9-_]/g, ""); return l ? `${w}_${l}_${i + 1}.jpg` : `${w}_${i + 1}.jpg`; }
+    function buildPhotoFilename(r, i) { return `사진${i + 1}.jpg`; }
     function fallbackBrowserDownload(blobOrUrl, fn) {
       const isBlob = blobOrUrl instanceof Blob;
       const url = isBlob ? URL.createObjectURL(blobOrUrl) : blobOrUrl;
@@ -2973,3 +2973,4 @@
   </script>
 </body>
 </html>
+분석 중
