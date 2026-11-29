@@ -55,6 +55,8 @@
     body.theme-dark .bg-purple-50, body.theme-dark .bg-purple-50\/70, body.theme-dark .bg-purple-50\/60 { background-color: #131e32 !important; }
     body.theme-dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: #1e293b !important; }
     body.theme-dark tr:hover { background-color: #17253d !important; }
+    body.theme-dark .photo-mark-done { color: #60a5fa !important; }
+    body.theme-dark .photo-mark-miss { color: #fb7185 !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -158,12 +160,12 @@
       </div>
 
       <div class="hidden md:block bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="w-full">
-          <table class="w-full table-fixed text-left border-collapse">
+        <div class="w-full overflow-x-auto">
+          <table class="w-full min-w-[1220px] table-fixed text-left border-collapse">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
-                <th class="py-2.5 px-2.5 w-[9%]">작업 · 완료일</th><th class="py-2.5 px-2.5 w-[13%]">관리번호 · 업체명</th><th class="py-2.5 px-2.5 w-[15%]">제품명 · 품번</th><th class="py-2.5 px-2 w-[10%]">업무 분류</th>
-                <th class="py-2.5 px-2.5 w-[18%]">업무 제목 / 수량 · 재입고</th><th class="py-2.5 px-2.5 w-[19%]">서류 · 포장 · 사진</th><th class="py-2.5 px-2 w-[8%]">검사 / 포장</th><th class="py-2.5 px-1.5 w-[4%] text-center">첨부</th><th class="py-2.5 px-2 w-[4%] text-center">상태</th>
+                <th class="py-2.5 px-2.5 w-[8.5%]">작업 · 완료일</th><th class="py-2.5 px-2.5 w-[11.5%]">관리번호 · 업체명</th><th class="py-2.5 px-2.5 w-[13.5%]">제품명 · 품번</th><th class="py-2.5 px-2 w-[9.5%]">업무 분류</th>
+                <th class="py-2.5 px-2.5 w-[16%]">업무 제목 / 수량 · 재입고</th><th class="py-2.5 px-2.5 w-[16%]">서류 · 포장 · 사진</th><th class="py-2.5 px-1.5 w-[5.5%] text-center whitespace-nowrap">사진 업데이트</th><th class="py-2.5 px-2 w-[8%]">검사 / 포장</th><th class="py-2.5 px-1.5 w-[4%] text-center">첨부</th><th class="py-2.5 px-2 w-[7.5%] text-center">상태</th>
               </tr>
             </thead>
             <tbody id="desktopTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
@@ -1540,6 +1542,16 @@
       return b.length > 0 ? `<div class="flex flex-wrap gap-1">${b.join("")}</div>` : `<span class="text-slate-400 text-xs">-</span>`;
     }
 
+    function renderPhotoUpdateMark(r) {
+      if (r.photoUpdateStatus === "사진 업데이트 완료") {
+        return `<span title="사진 업데이트 완료" class="photo-mark-done inline-flex items-center justify-center text-xs font-semibold text-blue-700 leading-none select-none">✓</span>`;
+      }
+      if (r.photoUpdateStatus === "사진 미완료") {
+        return `<span title="사진 미완료" class="photo-mark-miss inline-flex items-center justify-center text-xs font-semibold text-rose-600 leading-none select-none">✕</span>`;
+      }
+      return "";
+    }
+
     function getChildRecords(parentId) {
       return records
         .filter(c => c.parentRecordId === parentId)
@@ -1689,7 +1701,7 @@
 
           const baseStock = toNum(r.qtyStock), childStock = children.reduce((s, c) => s + toNum(c.qtyStock), 0);
           const baseDeliv = toNum(r.qtyDelivered), childDeliv = children.reduce((s, c) => s + toNum(c.qtyDelivered), 0);
-          const subRowsHtml = (isExp && children.length > 0) ? `<tr class="bg-indigo-50/40 border-b border-indigo-100"><td colspan="9" class="py-2.5 px-4">
+          const subRowsHtml = (isExp && children.length > 0) ? `<tr class="bg-indigo-50/40 border-b border-indigo-100"><td colspan="10" class="py-2.5 px-4">
             <div class="bg-white rounded-xl border border-indigo-200/80 p-3 space-y-2 shadow-sm">
               <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-slate-100 text-xs">
                 <span class="font-extrabold text-indigo-900">🔄 재연마 · 재가공 재입고 이력 (${children.length}차분)</span>
@@ -1713,7 +1725,7 @@
             </div>
           </td></tr>` : "";
 
-          return `<tr onclick="openDetailModal('${r.id}')" class="hover:bg-purple-50/50 cursor-pointer transition align-middle"><td class="py-2.5 px-2.5"><div class="font-bold text-slate-800">${esc(r.workDate)}</div>${r.completedDate ? `<div class="text-[11px] font-bold text-emerald-700 mt-0.5">완료: ${esc(r.completedDate)}</div>` : `<div class="text-[10px] font-mono text-slate-400 truncate mt-0.5">${esc(r.workNo)}</div>`}</td><td class="py-2.5 px-2.5 break-words">${r.lotNo || orgLine ? `<div class="font-bold text-indigo-700 leading-snug">${esc(r.lotNo || "-")}</div><div class="text-slate-600 mt-0.5 truncate" title="${esc(orgLine)}">${esc(orgLine || "-")}</div>` : `<span class="text-slate-400">-</span>`}</td><td class="py-2.5 px-2.5">${r.productName || r.partNo ? `<div class="font-semibold text-slate-800 truncate" title="${esc(r.productName || "")}">${esc(r.productName || "-")}</div><div class="text-slate-500 truncate mt-0.5" title="${esc(r.partNo || "")}">${esc(r.partNo || "-")}</div>` : `<span class="text-slate-400">-</span>`}</td><td class="py-2.5 px-2"><span class="inline-block text-[11px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 leading-tight break-words">${esc(normalizeCategory(r.category))}</span></td><td class="py-2.5 px-2.5"><div class="font-bold text-slate-900 truncate" title="${esc(r.title)}">${esc(r.title)}</div><div class="text-[11px] ${ql ? "text-purple-800 font-semibold" : "text-slate-500"} truncate mt-0.5" title="${esc(sub)}">${esc(sub)}</div>${actionBtns}</td><td class="py-2.5 px-2.5">${renderDocAndPackingBadges(r)}${r.packingNote ? `<div class="text-[11px] text-teal-800 truncate mt-1" title="${esc(r.packingNote)}">📝 ${esc(r.packingNote)}</div>` : ""}</td><td class="py-2.5 px-2"><div class="font-bold truncate ${r.worker === "작업예정" ? "text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded inline-block" : "text-slate-700"}">${r.worker === "작업예정" ? "🗓️ 작업예정" : `검사: ${esc(r.worker)}`}</div>${r.packer ? `<div class="text-teal-700 font-semibold truncate mt-0.5">포장: ${esc(r.packer)}</div>` : ""}</td><td class="py-2.5 px-1.5 text-center text-[11px] text-slate-500">${pCnt > 0 ? `<div>📷${pCnt}</div>` : ""}${(r.files?.length || 0) > 0 ? `<div>📎${r.files.length}</div>` : ""}${!(pCnt || r.files?.length) ? "-" : ""}</td><td class="py-2.5 px-1.5 text-center"><div class="flex flex-col items-center">${statusBadge(r.status)}${renderStockTransferBtn(r)}</div></td></tr>${subRowsHtml}`;
+          return `<tr onclick="openDetailModal('${r.id}')" class="hover:bg-purple-50/50 cursor-pointer transition align-middle"><td class="py-2.5 px-2.5"><div class="font-bold text-slate-800">${esc(r.workDate)}</div>${r.completedDate ? `<div class="text-[11px] font-bold text-emerald-700 mt-0.5">완료: ${esc(r.completedDate)}</div>` : `<div class="text-[10px] font-mono text-slate-400 truncate mt-0.5">${esc(r.workNo)}</div>`}</td><td class="py-2.5 px-2.5 break-words">${r.lotNo || orgLine ? `<div class="font-bold text-indigo-700 leading-snug">${esc(r.lotNo || "-")}</div><div class="text-slate-600 mt-0.5 truncate" title="${esc(orgLine)}">${esc(orgLine || "-")}</div>` : `<span class="text-slate-400">-</span>`}</td><td class="py-2.5 px-2.5">${r.productName || r.partNo ? `<div class="font-semibold text-slate-800 truncate" title="${esc(r.productName || "")}">${esc(r.productName || "-")}</div><div class="text-slate-500 truncate mt-0.5" title="${esc(r.partNo || "")}">${esc(r.partNo || "-")}</div>` : `<span class="text-slate-400">-</span>`}</td><td class="py-2.5 px-2"><span class="inline-block text-[11px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 leading-tight break-words">${esc(normalizeCategory(r.category))}</span></td><td class="py-2.5 px-2.5"><div class="font-bold text-slate-900 truncate" title="${esc(r.title)}">${esc(r.title)}</div><div class="text-[11px] ${ql ? "text-purple-800 font-semibold" : "text-slate-500"} truncate mt-0.5" title="${esc(sub)}">${esc(sub)}</div>${actionBtns}</td><td class="py-2.5 px-2.5">${renderDocAndPackingBadges(r)}${r.packingNote ? `<div class="text-[11px] text-teal-800 truncate mt-1" title="${esc(r.packingNote)}">📝 ${esc(r.packingNote)}</div>` : ""}</td><td class="py-2.5 px-1.5 text-center">${renderPhotoUpdateMark(r)}</td><td class="py-2.5 px-2"><div class="font-bold truncate ${r.worker === "작업예정" ? "text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded inline-block" : "text-slate-700"}">${r.worker === "작업예정" ? "🗓️ 작업예정" : `검사: ${esc(r.worker)}`}</div>${r.packer ? `<div class="text-teal-700 font-semibold truncate mt-0.5">포장: ${esc(r.packer)}</div>` : ""}</td><td class="py-2.5 px-1.5 text-center text-[11px] text-slate-500">${pCnt > 0 ? `<div>📷${pCnt}</div>` : ""}${(r.files?.length || 0) > 0 ? `<div>📎${r.files.length}</div>` : ""}${!(pCnt || r.files?.length) ? "-" : ""}</td><td class="py-2.5 px-2 text-center"><div class="flex flex-col items-center gap-0.5">${statusBadge(r.status)}${renderStockTransferBtn(r)}</div></td></tr>${subRowsHtml}`;
         }).join("");
 
         mobileList.innerHTML = filtered.map(r => {
@@ -1752,9 +1764,9 @@
       if (stk <= 0) return "";
       const done = Boolean(r.stockTransferred);
       if (done) {
-        return `<button type="button" onclick="event.stopPropagation(); toggleStockTransfer('${r.id}')" title="클릭 시 재고 이관완료 해제" class="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-sky-100 text-sky-800 border border-sky-300 hover:bg-sky-200 transition whitespace-nowrap"><span>☑</span><span>재고 이관완료</span></button>`;
+        return `<button type="button" onclick="event.stopPropagation(); toggleStockTransfer('${r.id}')" title="클릭 시 재고 이관완료 해제" class="mt-0.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-sky-100 text-sky-800 border border-sky-300 hover:bg-sky-200 transition whitespace-nowrap"><span>☑</span><span>재고 이관완료</span></button>`;
       }
-      return `<button type="button" onclick="event.stopPropagation(); toggleStockTransfer('${r.id}')" title="생산관리부서로 재고 ${stk}ea 이관 완료 체크" class="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition whitespace-nowrap"><span>☐</span><span>재고 이관</span></button>`;
+      return `<button type="button" onclick="event.stopPropagation(); toggleStockTransfer('${r.id}')" title="생산관리부서로 재고 ${stk}ea 이관 완료 체크" class="mt-0.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition whitespace-nowrap"><span>☐</span><span>재고 이관</span></button>`;
     }
 
     window.toggleStockTransfer = async function (recordId) {
@@ -3203,4 +3215,4 @@
   </script>
 </body>
 </html>
-Resolving optical inspection filter button highlight colors
+Updating column configurations
