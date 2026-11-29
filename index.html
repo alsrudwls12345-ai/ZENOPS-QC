@@ -689,12 +689,12 @@
     </div>
   </div>
 
-  <!-- 오클릭 방지 2단계 삭제 확인 모달 -->
+  <!-- 오클릭 방지 2단계 삭제 확인 모달 (비밀번호 인증) -->
   <div id="deleteConfirmModal" class="hidden fixed inset-0 z-[80] modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 text-center space-y-4 animate-fade">
-      <div class="w-11 h-11 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-xl font-bold">🗑</div>
-      <div><h4 class="text-base font-extrabold text-slate-900">업무 이력을 정말 삭제할까요?</h4><p class="text-xs text-slate-500 mt-1">삭제된 데이터와 첨부 사진은 복구할 수 없습니다.<br/>아래 입력칸에 <strong class="text-rose-600">삭제</strong> 두 글자를 입력해 주세요.</p></div>
-      <input type="text" id="deleteConfirmInput" placeholder="여기에 '삭제' 입력" class="w-full text-center text-sm font-bold border border-slate-300 rounded-xl py-2.5 px-3 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+      <div class="w-11 h-11 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mx-auto text-xl font-bold">🔒</div>
+      <div><h4 class="text-base font-extrabold text-slate-900">업무 이력을 정말 삭제할까요?</h4><p class="text-xs text-slate-500 mt-1">삭제된 데이터와 첨부 사진은 복구할 수 없습니다.<br/>삭제하려면 <strong class="text-rose-600">접속 비밀번호(PIN)</strong>를 입력해 주세요.</p></div>
+      <input type="password" id="deleteConfirmInput" placeholder="비밀번호(PIN) 입력" class="w-full text-center text-sm tracking-widest font-bold border border-slate-300 rounded-xl py-2.5 px-3 focus:outline-none focus:ring-2 focus:ring-rose-500" onkeydown="if(event.key==='Enter') executeConfirmedDelete()" />
       <div class="grid grid-cols-2 gap-2 pt-1">
         <button type="button" onclick="closeDeleteConfirm()" class="py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">취소</button>
         <button type="button" onclick="executeConfirmedDelete()" class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow">영구 삭제 실행</button>
@@ -1268,16 +1268,19 @@
     let sharedPinCfg = { enabled: false, pin: "0000" };
     let pinUnsubscribe = null;
 
-    function getPinCfg() {
+    function readLocalPinCfg() {
       try {
-        const local = JSON.parse(localStorage.getItem(PIN_CFG_KEY));
-        return local || sharedPinCfg || { enabled: false, pin: "0000" };
+        return JSON.parse(localStorage.getItem(PIN_CFG_KEY)) || null;
       } catch {
-        return sharedPinCfg || { enabled: false, pin: "0000" };
+        return null;
       }
     }
 
-    function applyPinStateToUI(cfg) {
+    function getPinCfg() {
+      return sharedPinCfg || readLocalPinCfg() || { enabled: false, pin: "0000" };
+    }
+
+    function applyPinStateToUI(cfg, options = {}) {
       const safeCfg = {
         enabled: Boolean(cfg && cfg.enabled),
         pin: (cfg && String(cfg.pin || "").trim()) || "0000"
@@ -1294,6 +1297,10 @@
       const overlay = document.getElementById("pinLockOverlay");
       if (lockBtn) lockBtn.classList.toggle("hidden", !safeCfg.enabled);
 
+      if (options.forceLock && safeCfg.enabled) {
+        sessionStorage.removeItem("zenops_unlocked");
+      }
+
       if (safeCfg.enabled) {
         if (sessionStorage.getItem("zenops_unlocked") !== "true" && overlay) {
           overlay.classList.remove("hidden");
@@ -1305,7 +1312,8 @@
     }
 
     function checkPinLockOnLoad() {
-      applyPinStateToUI(getPinCfg());
+      const local = readLocalPinCfg();
+      if (local) applyPinStateToUI(local);
     }
 
     function subscribeSharedPinConfig() {
@@ -1315,18 +1323,16 @@
         pinUnsubscribe = onSnapshot(ref, snap => {
           if (snap.exists()) {
             const data = snap.data() || {};
-            const prevCfg = getPinCfg();
+            const prev = sharedPinCfg || readLocalPinCfg() || { enabled: false, pin: "0000" };
             const nextCfg = {
               enabled: Boolean(data.enabled),
               pin: (data.pin && String(data.pin).trim()) || "0000"
             };
-            if (prevCfg.pin !== nextCfg.pin || (!prevCfg.enabled && nextCfg.enabled)) {
-              sessionStorage.removeItem("zenops_unlocked");
-            }
-            applyPinStateToUI(nextCfg);
+            const changedFromCloud = (prev.pin !== nextCfg.pin) || (prev.enabled !== nextCfg.enabled && nextCfg.enabled);
+            applyPinStateToUI(nextCfg, { forceLock: changedFromCloud });
           } else {
-            const localCfg = getPinCfg();
-            if (localCfg.enabled) {
+            const localCfg = readLocalPinCfg();
+            if (localCfg && localCfg.enabled) {
               setDoc(ref, { enabled: localCfg.enabled, pin: localCfg.pin, updatedAt: Date.now() }).catch(() => {});
             }
           }
@@ -1355,8 +1361,8 @@
       const enabled = document.getElementById("pinEnabledCheck").checked;
       const pin = document.getElementById("newPinInput").value.trim() || "0000";
       const nextCfg = { enabled, pin };
-      applyPinStateToUI(nextCfg);
       if (enabled) sessionStorage.setItem("zenops_unlocked", "true");
+      applyPinStateToUI(nextCfg);
       if (db) {
         try {
           const ref = doc(db, SHARED_PIN_DOC_REF_PATH[0], SHARED_PIN_DOC_REF_PATH[1]);
@@ -1364,7 +1370,7 @@
           showToast("PC·모바일 공용 PIN 설정이 클라우드에 동기화되었습니다.");
           return;
         } catch (err) {
-          alert("클라우드 PIN 저장 중 오류(로컬 저장은 완료): " + err.message);
+          alert("클라우드 PIN 저장 중 오류(Firestore 규칙 또는 네트워크를 확인해 주세요): " + err.message);
           return;
         }
       }
@@ -2109,10 +2115,12 @@
       }
     };
 
-    window.openDeleteConfirm = () => { document.getElementById("deleteConfirmInput").value = ""; document.getElementById("deleteConfirmModal").classList.remove("hidden"); pushModalHistory("deleteConfirmModal"); };
+    window.openDeleteConfirm = () => { document.getElementById("deleteConfirmInput").value = ""; document.getElementById("deleteConfirmModal").classList.remove("hidden"); pushModalHistory("deleteConfirmModal"); setTimeout(() => document.getElementById("deleteConfirmInput")?.focus(), 50); };
     window.closeDeleteConfirm = () => requestCloseModal("deleteConfirmModal");
     window.executeConfirmedDelete = async function () {
-      if (document.getElementById("deleteConfirmInput").value.trim() !== "삭제") { alert("삭제를 진행하려면 입력칸에 '삭제' 두 글자를 정확히 입력해 주세요."); return; }
+      const cfg = getPinCfg();
+      const expectedPin = (cfg && String(cfg.pin || "").trim()) || "0000";
+      if (document.getElementById("deleteConfirmInput").value.trim() !== expectedPin) { alert("삭제 비밀번호(PIN)가 일치하지 않습니다."); document.getElementById("deleteConfirmInput")?.focus(); return; }
       requestCloseModal("deleteConfirmModal"); if (!selectedRecordId) return;
       if (db) {
         try { const snap = await getDocs(collection(db, "zenops_quality_records", selectedRecordId, "photos")); for (const d of snap.docs) await deleteDoc(d.ref); } catch {}
@@ -3064,4 +3072,4 @@
   </script>
 </body>
 </html>
-코드에서 처리 및 분석됨
+분석 중
