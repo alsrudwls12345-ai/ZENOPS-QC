@@ -84,6 +84,9 @@
       </div>
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button onclick="cycleTheme()" id="themeToggleBtn" title="화면 디자인 테마 변경" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-cyan-300 transition"><span>🎨</span><span id="themeLabel" class="hidden md:inline">퍼플 기본</span></button>
+        <button onclick="selectPcBaseFolder()" id="pcFolderStatusBtn" title="PC 자동 저장 기준 폴더 선택 (기준폴더 > 오늘날짜 > 관리번호_고객사)" class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
+          <span>📁</span><span id="pcFolderChipLabel">PC폴더 미지정</span>
+        </button>
         <button onclick="openSettingsModal()" id="syncStatusBtn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium transition">
           <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span id="syncLabel" class="hidden sm:inline">실시간 연동</span>
           <span id="headerStorageChip" class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-700 text-emerald-300 font-bold">0 MB / 1GB</span><span class="text-slate-400">⚙</span>
@@ -558,6 +561,7 @@
         <button onclick="openDeleteConfirm()" class="px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">이력 삭제...</button>
         <div class="flex flex-wrap gap-2">
           <button id="detailReworkBtn" onclick="triggerReworkFromDetail()" class="hidden px-3.5 py-2.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm">+ 재입고 추가등록</button>
+          <button id="detailSaveFolderBtn" onclick="saveAllRecordAssetsToPcFolder()" title="기준폴더 > 오늘날짜 > 관리번호_고객사 폴더에 사진·성적서·첨부파일 일괄 저장" class="hidden md:inline-flex items-center gap-1 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">📁 PC 폴더 일괄 저장</button>
           <button id="detailCertBtn" onclick="openCertModalFromDetail()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-700 hover:bg-indigo-800 text-white shadow-sm transition">📄 성적서 발행</button>
           <button onclick="editCurrentRecord()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white shadow-sm">✏️ 수정하기</button>
           <button onclick="requestCloseModal('detailModal')" class="px-5 py-2.5 rounded-xl text-xs font-bold border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 shadow-sm">닫기</button>
@@ -725,6 +729,17 @@
         <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 space-y-1">
           <div class="font-bold text-emerald-900 flex items-center justify-between text-xs"><span>📅 구글 캘린더 & 클라우드 실시간 연동</span><span class="text-[11px] px-2 py-0.5 rounded bg-emerald-200 text-emerald-900 font-bold">연결 완료</span></div>
           <p class="text-[11px] text-emerald-800 leading-relaxed">구글 캘린더 앱 스크립트 브릿지와 Firestore DB가 내장되어 팀원 전원에게 실시간 동기화됩니다.</p>
+        </div>
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold text-slate-900 text-xs">📁 PC 자동 폴더 저장 설정 (Chrome · Edge 전용)</span>
+            <span id="pcFolderModalBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-600">미지정</span>
+          </div>
+          <p class="text-[11px] text-slate-600 leading-relaxed">기준 폴더(예: <strong>ZENOPS_품질이력시스템</strong>)를 1회 선택해 두면, 사진·성적서·첨부파일 다운로드 시 <strong>[기준폴더 &gt; 당일날짜(YYYYMMDD) &gt; 관리번호_고객사]</strong> 하위 폴더가 자동 생성되어 저장됩니다.</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="selectPcBaseFolder()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition">📂 기준 폴더 선택 / 변경</button>
+            <button type="button" id="pcFolderClearBtn" onclick="clearPcBaseFolder()" class="hidden px-3 py-1.5 rounded-lg bg-white hover:bg-rose-50 border border-slate-300 text-slate-700 hover:text-rose-600 text-xs font-bold transition">해제 (일반 다운로드)</button>
+          </div>
         </div>
         <div class="pt-1 space-y-2">
           <div class="font-bold text-slate-900 text-xs">사내 접속 보안 PIN 잠금 (선택 사항)</div>
@@ -1984,7 +1999,7 @@
         </div>
       </div>` : "";
 
-      const filesHtml = (r.files && r.files.length > 0) ? `<div><div class="text-xs font-bold text-slate-700 mb-2">📎 연결된 성적서 / 데이터 파일 (${r.files.length}건)</div><div class="space-y-1.5">${r.files.map(f => `<div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 text-xs"><span class="font-medium text-slate-800 truncate">${esc(f.name)} <span class="text-slate-400">(${esc(f.size)})</span></span>${f.dataUrl ? `<a href="${f.dataUrl}" download="${esc(f.name)}" class="text-purple-700 font-bold shrink-0 ml-2">다운로드</a>` : `<span class="text-slate-400 text-[11px]">파일명 기록됨</span>`}</div>`).join("")}</div></div>` : "";
+      const filesHtml = (r.files && r.files.length > 0) ? `<div><div class="text-xs font-bold text-slate-700 mb-2">📎 연결된 성적서 / 데이터 파일 (${r.files.length}건)</div><div class="space-y-1.5">${r.files.map((f, fIdx) => `<div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 text-xs"><span class="font-medium text-slate-800 truncate">${esc(f.name)} <span class="text-slate-400">(${esc(f.size)})</span></span>${f.dataUrl ? `<button type="button" onclick="downloadRecordFileAt(${fIdx})" class="text-blue-700 hover:underline font-bold shrink-0 ml-2">다운로드</button>` : `<span class="text-slate-400 text-[11px]">파일명 기록됨</span>`}</div>`).join("")}</div></div>` : "";
       const packBadgeText = r.packingStatus === "포장 완료" ? `<strong class="text-teal-700">📦 포장 완료</strong>` : r.packingStatus === "포장 미완료" ? `<strong class="text-amber-700">⏳ 포장 미완료</strong>` : `<strong class="text-slate-500">해당없음</strong>`;
       const photoUpdateText = r.photoUpdateStatus === "사진 업데이트 완료" ? `<strong class="text-emerald-700">📷 사진 업데이트 완료</strong>` : r.photoUpdateStatus === "사진 미완료" ? `<strong class="text-amber-700">⏳ 사진 미완료</strong>` : `<strong class="text-slate-500">해당없음</strong>`;
       const certBtnEl = document.getElementById("detailCertBtn");
@@ -2016,14 +2031,47 @@
     };
 
     function buildPhotoFilename(r, i) { const w = (r?.workNo || "ZENOPS").replace(/[^a-zA-Z0-9-_]/g, ""), l = (r?.lotNo || r?.partNo || "").replace(/[^a-zA-Z0-9-_]/g, ""); return l ? `${w}_${l}_${i + 1}.jpg` : `${w}_${i + 1}.jpg`; }
-    function triggerImageDownload(src, fn) { const a = document.createElement("a"); a.href = src; a.download = fn; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
-    window.downloadPhotoAt = async i => { const r = records.find(x => x.id === selectedRecordId); if (!r) return; const p = await loadRecordPhotos(r); if (p[i]) triggerImageDownload(p[i], buildPhotoFilename(r, i)); };
-    window.downloadAllRecordPhotos = async () => { const r = records.find(x => x.id === selectedRecordId); if (!r) return; const p = await loadRecordPhotos(r); p.forEach((src, i) => setTimeout(() => triggerImageDownload(src, buildPhotoFilename(r, i)), i * 250)); };
+    function fallbackBrowserDownload(blobOrUrl, fn) {
+      const isBlob = blobOrUrl instanceof Blob;
+      const url = isBlob ? URL.createObjectURL(blobOrUrl) : blobOrUrl;
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fn;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      if (isBlob) setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+    window.downloadPhotoAt = async i => {
+      const r = records.find(x => x.id === selectedRecordId); if (!r) return;
+      const p = await loadRecordPhotos(r);
+      if (p[i]) await saveFileWithAutoFolder(p[i], buildPhotoFilename(r, i), r, true);
+    };
+    window.downloadAllRecordPhotos = async () => {
+      const r = records.find(x => x.id === selectedRecordId); if (!r) return;
+      const p = await loadRecordPhotos(r);
+      if (!p.length) return;
+      if (pcBaseDirHandle) {
+        let saved = 0;
+        for (let i = 0; i < p.length; i++) {
+          const ok = await saveFileWithAutoFolder(p[i], buildPhotoFilename(r, i), r, false);
+          if (ok) saved++;
+        }
+        if (saved > 0) showToast(`📁 ${buildAutoFolderPathText(r)} 폴더에 사진 ${saved}장 저장 완료`);
+      } else {
+        p.forEach((src, i) => setTimeout(() => fallbackBrowserDownload(src, buildPhotoFilename(r, i)), i * 250));
+      }
+    };
+    window.downloadRecordFileAt = async idx => {
+      const r = records.find(x => x.id === selectedRecordId); if (!r) return;
+      const f = (r.files || [])[idx];
+      if (f && f.dataUrl) await saveFileWithAutoFolder(f.dataUrl, f.name, r, true);
+    };
 
     window.openLightbox = async i => { const r = records.find(x => x.id === selectedRecordId); if (!r) return; const p = await loadRecordPhotos(r); if (!p.length) return; lightboxPhotos = p; lightboxIndex = i; updateLightboxView(); document.getElementById("lightboxModal").classList.remove("hidden"); pushModalHistory("lightboxModal"); };
     function updateLightboxView() { resetLightboxZoom(); document.getElementById("lightboxImg").src = lightboxPhotos[lightboxIndex]; document.getElementById("lightboxCounter").textContent = `${lightboxIndex + 1} / ${lightboxPhotos.length}`; const m = lightboxPhotos.length > 1; document.getElementById("lightboxPrevBtn").style.visibility = m ? "visible" : "hidden"; document.getElementById("lightboxNextBtn").style.visibility = m ? "visible" : "hidden"; document.getElementById("lightboxMobileNav").style.display = m ? "" : "none"; }
     window.navigateLightbox = d => { if (lightboxPhotos.length) { lightboxIndex = (lightboxIndex + d + lightboxPhotos.length) % lightboxPhotos.length; updateLightboxView(); } };
-    window.downloadCurrentLightboxPhoto = () => { const r = records.find(x => x.id === selectedRecordId); if (lightboxPhotos[lightboxIndex]) triggerImageDownload(lightboxPhotos[lightboxIndex], buildPhotoFilename(r, lightboxIndex)); };
+    window.downloadCurrentLightboxPhoto = async () => { const r = records.find(x => x.id === selectedRecordId); if (lightboxPhotos[lightboxIndex]) await saveFileWithAutoFolder(lightboxPhotos[lightboxIndex], buildPhotoFilename(r, lightboxIndex), r, true); };
     window.closeLightboxBackdrop = e => { if (e.target.id === "lightboxModal") requestCloseModal("lightboxModal"); };
     window.editCurrentRecord = () => { const r = records.find(x => x.id === selectedRecordId); requestCloseModal("detailModal"); if (r) setTimeout(() => openFormModal(r), 50); };
     window.openSettingsModal = () => { updateStorageUI(); document.getElementById("settingsModal").classList.remove("hidden"); pushModalHistory("settingsModal"); };
@@ -2349,16 +2397,10 @@
       return client ? `Certificate_${base}_${client}.docx` : `Certificate_${base}.docx`;
     }
 
-    async function triggerCertDocxDownload(certData) {
+    async function triggerCertDocxDownload(certData, recordObj = null, showNotice = true) {
       const blob = await generateCertDocxBlob(certData);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = buildCertDocxFilename(certData);
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      const rec = recordObj || records.find(x => x.id === (document.getElementById("certRecordId")?.value || selectedRecordId)) || null;
+      await saveFileWithAutoFolder(blob, buildCertDocxFilename(certData), rec, showNotice);
     }
 
     window.saveCertificateToRecord = async function (alsoDownload = true) {
@@ -2387,7 +2429,7 @@
         renderAll();
 
         if (alsoDownload) {
-          await triggerCertDocxDownload(certData);
+          await triggerCertDocxDownload(certData, updated, false);
         }
 
         requestCloseModal("certModal");
@@ -2415,7 +2457,7 @@
       const r = records.find(x => x.id === recordId);
       if (!r || !r.certificateData) return;
       try {
-        await triggerCertDocxDownload(r.certificateData);
+        await triggerCertDocxDownload(r.certificateData, r, true);
         showToast("저장된 Word(.docx) 성적서를 다운로드했습니다.");
       } catch (err) {
         alert("성적서 다운로드 오류: " + err.message);
@@ -2702,9 +2744,232 @@
       </div>`;
     }
 
+
+    // ========================================================
+    // PC 지정 폴더 자동 저장 (기준폴더 > 당일날짜 YYYYMMDD > 관리번호_고객사)
+    // ========================================================
+    const PC_HANDLE_DB = "zenops_pc_fs_db";
+    const PC_HANDLE_STORE = "handles";
+    const PC_HANDLE_KEY = "baseDirHandle";
+    let pcBaseDirHandle = null;
+
+    function openHandleIdb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("IndexedDB 미지원"));
+        const req = indexedDB.open(PC_HANDLE_DB, 1);
+        req.onupgradeneeded = () => req.result.createObjectStore(PC_HANDLE_STORE);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function persistBaseDirHandle(handle) {
+      try {
+        const idb = await openHandleIdb();
+        const tx = idb.transaction(PC_HANDLE_STORE, "readwrite");
+        tx.objectStore(PC_HANDLE_STORE).put(handle, PC_HANDLE_KEY);
+      } catch {}
+    }
+
+    async function loadSavedBaseDirHandle() {
+      try {
+        if (!window.showDirectoryPicker) return;
+        const idb = await openHandleIdb();
+        const tx = idb.transaction(PC_HANDLE_STORE, "readonly");
+        const req = tx.objectStore(PC_HANDLE_STORE).get(PC_HANDLE_KEY);
+        req.onsuccess = () => {
+          if (req.result) {
+            pcBaseDirHandle = req.result;
+            updatePcFolderUI();
+          }
+        };
+      } catch {}
+    }
+
+    function updatePcFolderUI() {
+      const chip = document.getElementById("pcFolderChipLabel");
+      const btn = document.getElementById("pcFolderStatusBtn");
+      const badge = document.getElementById("pcFolderModalBadge");
+      const clearBtn = document.getElementById("pcFolderClearBtn");
+      if (pcBaseDirHandle) {
+        if (chip) chip.textContent = `PC: ${pcBaseDirHandle.name}`;
+        if (btn) btn.className = "hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-blue-900/60 hover:bg-blue-800/70 border border-blue-500/50 text-xs font-bold text-sky-200 transition";
+        if (badge) {
+          badge.textContent = `연결됨: ${pcBaseDirHandle.name}`;
+          badge.className = "text-[11px] font-bold px-2 py-0.5 rounded bg-sky-50 border border-sky-200 text-blue-700";
+        }
+        if (clearBtn) clearBtn.classList.remove("hidden");
+      } else {
+        if (chip) chip.textContent = "PC폴더 미지정";
+        if (btn) btn.className = "hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition";
+        if (badge) {
+          badge.textContent = "미지정 (일반 다운로드)";
+          badge.className = "text-[11px] font-bold px-2 py-0.5 rounded bg-white border border-slate-300 text-slate-600";
+        }
+        if (clearBtn) clearBtn.classList.add("hidden");
+      }
+    }
+
+    window.selectPcBaseFolder = async function () {
+      if (!window.showDirectoryPicker) {
+        alert("현재 브라우저는 PC 폴더 직접 지정을 지원하지 않습니다.\nPC용 Chrome 또는 Edge 브라우저에서 이용해 주세요.");
+        return false;
+      }
+      try {
+        const handle = await window.showDirectoryPicker({ mode: "readwrite" });
+        pcBaseDirHandle = handle;
+        await persistBaseDirHandle(handle);
+        updatePcFolderUI();
+        showToast(`📁 PC 기준 폴더 지정 완료: ${handle.name}`);
+        return true;
+      } catch (err) {
+        if (err && err.name !== "AbortError") alert("폴더 선택 오류: " + err.message);
+        return false;
+      }
+    };
+
+    window.clearPcBaseFolder = async function () {
+      pcBaseDirHandle = null;
+      try {
+        const idb = await openHandleIdb();
+        const tx = idb.transaction(PC_HANDLE_STORE, "readwrite");
+        tx.objectStore(PC_HANDLE_STORE).delete(PC_HANDLE_KEY);
+      } catch {}
+      updatePcFolderUI();
+      showToast("PC 기준 폴더 지정이 해제되었습니다.");
+    };
+
+    function sanitizeWinPathPart(str) {
+      return String(str ?? "")
+        .replace(/[\\/:*?"<>|]/g, "_")
+        .replace(/\s+/g, " ")
+        .trim()
+        .replace(/[. ]+$/g, "");
+    }
+
+    function getTodayCompactStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}${m}${d}`;
+    }
+
+    function buildRecordSubfolderName(r) {
+      if (!r) return "기타_업무자료";
+      const lot = sanitizeWinPathPart(r.lotNo || "");
+      const client = sanitizeWinPathPart(r.client || "");
+      if (lot && client) return `${lot}_${client}`;
+      if (lot) return lot;
+      if (client) return client;
+      const fallback = sanitizeWinPathPart(`${r.workNo || ""}_${r.title || ""}`);
+      return fallback || "업무자료";
+    }
+
+    function buildAutoFolderPathText(r) {
+      const rootName = pcBaseDirHandle ? pcBaseDirHandle.name : "지정폴더";
+      return `${rootName}/${getTodayCompactStr()}/${buildRecordSubfolderName(r)}`;
+    }
+
+    async function ensureDirWritePermission(dirHandle) {
+      if (!dirHandle) return false;
+      const opts = { mode: "readwrite" };
+      if ((await dirHandle.queryPermission(opts)) === "granted") return true;
+      if ((await dirHandle.requestPermission(opts)) === "granted") return true;
+      return false;
+    }
+
+    async function dataUrlToBlob(dataUrl) {
+      const res = await fetch(dataUrl);
+      return await res.blob();
+    }
+
+    async function saveFileWithAutoFolder(blobOrDataUrl, filename, recordObj = null, showNotice = true) {
+      const cleanFileName = sanitizeWinPathPart(filename) || "download_file";
+      if (!pcBaseDirHandle) {
+        fallbackBrowserDownload(blobOrDataUrl, cleanFileName);
+        return false;
+      }
+      try {
+        const permitted = await ensureDirWritePermission(pcBaseDirHandle);
+        if (!permitted) {
+          fallbackBrowserDownload(blobOrDataUrl, cleanFileName);
+          return false;
+        }
+        const dateFolderName = getTodayCompactStr();
+        const dateDir = await pcBaseDirHandle.getDirectoryHandle(dateFolderName, { create: true });
+        const itemFolderName = buildRecordSubfolderName(recordObj);
+        const targetDir = await dateDir.getDirectoryHandle(itemFolderName, { create: true });
+
+        const fileHandle = await targetDir.getFileHandle(cleanFileName, { create: true });
+        const writable = await fileHandle.createWritable();
+        const blob = (blobOrDataUrl instanceof Blob) ? blobOrDataUrl : await dataUrlToBlob(blobOrDataUrl);
+        await writable.write(blob);
+        await writable.close();
+
+        if (showNotice) {
+          showToast(`📁 저장 완료: ${pcBaseDirHandle.name}/${dateFolderName}/${itemFolderName}/${cleanFileName}`);
+        }
+        return true;
+      } catch (err) {
+        console.warn("PC 폴더 저장 실패, 일반 다운로드로 전환:", err);
+        fallbackBrowserDownload(blobOrDataUrl, cleanFileName);
+        return false;
+      }
+    }
+
+    window.saveAllRecordAssetsToPcFolder = async function () {
+      const r = records.find(x => x.id === selectedRecordId);
+      if (!r) return;
+      if (!pcBaseDirHandle) {
+        const ok = await selectPcBaseFolder();
+        if (!ok) return;
+      }
+      const permitted = await ensureDirWritePermission(pcBaseDirHandle);
+      if (!permitted) {
+        alert("PC 폴더 쓰기 권한이 허용되지 않았습니다.");
+        return;
+      }
+
+      const btn = document.getElementById("detailSaveFolderBtn");
+      if (btn) { btn.disabled = true; btn.textContent = "저장 중..."; }
+
+      let savedCount = 0;
+      try {
+        // 1. 현장 사진 전체
+        const photos = await loadRecordPhotos(r);
+        for (let i = 0; i < photos.length; i++) {
+          if (await saveFileWithAutoFolder(photos[i], buildPhotoFilename(r, i), r, false)) savedCount++;
+        }
+        // 2. 연결된 첨부파일
+        const files = Array.isArray(r.files) ? r.files : [];
+        for (const f of files) {
+          if (f && f.dataUrl) {
+            if (await saveFileWithAutoFolder(f.dataUrl, f.name, r, false)) savedCount++;
+          }
+        }
+        // 3. 저장된 성적서(.docx)가 있으면 함께 생성·저장
+        if (r.certificateData) {
+          const certBlob = await generateCertDocxBlob(r.certificateData);
+          if (await saveFileWithAutoFolder(certBlob, buildCertDocxFilename(r.certificateData), r, false)) savedCount++;
+        }
+
+        if (savedCount === 0) {
+          showToast("이 업무 건에 저장할 사진·성적서·첨부파일이 없습니다.");
+        } else {
+          showToast(`📁 [${buildAutoFolderPathText(r)}] 폴더에 총 ${savedCount}개 파일 저장 완료!`);
+        }
+      } catch (err) {
+        alert("일괄 저장 중 오류: " + err.message);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "📁 PC 폴더 일괄 저장"; }
+      }
+    };
+
+    loadSavedBaseDirHandle();
+
     function esc(str) { return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
     init();
   </script>
 </body>
 </html>
-코드에서 처리 및 분석됨
