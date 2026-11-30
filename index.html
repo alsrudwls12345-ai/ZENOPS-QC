@@ -321,6 +321,36 @@
           <span class="text-[11px] font-normal text-indigo-700 shrink-0">저장 시 원본 목록 아래로 자동 연결됩니다</span>
         </div>
 
+        <div id="orderScanBox" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-extrabold text-slate-900">📷 통합의뢰서 사진으로 자동 입력 (AI)</span>
+                <span id="formAiModeBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-50 text-blue-700 border border-sky-200">Apps Script 연동</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">의뢰서 사진을 올리면 관리번호(PO+관리번호)·거래처·품명·품번·수량·세부스펙·납기 정보가 자동 채워집니다.</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <label id="orderScanLabelBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold shadow-xs cursor-pointer transition">
+                <span>📷</span><span id="orderScanBtnText">의뢰서 촬영 / 업로드</span>
+                <input type="file" id="fOrderScanInput" accept="image/*" onchange="handleOrderSheetScan(event)" class="hidden" />
+              </label>
+              <button type="button" onclick="openAiSettingsFromForm()" title="AI 자동입력 연동 설정" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-600 text-xs font-bold transition">⚙</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-200/70">
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-600 cursor-pointer select-none">
+              <input type="checkbox" id="fAttachScannedOrderPhoto" class="rounded border-slate-300 text-blue-600 w-3.5 h-3.5" />
+              <span>촬영한 의뢰서 사진도 하단 현장 사진에 함께 첨부</span>
+            </label>
+            <span id="orderScanStatus" class="hidden text-[11px] font-bold text-blue-700"></span>
+          </div>
+          <div id="orderScanPreviewWrap" class="hidden flex items-center gap-2.5 bg-white p-2 rounded-lg border border-slate-200">
+            <img id="orderScanThumb" src="" alt="스캔된 의뢰서" class="w-11 h-14 object-cover rounded border border-slate-200 shrink-0" />
+            <div id="orderScanSummaryText" class="text-[11px] text-slate-700 leading-relaxed min-w-0 flex-1"></div>
+          </div>
+        </div>
+
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div><label class="block text-xs font-bold text-slate-700 mb-1">작업일자 <span class="text-rose-600">*</span></label><input type="date" id="fWorkDate" required class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-purple-700 focus:outline-none" /></div>
           <div><label class="block text-xs font-bold text-emerald-700 mb-1">작업완료날짜</label><input type="date" id="fCompletedDate" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" /></div>
@@ -741,6 +771,37 @@
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="selectPcBaseFolder()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition">📂 기준 폴더 선택 / 변경</button>
             <button type="button" id="pcFolderClearBtn" onclick="clearPcBaseFolder()" class="hidden px-3 py-1.5 rounded-lg bg-white hover:bg-rose-50 border border-slate-300 text-slate-700 hover:text-rose-600 text-xs font-bold transition">해제 (일반 다운로드)</button>
+          </div>
+        </div>
+        <div id="aiOcrSettingsSection" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-extrabold text-slate-900 text-xs">🤖 통합의뢰서 AI 자동 입력 설정 (Gemini Vision)</span>
+            <span id="aiOcrModalBadge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-sky-50 border border-sky-200 text-blue-700">Apps Script 중계</span>
+          </div>
+          <p class="text-[11px] text-slate-600 leading-relaxed">GitHub 공개 저장소 보안을 위해 API 키는 코드에 직접 넣지 않습니다. <strong>구글 앱 스크립트 중계(팀원 전원 공용 권장)</strong> 또는 <strong>이 기기 직접 연결</strong> 중 선택해 사용하세요.</p>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" id="aiModeBtn-APPS_SCRIPT" onclick="selectAiOcrMode('APPS_SCRIPT')" class="py-1.5 px-2 rounded-lg text-xs font-bold border border-blue-600 bg-blue-600 text-white transition">구글 앱 스크립트 중계 (공용)</button>
+            <button type="button" id="aiModeBtn-DIRECT_KEY" onclick="selectAiOcrMode('DIRECT_KEY')" class="py-1.5 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 hover:bg-slate-100 transition">API 키 직접 입력 (이 기기)</button>
+          </div>
+          <div id="aiAppsScriptPanel" class="space-y-2 pt-1">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">중계용 Apps Script 웹 앱 URL <span class="font-normal text-slate-400">(비워두면 내장 캘린더 스크립트 자동 사용)</span></label>
+              <input type="text" id="aiScriptUrlInput" placeholder="비워두면 기존 캘린더 Apps Script URL 자동 사용" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono" />
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="saveAiOcrSettings()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">설정 저장</button>
+              <button type="button" onclick="copyAppsScriptOcrCode()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-sky-50 border border-sky-300 text-blue-700 text-xs font-bold transition">📋 Apps Script 추가 코드 복사</button>
+            </div>
+          </div>
+          <div id="aiDirectKeyPanel" class="hidden space-y-2 pt-1">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Google AI Studio Gemini API Key <span class="font-normal text-slate-400">(이 브라우저에만 안전 보관)</span></label>
+              <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy... (Google AI Studio 무료 발급 키)" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono" />
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="saveAiOcrSettings()" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition">API 키 저장</button>
+              <button type="button" onclick="clearAiOcrApiKey()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-rose-50 border border-slate-300 text-slate-600 hover:text-rose-600 text-xs font-bold transition">키 삭제</button>
+            </div>
           </div>
         </div>
         <div class="pt-1 space-y-2">
@@ -1260,7 +1321,7 @@
     window.resetLightboxZoom = () => setLightboxTransform(1, 0, 0);
 
     async function init() {
-      applySavedTheme(); setupMobileBackNavigation(); setupLightboxGestures(); checkPinLockOnLoad(); fetchGoogleCalendarEvents(false);
+      applySavedTheme(); syncAiOcrSettingsUI(); setupMobileBackNavigation(); setupLightboxGestures(); checkPinLockOnLoad(); fetchGoogleCalendarEvents(false);
       try {
         const app = initializeApp(DEFAULT_FIREBASE_CONFIG); db = getFirestore(app); subscribeSharedPinConfig();
         onSnapshot(query(collection(db, "zenops_quality_records"), orderBy("workDate", "desc")), snap => { records = snap.docs.map(d => d.data()); renderAll(); }, () => fallbackToLocal());
@@ -2038,6 +2099,7 @@
       document.getElementById("recordForm").reset(); tempPhotos = []; tempDocs = [];
       activeParentIdForRework = record ? (record.parentRecordId || "") : "";
       document.getElementById("reworkBanner").classList.add("hidden");
+      resetOrderScanUI();
 
       if (record) {
         document.getElementById("formModalTitle").textContent = record.parentRecordId ? "재입고 추가 업무 이력 수정" : "품질 업무 이력 수정";
@@ -2316,7 +2378,7 @@
     window.downloadCurrentLightboxPhoto = async () => { const r = records.find(x => x.id === selectedRecordId); if (lightboxPhotos[lightboxIndex]) await saveFileWithAutoFolder(lightboxPhotos[lightboxIndex], buildPhotoFilename(r, lightboxIndex), r, true); };
     window.closeLightboxBackdrop = e => { if (e.target.id === "lightboxModal") requestCloseModal("lightboxModal"); };
     window.editCurrentRecord = () => { const r = records.find(x => x.id === selectedRecordId); requestCloseModal("detailModal"); if (r) setTimeout(() => openFormModal(r), 50); };
-    window.openSettingsModal = () => { updateStorageUI(); document.getElementById("settingsModal").classList.remove("hidden"); pushModalHistory("settingsModal"); };
+    window.openSettingsModal = () => { updateStorageUI(); syncAiOcrSettingsUI(); document.getElementById("settingsModal").classList.remove("hidden"); pushModalHistory("settingsModal"); };
 
     window.exportCSV = function () {
       const headers = ["작업일자", "작업완료날짜", "차수구분", "고유번호", "관리번호", "고객사", "외주업체", "제품명", "품번", "업무분류", "진행상태", "검사담당자", "포장여부", "포장담당자", "포장비고", "재고이관여부", "사진업데이트여부", "업무제목", "작업수량(ea)", "작업완료(ea)", "입고수량(ea)", "납품수량(ea)", "재고수량(ea)", "불량수량(ea)", "불량률(%)", "세부품목내역", "성적서유무", "코팅데이터유무", "작업내용", "판정", "검사결과", "특이사항"];
@@ -3210,9 +3272,432 @@
 
     loadSavedBaseDirHandle();
 
+
+    // ========================================================
+    // 통합의뢰서 사진 AI 자동 입력 (Gemini Vision / Apps Script 중계)
+    // ========================================================
+    const AI_OCR_CFG_KEY = "zenops_qc_ai_ocr_cfg_v1";
+    let aiOcrModeDraft = "APPS_SCRIPT";
+
+    const ORDER_SHEET_OCR_PROMPT = [
+      "당신은 광학 제조기업(ZENOPS)의 사내 '통합의뢰서' 문서를 정확히 판독하는 품질관리(QC) 전담 OCR 분석기입니다.",
+      "첨부된 통합의뢰서 사진에서 인쇄된 표 항목만 정확히 추출하여 아래 JSON 스키마로만 응답하세요. 설명 문구나 마크다운 없이 순수 JSON 객체만 출력하세요.",
+      "",
+      "[추출 규칙]",
+      "1. 손으로 쓴 연필/펜 측정 수치, 화살표, 체크사항 손글씨 메모는 무시하고 문서에 인쇄된 텍스트 위주로 추출하세요.",
+      "2. 빈 칸은 빈 문자열(\"\")로 반환하세요.",
+      "3. 수량(납품수량, 제작수량, 재고)은 '1ea', '10pcs' 같은 단위를 제거하고 순수 숫자 문자열(예: \"1\", \"10\")만 반환하세요. 공란이면 \"\".",
+      "4. 품명(productName)은 특수문자(mm², Ø, λ, × 등)와 한자(用 등)를 원문 그대로 정확히 유지하고, 여러 줄이면 공백 하나로 자연스럽게 이어주세요.",
+      "5. 세부 스펙(detailSpec) 칸에 인쇄된 여러 줄 내용은 줄바꿈(\\n)을 유지해 추출하세요. 옆에 손글씨로 적힌 숫자나 화살표는 제외하세요.",
+      "6. 렌즈(#1~#10) 표에 인쇄된 사양(name) 또는 수량(workQty)이 있는 행만 lensItems 배열에 담으세요. 비어 있으면 빈 배열 []을 반환하세요.",
+      "",
+      "[반환 JSON 스키마]",
+      "{",
+      '  "poNo": "PO NO. 칸 값 (예: K05580GT)",',
+      '  "lotNo": "관리번호 칸 값 (예: 261483)",',
+      '  "client": "거래처 칸 값 (예: 가우시안)",',
+      '  "vendor": "외주,구매처 칸 값 (공란이면 빈 문자열)",',
+      '  "productName": "품명 칸 값",',
+      '  "partNo": "품번 칸 값 (예: FH-QBH-400-300-64)",',
+      '  "qtyDelivered": "납품수량 숫자만 (예: 1)",',
+      '  "qtyWork": "제작수량 숫자만",',
+      '  "qtyStock": "재고 숫자만",',
+      '  "prodDue": "생산납기 (예: 2026/12/17)",',
+      '  "salesDue": "영업납기 (예: 2027/01/04)",',
+      '  "coatingDue": "코팅납기",',
+      '  "assemblyStatus": "조립진행여부",',
+      '  "owner": "담당자 칸 값 (예: 지만기)",',
+      '  "detailSpec": "세부 스펙 칸에 인쇄된 내용 (줄바꿈 유지)",',
+      '  "lensItems": [',
+      '    { "no": 1, "name": "사양 텍스트", "workQty": "수량 숫자만" }',
+      "  ]",
+      "}"
+    ].join("\n");
+
+    const APPS_SCRIPT_OCR_SNIPPET = `function doPost(e) {
+  try {
+    var req = JSON.parse(e.postData.contents || "{}");
+    if (req.action !== "ocr_order") {
+      return ContentService.createTextOutput(JSON.stringify({ ok: false, error: "Unsupported action" })).setMimeType(ContentService.MimeType.JSON);
+    }
+    var apiKey = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");
+    if (!apiKey) {
+      return ContentService.createTextOutput(JSON.stringify({ ok: false, error: "Apps Script 속성(GEMINI_API_KEY)이 설정되지 않았습니다." })).setMimeType(ContentService.MimeType.JSON);
+    }
+    var models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+    var lastErr = "";
+    for (var i = 0; i < models.length; i++) {
+      var url = "https://generativelanguage.googleapis.com/v1beta/models/" + models[i] + ":generateContent?key=" + encodeURIComponent(apiKey);
+      var payload = {
+        contents: [{
+          parts: [
+            { text: req.prompt || "" },
+            { inline_data: { mime_type: req.mimeType || "image/jpeg", data: req.imageBase64 || "" } }
+          ]
+        }],
+        generationConfig: { temperature: 0.1, responseMimeType: "application/json" }
+      };
+      var res = UrlFetchApp.fetch(url, {
+        method: "post",
+        contentType: "application/json",
+        payload: JSON.stringify(payload),
+        muteHttpExceptions: true
+      });
+      var code = res.getResponseCode();
+      var body = res.getContentText();
+      if (code >= 200 && code < 300) {
+        var json = JSON.parse(body);
+        var text = (json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0] && json.candidates[0].content.parts[0].text) || "";
+        return ContentService.createTextOutput(JSON.stringify({ ok: true, text: text, model: models[i] })).setMimeType(ContentService.MimeType.JSON);
+      }
+      lastErr = "HTTP " + code + ": " + body;
+    }
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: lastErr })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) })).setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+    function getAiOcrCfg() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(AI_OCR_CFG_KEY)) || {};
+        return {
+          mode: saved.mode === "DIRECT_KEY" ? "DIRECT_KEY" : "APPS_SCRIPT",
+          apiKey: String(saved.apiKey || "").trim(),
+          scriptUrl: String(saved.scriptUrl || "").trim()
+        };
+      } catch {
+        return { mode: "APPS_SCRIPT", apiKey: "", scriptUrl: "" };
+      }
+    }
+
+    function syncAiOcrSettingsUI() {
+      const cfg = getAiOcrCfg();
+      aiOcrModeDraft = cfg.mode;
+      const keyInp = document.getElementById("geminiApiKeyInput");
+      const urlInp = document.getElementById("aiScriptUrlInput");
+      if (keyInp) keyInp.value = cfg.apiKey;
+      if (urlInp) urlInp.value = cfg.scriptUrl;
+
+      selectAiOcrMode(cfg.mode);
+
+      const modalBadge = document.getElementById("aiOcrModalBadge");
+      const formBadge = document.getElementById("formAiModeBadge");
+      let badgeText = "Apps Script 연동", badgeCls = "bg-sky-50 border-sky-200 text-blue-700";
+      if (cfg.mode === "DIRECT_KEY") {
+        if (cfg.apiKey) {
+          badgeText = "직접 API 키 연결됨";
+          badgeCls = "bg-emerald-50 border-emerald-200 text-emerald-700";
+        } else {
+          badgeText = "API 키 미입력";
+          badgeCls = "bg-amber-50 border-amber-200 text-amber-800";
+        }
+      }
+      if (modalBadge) {
+        modalBadge.textContent = badgeText;
+        modalBadge.className = `text-[11px] font-bold px-2 py-0.5 rounded border ${badgeCls}`;
+      }
+      if (formBadge) {
+        formBadge.textContent = badgeText;
+        formBadge.className = `text-[10px] font-bold px-1.5 py-0.5 rounded border ${badgeCls}`;
+      }
+    }
+
+    window.selectAiOcrMode = function (mode) {
+      aiOcrModeDraft = mode === "DIRECT_KEY" ? "DIRECT_KEY" : "APPS_SCRIPT";
+      const isScript = aiOcrModeDraft === "APPS_SCRIPT";
+      const btnScript = document.getElementById("aiModeBtn-APPS_SCRIPT");
+      const btnKey = document.getElementById("aiModeBtn-DIRECT_KEY");
+      if (btnScript) btnScript.className = isScript ? "py-1.5 px-2 rounded-lg text-xs font-bold border border-blue-600 bg-blue-600 text-white transition" : "py-1.5 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 hover:bg-slate-100 transition";
+      if (btnKey) btnKey.className = !isScript ? "py-1.5 px-2 rounded-lg text-xs font-bold border border-blue-600 bg-blue-600 text-white transition" : "py-1.5 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 hover:bg-slate-100 transition";
+      document.getElementById("aiAppsScriptPanel")?.classList.toggle("hidden", !isScript);
+      document.getElementById("aiDirectKeyPanel")?.classList.toggle("hidden", isScript);
+    };
+
+    window.saveAiOcrSettings = function () {
+      const apiKey = (document.getElementById("geminiApiKeyInput")?.value || "").trim();
+      const scriptUrl = (document.getElementById("aiScriptUrlInput")?.value || "").trim();
+      if (aiOcrModeDraft === "DIRECT_KEY" && !apiKey) {
+        alert("Gemini API 키를 입력해 주세요. (Google AI Studio에서 무료 발급 가능)");
+        return;
+      }
+      localStorage.setItem(AI_OCR_CFG_KEY, JSON.stringify({ mode: aiOcrModeDraft, apiKey, scriptUrl }));
+      syncAiOcrSettingsUI();
+      showToast(aiOcrModeDraft === "DIRECT_KEY" ? "Gemini API 키가 이 기기에 안전하게 저장되었습니다." : "구글 앱 스크립트 AI 중계 설정이 저장되었습니다.");
+    };
+
+    window.clearAiOcrApiKey = function () {
+      const cfg = getAiOcrCfg();
+      localStorage.setItem(AI_OCR_CFG_KEY, JSON.stringify({ ...cfg, apiKey: "" }));
+      syncAiOcrSettingsUI();
+      showToast("저장된 Gemini API 키가 삭제되었습니다.");
+    };
+
+    window.copyAppsScriptOcrCode = async function () {
+      try {
+        await navigator.clipboard.writeText(APPS_SCRIPT_OCR_SNIPPET);
+        showToast("📋 Apps Script 추가 코드(doPost)가 복사되었습니다!");
+      } catch {
+        prompt("아래 코드를 복사해 기존 Google Apps Script 맨 아래에 붙여넣어 주세요:", APPS_SCRIPT_OCR_SNIPPET);
+      }
+    };
+
+    window.openAiSettingsFromForm = function () {
+      openSettingsModal();
+      setTimeout(() => {
+        document.getElementById("aiOcrSettingsSection")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 80);
+    };
+
+    function resetOrderScanUI() {
+      syncAiOcrSettingsUI();
+      const st = document.getElementById("orderScanStatus");
+      const wrap = document.getElementById("orderScanPreviewWrap");
+      const btnText = document.getElementById("orderScanBtnText");
+      const inp = document.getElementById("fOrderScanInput");
+      if (st) { st.textContent = ""; st.classList.add("hidden"); }
+      if (wrap) wrap.classList.add("hidden");
+      if (btnText) btnText.textContent = "의뢰서 촬영 / 업로드";
+      if (inp) inp.value = "";
+    }
+
+    function parseAiJsonLoose(rawText) {
+      let s = String(rawText || "").trim();
+      s = s.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
+      const firstBrace = s.indexOf("{");
+      const lastBrace = s.lastIndexOf("}");
+      if (firstBrace >= 0 && lastBrace > firstBrace) s = s.slice(firstBrace, lastBrace + 1);
+      return JSON.parse(s);
+    }
+
+    function cleanDigitsOnly(val) {
+      const m = String(val ?? "").match(/\d+/);
+      return m ? m[0] : "";
+    }
+
+    async function callGeminiOrderOcr(base64Data, mimeType) {
+      const cfg = getAiOcrCfg();
+      if (cfg.mode === "DIRECT_KEY") {
+        if (!cfg.apiKey) throw new Error("NEED_KEY");
+        const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+        let lastErr = "";
+        for (const model of models) {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{
+                parts: [
+                  { text: ORDER_SHEET_OCR_PROMPT },
+                  { inline_data: { mime_type: mimeType, data: base64Data } }
+                ]
+              }],
+              generationConfig: { temperature: 0.1, responseMimeType: "application/json" }
+            })
+          });
+          const data = await res.json().catch(() => ({}));
+          if (res.ok) {
+            const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+            if (txt) return parseAiJsonLoose(txt);
+          }
+          lastErr = data?.error?.message || `HTTP ${res.status}`;
+        }
+        throw new Error(lastErr || "Gemini API 호출 실패");
+      } else {
+        const targetUrl = cfg.scriptUrl || CALENDAR_SCRIPT_URL;
+        const res = await fetch(targetUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "ocr_order",
+            imageBase64: base64Data,
+            mimeType,
+            prompt: ORDER_SHEET_OCR_PROMPT
+          })
+        });
+        const rawText = await res.text();
+        let data;
+        try { data = JSON.parse(rawText); }
+        catch { throw new Error("APPS_SCRIPT_NOT_UPDATED"); }
+        if (!data.ok) throw new Error(data.error || "Apps Script OCR 오류");
+        return parseAiJsonLoose(data.text);
+      }
+    }
+
+    function applyOrderOcrToForm(parsed) {
+      const filled = [];
+      const cleanStr = v => String(v ?? "").trim();
+
+      // 1. 관리번호 = PO NO. + 관리번호
+      const poNo = cleanStr(parsed.poNo);
+      const lotOnly = cleanStr(parsed.lotNo);
+      let combinedLot = "";
+      if (poNo && lotOnly) {
+        combinedLot = lotOnly.toUpperCase().includes(poNo.toUpperCase()) ? lotOnly : `${poNo} ${lotOnly}`;
+      } else {
+        combinedLot = poNo || lotOnly;
+      }
+      if (combinedLot) {
+        document.getElementById("fLotNo").value = combinedLot;
+        filled.push(`관리번호(${combinedLot})`);
+      }
+
+      // 2. 거래처 -> 고객사
+      const client = cleanStr(parsed.client);
+      if (client) {
+        document.getElementById("fClient").value = client;
+        filled.push(`고객사(${client})`);
+      }
+
+      // 3. 외주,구매처 -> 외주업체명
+      const vendor = cleanStr(parsed.vendor);
+      if (vendor) {
+        document.getElementById("fVendor").value = vendor;
+        filled.push(`외주(${vendor})`);
+      }
+
+      // 4. 품명 -> 제품명
+      const prodName = cleanStr(parsed.productName).replace(/\s*\n\s*/g, " ");
+      if (prodName) {
+        document.getElementById("fProductName").value = prodName;
+        filled.push("품명");
+      }
+
+      // 5. 품번 -> 품번
+      const partNo = cleanStr(parsed.partNo);
+      if (partNo) {
+        document.getElementById("fPartNo").value = partNo;
+        filled.push(`품번(${partNo})`);
+      }
+
+      // 6. 수량 현황 (납품수량 / 제작수량->작업수량 / 재고)
+      const qDel = cleanDigitsOnly(parsed.qtyDelivered);
+      const qWork = cleanDigitsOnly(parsed.qtyWork);
+      const qStock = cleanDigitsOnly(parsed.qtyStock);
+      if (qDel) { document.getElementById("fQtyDelivered").value = qDel; filled.push(`납품 ${qDel}ea`); }
+      if (qWork) { document.getElementById("fQtyWork").value = qWork; filled.push(`작업 ${qWork}ea`); }
+      if (qStock) { document.getElementById("fQtyStock").value = qStock; filled.push(`재고 ${qStock}ea`); }
+
+      // 7. 생산납기 / 영업납기 / 담당자 (+ 코팅납기 / 조립진행여부) -> 작업 및 검사 상세내용
+      const descParts = [];
+      const prodDue = cleanStr(parsed.prodDue);
+      const salesDue = cleanStr(parsed.salesDue);
+      const coatingDue = cleanStr(parsed.coatingDue);
+      const assemblyStatus = cleanStr(parsed.assemblyStatus);
+      const owner = cleanStr(parsed.owner);
+      if (prodDue) descParts.push(`생산납기: ${prodDue}`);
+      if (salesDue) descParts.push(`영업납기: ${salesDue}`);
+      if (coatingDue) descParts.push(`코팅납기: ${coatingDue}`);
+      if (owner) descParts.push(`담당자: ${owner}`);
+      if (assemblyStatus) descParts.push(`조립진행여부: ${assemblyStatus}`);
+      if (descParts.length > 0) {
+        const descLine = descParts.join(" · ");
+        const descEl = document.getElementById("fDescription");
+        const curDesc = descEl.value.trim();
+        descEl.value = curDesc ? `${descLine}\n${curDesc}` : descLine;
+        filled.push("상세내용(납기·담당자)");
+      }
+
+      // 8. 세부 스펙 -> 특이사항 / 공유 메모
+      const detailSpec = cleanStr(parsed.detailSpec);
+      if (detailSpec) {
+        const remEl = document.getElementById("fRemarks");
+        const curRem = remEl.value.trim();
+        remEl.value = curRem ? `${curRem}\n${detailSpec}` : detailSpec;
+        filled.push("특이사항(세부스펙)");
+      }
+
+      // 9. 렌즈(#1~#10) 표 -> 세부 품목(1~10번)
+      if (Array.isArray(parsed.lensItems) && parsed.lensItems.length > 0) {
+        const validLens = parsed.lensItems
+          .map((item, idx) => ({
+            no: Number(item.no) || (idx + 1),
+            name: cleanStr(item.name),
+            workQty: cleanDigitsOnly(item.workQty),
+            stockQty: "",
+            defectQty: "",
+            deliveredQty: ""
+          }))
+          .filter(it => it.name || it.workQty !== "")
+          .slice(0, 10);
+        if (validLens.length > 0) {
+          buildSubItemsRows(validLens);
+          toggleSubItemsSection(true);
+          filled.push(`세부품목 ${validLens.length}종`);
+        }
+      }
+
+      checkDuplicateLotNoLive();
+      updateLiveDefectPreview();
+      return filled;
+    }
+
+    window.handleOrderSheetScan = async function (e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const statusEl = document.getElementById("orderScanStatus");
+      const btnText = document.getElementById("orderScanBtnText");
+      const wrap = document.getElementById("orderScanPreviewWrap");
+      const thumb = document.getElementById("orderScanThumb");
+      const summaryEl = document.getElementById("orderScanSummaryText");
+
+      statusEl.textContent = "🤖 AI가 통합의뢰서 항목을 판독하고 있습니다...";
+      statusEl.className = "text-[11px] font-bold text-blue-700 animate-pulse";
+      btnText.textContent = "판독 중...";
+
+      try {
+        const resizedDataUrl = await compressImage(file, 1600, 0.85);
+        const commaIdx = resizedDataUrl.indexOf(",");
+        const base64Data = commaIdx >= 0 ? resizedDataUrl.slice(commaIdx + 1) : resizedDataUrl;
+        const mimeType = "image/jpeg";
+
+        if (document.getElementById("fAttachScannedOrderPhoto")?.checked) {
+          const photoDataUrl = await compressImage(file, 960, 0.72);
+          tempPhotos.push(photoDataUrl);
+          if (!document.getElementById("fPhotoUpdateStatus").value) selectPhotoUpdateStatus("사진 업데이트 완료");
+          renderAttachmentsPreview();
+        }
+
+        const parsed = await callGeminiOrderOcr(base64Data, mimeType);
+        const filled = applyOrderOcrToForm(parsed);
+
+        thumb.src = resizedDataUrl;
+        wrap.classList.remove("hidden");
+        if (filled.length > 0) {
+          statusEl.textContent = `✅ 자동 입력 완료 (${filled.length}개 항목)`;
+          statusEl.className = "text-[11px] font-bold text-emerald-700";
+          summaryEl.innerHTML = `<div class="font-bold text-slate-900">자동 입력된 항목 (${filled.length}건)</div><div class="text-slate-600 mt-0.5 break-words">${esc(filled.join(" · "))}</div><div class="text-[10px] text-slate-400 mt-0.5">내용을 확인하신 뒤 업무 제목과 필수 체크 항목만 선택해 저장하세요.</div>`;
+          showToast(`통합의뢰서 ${filled.length}개 항목이 자동 입력되었습니다.`);
+        } else {
+          statusEl.textContent = "⚠️ 인식된 텍스트가 없습니다. 사진이 선명한지 확인해 주세요.";
+          statusEl.className = "text-[11px] font-bold text-amber-700";
+          summaryEl.textContent = "의뢰서 글자가 흐리거나 잘렸을 수 있습니다. 정면에서 선명하게 다시 촬영해 주세요.";
+        }
+      } catch (err) {
+        statusEl.className = "text-[11px] font-bold text-rose-600";
+        if (err.message === "NEED_KEY") {
+          statusEl.textContent = "⚙ Gemini API 키 설정이 필요합니다.";
+          if (confirm("AI 자동 인식을 사용하려면 설정 창에서 Gemini API 키를 입력하거나 Google Apps Script 중계를 연결해야 합니다.\n지금 설정 창을 열까요?")) {
+            openAiSettingsFromForm();
+          }
+        } else if (err.message === "APPS_SCRIPT_NOT_UPDATED") {
+          statusEl.textContent = "⚙ Apps Script에 AI 중계 코드(doPost) 추가가 필요합니다.";
+          if (confirm("현재 연결된 Google Apps Script에 의뢰서 AI 인식 코드(doPost)가 아직 추가되지 않았습니다.\n\n설정 창에서 [📋 Apps Script 추가 코드 복사]를 하시거나, 'API 키 직접 입력' 모드로 전환해 바로 사용하실 수 있습니다. 설정 창을 열까요?")) {
+            openAiSettingsFromForm();
+          }
+        } else {
+          statusEl.textContent = "❌ 인식 오류: " + err.message;
+          alert("의뢰서 자동 인식 중 오류가 발생했습니다:\n" + err.message);
+        }
+      } finally {
+        btnText.textContent = "의뢰서 촬영 / 업로드";
+        e.target.value = "";
+      }
+    };
+
     function esc(str) { return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
     init();
   </script>
 </body>
 </html>
-Updating column configurations
+Mapping production document data fields
