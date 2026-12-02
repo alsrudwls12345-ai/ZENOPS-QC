@@ -738,7 +738,7 @@
       <div class="px-5 py-3.5 bg-slate-100 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <button onclick="openDeleteConfirm()" class="px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">이력 삭제...</button>
         <div class="flex flex-wrap gap-2">
-          <button id="detailReworkBtn" onclick="triggerReworkFromDetail()" class="hidden px-3.5 py-2.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm">+ 재입고 추가등록</button>
+          <button id="detailReworkBtn" onclick="triggerReworkFromDetail()" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">+ 재입고 추가등록</button>
           <button id="detailSaveFolderBtn" onclick="saveAllRecordAssetsToPcFolder()" title="기준폴더 > 오늘날짜 > 관리번호_고객사 폴더에 사진·성적서·첨부파일 일괄 저장" class="hidden md:inline-flex items-center gap-1 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">📁 PC 폴더 일괄 저장</button>
           <button id="detailCertBtn" onclick="openCertModalFromDetail()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-700 hover:bg-indigo-800 text-white shadow-sm transition">📄 성적서 발행</button>
           <button onclick="editCurrentRecord()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white shadow-sm">✏️ 수정하기</button>
@@ -1844,13 +1844,20 @@
       await openFormModal(null);
       activeParentIdForRework = parentId;
 
+      const defectQty = toNum(latestSource.qtyDefect);
       const banner = document.getElementById("reworkBanner");
       banner.classList.remove("hidden");
-      document.getElementById("reworkBannerText").textContent = `🔄 [${parent.title}] 불량건 재연마·재가공 ${nextRound}차 재입고 추가등록`;
+      document.getElementById("reworkBannerText").textContent = defectQty > 0
+        ? `🔄 [${parent.title}] 불량건 재연마·재가공 ${nextRound}차 재입고 추가등록`
+        : `🔄 [${parent.title}] ${nextRound}차 재입고 추가등록`;
 
-      document.getElementById("formModalTitle").textContent = `🔄 재연마·재가공 ${nextRound}차 재입고 추가등록`;
+      document.getElementById("formModalTitle").textContent = defectQty > 0
+        ? `🔄 재연마·재가공 ${nextRound}차 재입고 추가등록`
+        : `🔄 ${nextRound}차 재입고 추가등록`;
       document.getElementById("fCategory").value = normalizeCategory(parent.category) || "입고/출고/공정검사";
-      document.getElementById("fTitle").value = `${parent.title} (${nextRound}차 재가공 재입고)`;
+      document.getElementById("fTitle").value = defectQty > 0
+        ? `${parent.title} (${nextRound}차 재가공 재입고)`
+        : `${parent.title} (${nextRound}차 재입고)`;
       syncTitleQuickButtons();
       document.getElementById("fLotNo").value = parent.lotNo || "";
       document.getElementById("fClient").value = parent.client || "";
@@ -1858,7 +1865,6 @@
       document.getElementById("fProductName").value = parent.productName || "";
       document.getElementById("fPartNo").value = parent.partNo || "";
 
-      const defectQty = toNum(latestSource.qtyDefect);
       if (defectQty > 0) {
         if (isIncomingInspectionTitle(parent) || parent.category === "입고/출고/공정검사") {
           document.getElementById("fQtyIncoming").value = defectQty;
@@ -1873,7 +1879,9 @@
         toggleSubItemsSection(true);
       }
       updateLiveDefectPreview();
-      showToast(`불량분 ${defectQty > 0 ? defectQty + "ea " : ""}재입고 추가등록 정보가 자동 입력되었습니다.`);
+      showToast(defectQty > 0
+        ? `불량분 ${defectQty}ea 재입고 추가등록 정보가 자동 입력되었습니다.`
+        : `${nextRound}차 재입고 추가등록 정보가 자동 입력되었습니다.`);
     };
 
     window.triggerReworkFromDetail = function () {
@@ -2705,8 +2713,13 @@
       const rootId = r.parentRecordId || r.id;
       const rootRec = records.find(x => x.id === rootId) || r;
       const children = getChildRecords(rootId);
-      const showReworkBtn = toNum(rootRec.qtyDefect) > 0 || children.some(c => toNum(c.qtyDefect) > 0) || Boolean(r.parentRecordId);
-      document.getElementById("detailReworkBtn").classList.toggle("hidden", !showReworkBtn);
+      const hasDefectForRework = toNum(rootRec.qtyDefect) > 0 || children.some(c => toNum(c.qtyDefect) > 0);
+      const reworkBtnEl = document.getElementById("detailReworkBtn");
+      if (reworkBtnEl) {
+        reworkBtnEl.className = hasDefectForRework
+          ? "px-3.5 py-2.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition"
+          : "px-3.5 py-2.5 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 shadow-xs transition";
+      }
 
       const reworkSummaryHtml = (children.length > 0 || r.parentRecordId) ? `<div class="bg-indigo-50/70 p-3.5 rounded-xl border border-indigo-200 space-y-2 text-xs">
         <div class="flex items-center justify-between">
@@ -4143,4 +4156,3 @@
   </script>
 </body>
 </html>
-Preparing deployment instructions for the quality control report
