@@ -652,7 +652,7 @@
             <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">📎 성적서 / Zygo 데이터 / 도면 파일</label><input type="file" id="fDocInput" multiple onchange="handleDocSelect(event)" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-700 file:text-white hover:file:bg-slate-800 cursor-pointer" /></div>
           </div>
           <div class="bg-white p-3 rounded-xl border border-purple-200/80 space-y-1.5">
-            <span class="block text-[11px] font-bold text-slate-700">📷 사진 여부 확인 <span class="text-rose-600 font-extrabold">*</span> <span class="font-normal text-slate-400">(필수 선택 · 사진 첨부 시 자동 체크)</span></span>
+            <span class="block text-[11px] font-bold text-slate-700">📷 사진 여부 확인 <span class="text-rose-600 font-extrabold">*</span> <span class="font-normal text-slate-400">(필수 선택 · 작업자 수동 선택)</span></span>
             <div class="grid grid-cols-3 gap-1.5" id="photoStatusBtnGroup">
               <button type="button" data-val="사진 업데이트 완료" onclick="selectPhotoUpdateStatus('사진 업데이트 완료')" class="photo-check-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">✅ 사진 업데이트 완료</button>
               <button type="button" data-val="사진 미완료" onclick="selectPhotoUpdateStatus('사진 미완료')" class="photo-check-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">⏳ 사진 미완료</button>
@@ -2550,7 +2550,7 @@
         document.getElementById("fCoatingDataStatus").value = (!record.coatingDataStatus || record.coatingDataStatus === "해당없음") ? "" : record.coatingDataStatus;
         document.getElementById("fDescription").value = record.description || ""; document.getElementById("fJudgment").value = record.judgment || "해당없음"; document.getElementById("fResult").value = record.result || ""; document.getElementById("fRemarks").value = record.remarks || ""; document.getElementById("fPackingStatus").value = record.packingStatus || ""; document.getElementById("fPacker").value = record.packer || ""; document.getElementById("fPackingNote").value = record.packingNote || "";
         tempDocs = (await loadRecordDocs(record)).map(d => ({ ...d })); tempPhotos = [...(await loadRecordPhotos(record))];
-        document.getElementById("fPhotoUpdateStatus").value = record.photoUpdateStatus || (tempPhotos.length > 0 ? "사진 업데이트 완료" : "");
+        document.getElementById("fPhotoUpdateStatus").value = record.photoUpdateStatus || "";
         const recHasIssue = hasIssueHistory(record);
         document.getElementById("fHadIssue").checked = recHasIssue;
         document.getElementById("fIssueDate").value = record.issueDate || (recHasIssue ? (record.workDate || "") : "");
@@ -2568,7 +2568,6 @@
     window.handlePhotoSelect = async function (e) {
       const files = Array.from(e.target.files || []);
       for (const f of files) tempPhotos.push(await compressImage(f, 960, 0.7));
-      if (tempPhotos.length > 0 && !document.getElementById("fPhotoUpdateStatus").value) selectPhotoUpdateStatus("사진 업데이트 완료");
       renderAttachmentsPreview(); e.target.value = "";
     };
     function compressImage(file, maxWidth, quality) {
@@ -4104,7 +4103,6 @@
         if (document.getElementById("fAttachScannedOrderPhoto")?.checked) {
           const photoDataUrl = await compressImage(file, 960, 0.72);
           tempPhotos.push(photoDataUrl);
-          if (!document.getElementById("fPhotoUpdateStatus").value) selectPhotoUpdateStatus("사진 업데이트 완료");
           renderAttachmentsPreview();
         }
 
@@ -4150,4 +4148,4 @@
   </script>
 </body>
 </html>
-메일 수신자와 제목 항목 설정하기
+Locating photo upload status logic
