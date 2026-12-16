@@ -97,7 +97,7 @@
           <span id="headerStorageChip" class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-700 text-emerald-300 font-bold">0 MB / 1GB</span><span class="text-slate-400">⚙</span>
         </button>
         <button onclick="lockScreenNow()" id="headerLockBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300" title="화면 잠금">🔒</button>
-        <button onclick="openWeeklyReportModal()" id="weeklyReportBtn" title="주간 출고·완료 보고서 엑셀(.xlsx) 추출" class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 border border-emerald-500/60 text-xs font-bold text-white shadow-xs transition"><span>📊</span><span class="hidden sm:inline">주간 보고서</span></button>
+        <button onclick="openWeeklyReportModal()" id="weeklyReportBtn" title="출고 / 완료 엑셀(.xlsx) 추출" class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 border border-emerald-500/60 text-xs font-bold text-white shadow-xs transition"><span>📊</span><span class="hidden sm:inline">출고현황</span></button>
         <button onclick="exportCSV()" title="전체 원본 데이터 CSV 백업" class="hidden xl:flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">📥 전체 CSV</button>
         <button onclick="openFormModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-purple-700 hover:bg-purple-600 text-white text-xs sm:text-sm font-bold shadow transition"><span>＋</span><span>업무 등록</span></button>
       </div>
@@ -158,7 +158,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1.5 border-t border-slate-100">
           <span>검색 결과 <strong id="resultCount" class="text-purple-800">0</strong>건</span>
           <div class="flex items-center gap-2.5">
-            <button onclick="openWeeklyReportModal()" class="sm:hidden text-emerald-700 font-bold">📊 주간보고서</button>
+            <button onclick="openWeeklyReportModal()" class="sm:hidden text-emerald-700 font-bold">📊 출고현황</button>
             <button onclick="exportCSV()" class="xl:hidden text-purple-800 font-semibold">📥 전체 CSV</button>
             <button type="button" onclick="openSettingsModal()" id="storageGaugeBarBtn" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[11px] text-emerald-800 font-bold transition"><span>💾 용량:</span><span id="storageUsageInline">0.00 MB / 1,024 MB (0.00%)</span></button>
           </div>
@@ -999,7 +999,7 @@
                 <li><strong>🎨 테마 변경:</strong> 슬레이트 / 스틸 블루 / 다크 모드 전환</li>
                 <li><strong>📁 PC폴더 지정(PC):</strong> [기준폴더 &gt; 오늘날짜 &gt; 관리번호_고객사] 자동 저장</li>
                 <li><strong>⚙ 실시간 연동·용량:</strong> 1GB 용량 확인, AI 설정, PIN 잠금, JSON 백업</li>
-                <li><strong>📊 주간 보고서:</strong> 주간 출고·완료 건을 서식 적용 Excel(.xlsx)로 추출 및 메일 본문 복사</li>
+                <li><strong>📊 출고현황:</strong> 기간별 출고·완료 건을 서식 적용 Excel(.xlsx)로 추출 및 내용 본문 복사</li>
                 <li><strong>📥 전체 CSV / ＋ 업무 등록:</strong> 전체 원본 백업 다운로드 및 신규 등록</li>
               </ul>
             </div>
@@ -1065,8 +1065,8 @@
     <div class="bg-white w-full max-w-5xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden animate-fade">
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
         <div>
-          <h3 class="text-base font-bold flex items-center gap-2"><span>📊 주간 출고 · 완료 보고서 엑셀 추출</span><span id="wrWeekBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-bold">이번 주</span></h3>
-          <p class="text-[11px] text-slate-400 mt-0.5">프로젝트 번호 · 품번 · 품명 · 양/불 수량 · 포장상태 등 주간 보고 핵심 항목만 정리해 서식 적용 Excel(.xlsx)로 내려받습니다.</p>
+          <h3 class="text-base font-bold flex items-center gap-2"><span>📊 출고 / 완료 엑셀 추출</span><span id="wrWeekBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-bold">이번 주</span></h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">프로젝트 번호 · 품번 · 품명 · 양/불 수량 · 코팅데이터 · 성적서 · 포장상태 등 핵심 항목만 정리해 서식 적용 Excel(.xlsx)로 내려받습니다.</p>
         </div>
         <button type="button" onclick="requestCloseModal('weeklyReportModal')" class="text-slate-400 hover:text-white text-xl px-2">✕</button>
       </div>
@@ -1137,10 +1137,10 @@
         <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-extrabold text-slate-800">📋 추출 데이터 미리보기 <span id="wrPreviewCaption" class="font-normal text-slate-500"></span></span>
-            <span class="text-[11px] text-slate-500">엑셀 다운로드 시 [주간 출고·완료 보고서] + [구분별 요약 집계] 2개 시트로 깔끔하게 서식 저장됩니다.</span>
+            <span class="text-[11px] text-slate-500">엑셀 다운로드 시 [출고·완료 현황] + [구분별 요약 집계] 2개 시트로 깔끔하게 서식 저장됩니다.</span>
           </div>
           <div class="overflow-x-auto max-h-[300px]">
-            <table class="w-full text-left border-collapse text-xs min-w-[960px]">
+            <table class="w-full text-left border-collapse text-xs min-w-[1040px]">
               <thead class="sticky top-0 z-10">
                 <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-bold text-slate-700">
                   <th class="py-2 px-2 text-center w-9">No.</th>
@@ -1149,12 +1149,13 @@
                   <th class="py-2 px-2 w-28">프로젝트 번호</th>
                   <th class="py-2 px-2 w-20">Lot</th>
                   <th class="py-2 px-2 w-28">품번</th>
-                  <th class="py-2 px-2 min-w-[160px]">품명</th>
-                  <th class="py-2 px-2 w-24">고객사 · 제작처</th>
+                  <th class="py-2 px-2 min-w-[150px]">품명</th>
+                  <th class="py-2 px-2 w-24">고객사</th>
                   <th class="py-2 px-2 text-right w-14">작업</th>
                   <th class="py-2 px-2 text-right w-14">납품</th>
                   <th class="py-2 px-2 text-right w-14">재고</th>
                   <th class="py-2 px-2 text-right w-14 text-rose-600">불량</th>
+                  <th class="py-2 px-2 text-center w-28">코팅 · 성적서</th>
                   <th class="py-2 px-2 text-center w-24">양/불 · 포장</th>
                   <th class="py-2 px-2 min-w-[120px]">비고</th>
                 </tr>
@@ -1167,12 +1168,12 @@
 
       <div class="px-5 py-3.5 bg-slate-100 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
         <div class="flex flex-wrap items-center gap-1.5">
-          <button type="button" onclick="copyWeeklyMailSummary()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 shadow-xs transition">📋 메일 보고 본문 복사</button>
+          <button type="button" onclick="copyWeeklyMailSummary()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 shadow-xs transition">📋 내용 본문 복사</button>
           <button type="button" onclick="downloadWeeklyReportCSV()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 border border-slate-300 text-slate-600 shadow-xs transition">간단 CSV</button>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <button type="button" onclick="requestCloseModal('weeklyReportModal')" class="px-4 py-2 rounded-xl text-xs font-bold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700">닫기</button>
-          <button type="button" id="wrDownloadXlsxBtn" onclick="downloadWeeklyReportXlsx()" class="px-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow transition">📥 주간 보고서 엑셀(.xlsx) 다운로드</button>
+          <button type="button" id="wrDownloadXlsxBtn" onclick="downloadWeeklyReportXlsx()" class="px-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow transition">📥 출고 현황 엑셀 다운로드</button>
         </div>
       </div>
     </div>
@@ -3213,7 +3214,8 @@
 
       const rawTitle = (r.title || "").trim();
       const typeLabel = r.parentRecordId ? `${rawTitle} (재입고)` : rawTitle;
-      const maker = (r.vendor || "").trim() || (rawTitle.includes("외주") ? "외주" : "사내");
+      const coatingDataStatus = (r.coatingDataStatus || "").trim() || "해당없음";
+      const reportStatus = (r.reportStatus || "").trim() || "해당없음";
 
       let passFailLabel = "양품";
       if (r.judgment && r.judgment !== "해당없음") {
@@ -3251,7 +3253,8 @@
         partNo: (r.partNo || "").trim() || "-",
         productName: (r.productName || "").trim().replace(/\r?\n+/g, " ") || "-",
         client: (r.client || "").trim() || "-",
-        maker,
+        coatingDataStatus,
+        reportStatus,
         workQty,
         delivQty,
         stockQty,
@@ -3338,7 +3341,7 @@
 
       const tbody = document.getElementById("wrPreviewTableBody");
       if (ds.rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="14" class="py-10 text-center text-xs text-slate-400">선택한 기간과 조건에 해당하는 데이터가 없습니다.<br/>상단에서 <strong>[지난 주]</strong> 또는 <strong>[전체 상태 / 전체 업무]</strong>로 조건을 조정해 보세요.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="15" class="py-10 text-center text-xs text-slate-400">선택한 기간과 조건에 해당하는 데이터가 없습니다.<br/>상단에서 <strong>[지난 주]</strong> 또는 <strong>[전체 상태 / 전체 업무]</strong>로 조건을 조정해 보세요.</td></tr>`;
         return;
       }
 
@@ -3351,11 +3354,15 @@
           <td class="py-2 px-2 font-mono text-slate-600 whitespace-nowrap">${esc(x.lotNoSub || "-")}</td>
           <td class="py-2 px-2 font-semibold text-slate-800">${esc(x.partNo)}</td>
           <td class="py-2 px-2 text-slate-700 leading-snug">${esc(x.productName)}</td>
-          <td class="py-2 px-2"><div class="font-bold text-slate-800">${esc(x.client)}</div><div class="text-[10px] text-slate-500">${esc(x.maker)}</div></td>
+          <td class="py-2 px-2 font-bold text-slate-800">${esc(x.client)}</td>
           <td class="py-2 px-2 text-right font-bold text-slate-900">${x.workQty.toLocaleString()}</td>
           <td class="py-2 px-2 text-right font-bold text-emerald-700">${x.delivQty.toLocaleString()}</td>
           <td class="py-2 px-2 text-right font-semibold text-indigo-700">${x.stockQty.toLocaleString()}</td>
           <td class="py-2 px-2 text-right font-extrabold ${x.defectQty > 0 ? "text-rose-600 bg-rose-50/70" : "text-slate-400"}">${x.defectQty.toLocaleString()}</td>
+          <td class="py-2 px-2 text-center whitespace-nowrap">
+            <div class="text-[10px] font-bold ${x.coatingDataStatus === "코팅데이터 있음" ? "text-emerald-700" : x.coatingDataStatus === "코팅데이터 대기" ? "text-amber-700" : "text-slate-400"}">${esc(x.coatingDataStatus)}</div>
+            <div class="text-[10px] mt-0.5 font-bold ${x.reportStatus === "성적서 완료" ? "text-blue-700" : x.reportStatus === "성적서 미완료" ? "text-amber-700" : "text-slate-400"}">${esc(x.reportStatus)}</div>
+          </td>
           <td class="py-2 px-2 text-center">
             <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold ${x.defectQty > 0 ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-800"}">${esc(x.passFailLabel)}</span>
             <div class="text-[10px] mt-0.5 ${x.isPacked ? "text-blue-700 font-bold" : "text-slate-400"}">${esc(x.packStorageLabel)}</div>
@@ -3484,11 +3491,11 @@
     function buildWeeklySheet1Xml(ds) {
       const headers = [
         "No.", "완료일", "구분(출고유형)", "프로젝트 번호", "관리번호(Lot)",
-        "품번", "품명", "고객사", "제작처(사내/외주)",
+        "품번", "품명", "고객사",
         "작업수량", "납품(양품)", "재고", "불량", "불량률",
-        "양/불 판정", "포장·보관상태", "비고(포장·이슈·특이사항)"
+        "양/불 판정", "코팅데이터 유무", "성적서 유무", "포장·보관상태", "비고(포장·이슈·특이사항)"
       ];
-      const widths = [6, 12.5, 17, 15, 12.5, 17, 34, 14, 13.5, 10, 10.5, 9, 9, 9.5, 11, 18, 28];
+      const widths = [6, 12.5, 17, 15, 12.5, 17, 34, 15, 10, 10.5, 9, 9, 9.5, 11, 15, 14, 18, 28];
       const colCount = headers.length;
       const lastCol = xlsxColLetter(colCount);
       const s = ds.summary;
@@ -3500,7 +3507,7 @@
       };
 
       const rowsXml = [];
-      rowsXml.push(`<row r="1" ht="30" customHeight="1">${fillMergedRow(1, `ZENOPS 품질팀 주간 출고 · 완료 현황 보고서  [${ds.weekLabel}]`, 1)}</row>`);
+      rowsXml.push(`<row r="1" ht="30" customHeight="1">${fillMergedRow(1, `ZENOPS 품질팀 출고 · 완료 현황  [${ds.weekLabel}]`, 1)}</row>`);
       rowsXml.push(`<row r="2" ht="20" customHeight="1">${fillMergedRow(2, ds.metaLabel, 2)}</row>`);
       rowsXml.push(`<row r="3" ht="22" customHeight="1">${fillMergedRow(3, `요약  |  총 ${s.count.toLocaleString()}건   ·   작업수량 ${s.sumWork.toLocaleString()} ea   ·   납품(양품) ${s.sumDeliv.toLocaleString()} ea   ·   재고 ${s.sumStock.toLocaleString()} ea   ·   불량 ${s.sumDefect.toLocaleString()} ea (${(s.totalRate * 100).toFixed(1)}%)   ·   포장완료 ${s.packedCount.toLocaleString()}건`, 3)}</row>`);
       rowsXml.push(`<row r="4" ht="8" customHeight="1"/>`);
@@ -3517,6 +3524,8 @@
         const sDefNum = x.defectQty > 0 ? 13 : sNum;
         const sDefPct = x.defectQty > 0 ? 14 : sPct;
         const sJudge = x.defectQty > 0 ? 20 : (x.passFailLabel === "양품" || x.passFailLabel === "합격" ? 18 : sCenter);
+        const sCoat = x.coatingDataStatus === "코팅데이터 있음" ? 18 : sCenter;
+        const sReport = x.reportStatus === "성적서 완료" ? 18 : sCenter;
         const sPack = x.isPacked ? 18 : sCenter;
         const estLines = Math.max(1, Math.ceil((x.productName.length || 1) / 30), Math.ceil((x.noteText.length || 1) / 26));
         const rowHt = Math.min(66, Math.max(22, estLines * 16 + 6));
@@ -3530,15 +3539,16 @@
           xlsxCellStr(6, rIdx, x.partNo, sLeft) +
           xlsxCellStr(7, rIdx, x.productName, sLeft) +
           xlsxCellStr(8, rIdx, x.client, sCenter) +
-          xlsxCellStr(9, rIdx, x.maker, sCenter) +
-          xlsxCellNum(10, rIdx, x.workQty, sNum) +
-          xlsxCellNum(11, rIdx, x.delivQty, sNum) +
-          xlsxCellNum(12, rIdx, x.stockQty, sNum) +
-          xlsxCellNum(13, rIdx, x.defectQty, sDefNum) +
-          xlsxCellNum(14, rIdx, Number(x.defectRate.toFixed(4)), sDefPct) +
-          xlsxCellStr(15, rIdx, x.passFailLabel, sJudge) +
-          xlsxCellStr(16, rIdx, x.packStorageLabel, sPack) +
-          xlsxCellStr(17, rIdx, x.noteText, sLeft) +
+          xlsxCellNum(9, rIdx, x.workQty, sNum) +
+          xlsxCellNum(10, rIdx, x.delivQty, sNum) +
+          xlsxCellNum(11, rIdx, x.stockQty, sNum) +
+          xlsxCellNum(12, rIdx, x.defectQty, sDefNum) +
+          xlsxCellNum(13, rIdx, Number(x.defectRate.toFixed(4)), sDefPct) +
+          xlsxCellStr(14, rIdx, x.passFailLabel, sJudge) +
+          xlsxCellStr(15, rIdx, x.coatingDataStatus, sCoat) +
+          xlsxCellStr(16, rIdx, x.reportStatus, sReport) +
+          xlsxCellStr(17, rIdx, x.packStorageLabel, sPack) +
+          xlsxCellStr(18, rIdx, x.noteText, sLeft) +
         `</row>`);
       });
 
@@ -3548,17 +3558,19 @@
 
       if (ds.rows.length > 0) {
         let totCells = xlsxCellStr(1, totalRow, `합 계 (총 ${ds.rows.length}건)`, 15);
-        for (let c = 2; c <= 9; c++) totCells += xlsxCellStr(c, totalRow, "", 15);
+        for (let c = 2; c <= 8; c++) totCells += xlsxCellStr(c, totalRow, "", 15);
+        totCells += xlsxCellFormula(9, totalRow, `SUM(I${startDataRow}:I${endDataRow})`, 16);
         totCells += xlsxCellFormula(10, totalRow, `SUM(J${startDataRow}:J${endDataRow})`, 16);
         totCells += xlsxCellFormula(11, totalRow, `SUM(K${startDataRow}:K${endDataRow})`, 16);
         totCells += xlsxCellFormula(12, totalRow, `SUM(L${startDataRow}:L${endDataRow})`, 16);
-        totCells += xlsxCellFormula(13, totalRow, `SUM(M${startDataRow}:M${endDataRow})`, 16);
-        totCells += xlsxCellFormula(14, totalRow, `IF(J${totalRow}>0,M${totalRow}/J${totalRow},0)`, 17);
+        totCells += xlsxCellFormula(13, totalRow, `IF(I${totalRow}>0,L${totalRow}/I${totalRow},0)`, 17);
+        totCells += xlsxCellStr(14, totalRow, "", 15);
         totCells += xlsxCellStr(15, totalRow, "", 15);
-        totCells += xlsxCellStr(16, totalRow, `포장완료 ${s.packedCount}건`, 15);
-        totCells += xlsxCellStr(17, totalRow, "", 15);
+        totCells += xlsxCellStr(16, totalRow, "", 15);
+        totCells += xlsxCellStr(17, totalRow, `포장완료 ${s.packedCount}건`, 15);
+        totCells += xlsxCellStr(18, totalRow, "", 15);
         rowsXml.push(`<row r="${totalRow}" ht="25" customHeight="1">${totCells}</row>`);
-        merges.push(`A${totalRow}:I${totalRow}`);
+        merges.push(`A${totalRow}:H${totalRow}`);
       }
 
       const colsXml = widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("");
@@ -3632,7 +3644,7 @@
         r++;
       };
 
-      addMerged(`ZENOPS 주간 출고 · 완료 구분별 요약 집계  [${ds.weekLabel}]`, 1, 28);
+      addMerged(`ZENOPS 출고 · 완료 구분별 요약 집계  [${ds.weekLabel}]`, 1, 28);
       addMerged(ds.metaLabel, 2, 20);
       rowsXml.push(`<row r="${r}" ht="10" customHeight="1"/>`);
       r++;
@@ -3645,17 +3657,17 @@
       });
       addGroupTable("1. 출고 · 업무 구분별 집계", typeMap);
 
-      const makerMap = {};
+      const clientMap = {};
       ds.rows.forEach(x => {
-        const key = x.maker || "사내";
-        if (!makerMap[key]) makerMap[key] = { name: key, count: 0, work: 0, deliv: 0, stock: 0, defect: 0 };
-        makerMap[key].count += 1; makerMap[key].work += x.workQty; makerMap[key].deliv += x.delivQty; makerMap[key].stock += x.stockQty; makerMap[key].defect += x.defectQty;
+        const key = x.client || "-";
+        if (!clientMap[key]) clientMap[key] = { name: key, count: 0, work: 0, deliv: 0, stock: 0, defect: 0 };
+        clientMap[key].count += 1; clientMap[key].work += x.workQty; clientMap[key].deliv += x.delivQty; clientMap[key].stock += x.stockQty; clientMap[key].defect += x.defectQty;
       });
-      addGroupTable("2. 제작처(사내 · 외주업체)별 집계", makerMap);
+      addGroupTable("2. 고객사별 집계", clientMap);
 
       const defectIssues = ds.rows.filter(x => x.defectQty > 0 || x.hasIssue);
-      addMerged(`3. 주간 불량 · 이슈 발생 특이사항 (${defectIssues.length}건)`, 19, 24);
-      const diHdrs = ["완료일", "프로젝트 번호", "품번", "품명", "제작처", "불량(ea)", "이슈·비고"];
+      addMerged(`3. 불량 · 이슈 발생 특이사항 (${defectIssues.length}건)`, 19, 24);
+      const diHdrs = ["완료일", "프로젝트 번호", "품번", "품명", "고객사", "불량(ea)", "이슈·비고"];
       rowsXml.push(`<row r="${r}" ht="24" customHeight="1">${diHdrs.map((h, i) => xlsxCellStr(i + 1, r, h, 4)).join("")}</row>`);
       r++;
       if (defectIssues.length === 0) {
@@ -3668,7 +3680,7 @@
             xlsxCellStr(2, r, x.projectCode, z ? 9 : 5) +
             xlsxCellStr(3, r, x.partNo, z ? 10 : 6) +
             xlsxCellStr(4, r, x.productName, z ? 10 : 6) +
-            xlsxCellStr(5, r, x.maker, z ? 9 : 5) +
+            xlsxCellStr(5, r, x.client, z ? 9 : 5) +
             xlsxCellNum(6, r, x.defectQty, x.defectQty > 0 ? 13 : (z ? 11 : 7)) +
             xlsxCellStr(7, r, x.noteText || "-", z ? 10 : 6) +
           `</row>`);
@@ -3719,7 +3731,7 @@
         zip.file("xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
   <sheets>
-    <sheet name="주간 출고·완료 보고서" sheetId="1" r:id="rId1"/>
+    <sheet name="출고·완료 현황" sheetId="1" r:id="rId1"/>
     <sheet name="구분별 요약 집계" sheetId="2" r:id="rId2"/>
   </sheets>
 </workbook>`);
@@ -3738,28 +3750,28 @@
           mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         });
         const fTag = `${(ds.dFrom || "").replace(/-/g, "")}_${(ds.dTo || "").replace(/-/g, "")}`;
-        fallbackBrowserDownload(blob, `ZENOPS_주간출고완료보고서_${fTag}.xlsx`);
-        showToast(`주간 보고서 엑셀(${ds.rows.length}건)이 다운로드되었습니다.`);
+        fallbackBrowserDownload(blob, `ZENOPS_출고현황_${fTag}.xlsx`);
+        showToast(`출고 현황 엑셀(${ds.rows.length}건)이 다운로드되었습니다.`);
       } catch (err) {
-        alert("주간 보고서 엑셀 생성 오류: " + err.message);
+        alert("출고 현황 엑셀 생성 오류: " + err.message);
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = "📥 주간 보고서 엑셀(.xlsx) 다운로드"; }
+        if (btn) { btn.disabled = false; btn.textContent = "📥 출고 현황 엑셀 다운로드"; }
       }
     };
 
     window.downloadWeeklyReportCSV = function () {
       const ds = getWeeklyReportDataset();
       if (ds.rows.length === 0) { alert("선택한 기간·조건에 해당하는 데이터가 없습니다."); return; }
-      const headers = ["No.", "완료일", "구분(출고유형)", "프로젝트 번호", "관리번호(Lot)", "품번", "품명", "고객사", "제작처(사내/외주)", "작업수량(ea)", "납품(양품)", "재고(ea)", "불량(ea)", "불량률(%)", "양/불 판정", "포장·보관상태", "비고(포장·이슈)"];
+      const headers = ["No.", "완료일", "구분(출고유형)", "프로젝트 번호", "관리번호(Lot)", "품번", "품명", "고객사", "작업수량(ea)", "납품(양품)", "재고(ea)", "불량(ea)", "불량률(%)", "양/불 판정", "코팅데이터 유무", "성적서 유무", "포장·보관상태", "비고(포장·이슈)"];
       const csvRows = ds.rows.map((x, idx) => [
-        idx + 1, x.doneDate, x.typeLabel, x.projectCode, x.lotNoSub, x.partNo, x.productName, x.client, x.maker,
+        idx + 1, x.doneDate, x.typeLabel, x.projectCode, x.lotNoSub, x.partNo, x.productName, x.client,
         x.workQty, x.delivQty, x.stockQty, x.defectQty, (x.defectRate * 100).toFixed(1) + "%",
-        x.passFailLabel, x.packStorageLabel, x.noteText
+        x.passFailLabel, x.coatingDataStatus, x.reportStatus, x.packStorageLabel, x.noteText
       ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
       const blob = new Blob(["\uFEFF" + [headers.join(","), ...csvRows].join("\n")], { type: "text/csv;charset=utf-8;" });
       const fTag = `${(ds.dFrom || "").replace(/-/g, "")}_${(ds.dTo || "").replace(/-/g, "")}`;
-      fallbackBrowserDownload(blob, `ZENOPS_주간출고완료보고서_${fTag}.csv`);
-      showToast(`주간 보고서 간단 CSV(${ds.rows.length}건)가 다운로드되었습니다.`);
+      fallbackBrowserDownload(blob, `ZENOPS_출고현황_${fTag}.csv`);
+      showToast(`출고 현황 간단 CSV(${ds.rows.length}건)가 다운로드되었습니다.`);
     };
 
     window.copyWeeklyMailSummary = async function () {
@@ -3770,7 +3782,7 @@
         `안녕하세요, 품질팀입니다.`,
         `${ds.weekLabel} 제작·출고 완료 현황을 보고드립니다.`,
         ``,
-        `[주간 완료 현황 요약]`,
+        `[출고·완료 현황 요약]`,
         `- 보고 기간: ${ds.dFrom} ~ ${ds.dTo}`,
         `- 총 완료 건수: ${s.count.toLocaleString()}건 (포장 완료 ${s.packedCount.toLocaleString()}건)`,
         `- 수량 현황: 작업 ${s.sumWork.toLocaleString()}ea / 납품(양품) ${s.sumDeliv.toLocaleString()}ea / 재고 ${s.sumStock.toLocaleString()}ea / 불량 ${s.sumDefect.toLocaleString()}ea (불량률 ${(s.totalRate * 100).toFixed(1)}%)`
@@ -3778,18 +3790,18 @@
       if (defectList.length > 0) {
         lines.push(``, `[불량 · 이슈 발생 건 (${defectList.length}건)]`);
         defectList.forEach((x, idx) => {
-          lines.push(`${idx + 1}. [${x.projectCode}${x.lotNoSub ? " " + x.lotNoSub : ""}] ${x.partNo} / ${x.productName} (${x.maker}) - 불량 ${x.defectQty}ea${x.noteText ? " · " + x.noteText : ""}`);
+          lines.push(`${idx + 1}. [${x.projectCode}${x.lotNoSub ? " " + x.lotNoSub : ""}] ${x.partNo} / ${x.productName} (${x.client}) - 불량 ${x.defectQty}ea${x.noteText ? " · " + x.noteText : ""}`);
         });
       } else {
         lines.push(`- 불량 / 특이 이슈: 없음`);
       }
-      lines.push(``, `상세 품목(프로젝트 번호·품번·품명·양/불 및 포장 현황)은 첨부된 주간 보고서 엑셀 파일을 확인 부탁드립니다.`, `감사합니다.`);
+      lines.push(``, `상세 품목(프로젝트 번호·품번·품명·양/불·코팅데이터·성적서·포장 현황)은 첨부된 출고 현황 엑셀 파일을 확인 부탁드립니다.`, `감사합니다.`);
       const text = lines.join("\n");
       try {
         await navigator.clipboard.writeText(text);
-        showToast("메일 보고 본문이 클립보드에 복사되었습니다. 메일에 붙여넣기 하세요.");
+        showToast("내용 본문이 클립보드에 복사되었습니다. 메일에 붙여넣기 하세요.");
       } catch {
-        prompt("아래 메일 본문을 복사(Ctrl+C)해 사용하세요:", text);
+        prompt("아래 본문을 복사(Ctrl+C)해 사용하세요:", text);
       }
     };
 
