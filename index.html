@@ -5096,7 +5096,7 @@
           statusEl.textContent = "❌ 인식 오류: " + err.message;
           alert("의뢰서 자동 인식 중 오류가 발생했습니다:\n" + err.message);
         }
-      } finally {
+      } finally { 
         btnText.textContent = "의뢰서 촬영 / 업로드";
         e.target.value = "";
       }
