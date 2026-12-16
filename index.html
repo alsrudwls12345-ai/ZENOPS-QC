@@ -87,6 +87,7 @@
         </div>
       </div>
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="openGuideModal()" id="guideOpenBtn" title="시스템 사용 가이드 보기" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300 transition"><span>❓</span><span class="hidden sm:inline">사용 가이드</span></button>
         <button onclick="cycleTheme()" id="themeToggleBtn" title="화면 디자인 테마 변경" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-cyan-300 transition"><span>🎨</span><span id="themeLabel" class="hidden md:inline">퍼플 기본</span></button>
         <button onclick="selectPcBaseFolder()" id="pcFolderStatusBtn" title="PC 자동 저장 기준 폴더 선택 (기준폴더 > 오늘날짜 > 관리번호_고객사)" class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
           <span>📁</span><span id="pcFolderChipLabel">PC폴더 미지정</span>
@@ -96,7 +97,8 @@
           <span id="headerStorageChip" class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-700 text-emerald-300 font-bold">0 MB / 1GB</span><span class="text-slate-400">⚙</span>
         </button>
         <button onclick="lockScreenNow()" id="headerLockBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300" title="화면 잠금">🔒</button>
-        <button onclick="exportCSV()" class="hidden lg:flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">📥 엑셀(CSV)</button>
+        <button onclick="openWeeklyReportModal()" id="weeklyReportBtn" title="주간 출고·완료 보고서 엑셀(.xlsx) 추출" class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 border border-emerald-500/60 text-xs font-bold text-white shadow-xs transition"><span>📊</span><span class="hidden sm:inline">주간 보고서</span></button>
+        <button onclick="exportCSV()" title="전체 원본 데이터 CSV 백업" class="hidden xl:flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">📥 전체 CSV</button>
         <button onclick="openFormModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-purple-700 hover:bg-purple-600 text-white text-xs sm:text-sm font-bold shadow transition"><span>＋</span><span>업무 등록</span></button>
       </div>
     </div>
@@ -156,7 +158,8 @@
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1.5 border-t border-slate-100">
           <span>검색 결과 <strong id="resultCount" class="text-purple-800">0</strong>건</span>
           <div class="flex items-center gap-2.5">
-            <button onclick="exportCSV()" class="lg:hidden text-purple-800 font-semibold">📥 CSV 저장</button>
+            <button onclick="openWeeklyReportModal()" class="sm:hidden text-emerald-700 font-bold">📊 주간보고서</button>
+            <button onclick="exportCSV()" class="xl:hidden text-purple-800 font-semibold">📥 전체 CSV</button>
             <button type="button" onclick="openSettingsModal()" id="storageGaugeBarBtn" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[11px] text-emerald-800 font-bold transition"><span>💾 용량:</span><span id="storageUsageInline">0.00 MB / 1,024 MB (0.00%)</span></button>
           </div>
         </div>
@@ -957,6 +960,219 @@
             <button onclick="exportJSON()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">💾 전체 데이터 백업 파일 받기</button>
             <label class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold cursor-pointer">📂 백업 파일 불러오기<input type="file" accept=".json" onchange="importJSON(event)" class="hidden" /></label>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 시스템 사용 가이드 모달 -->
+  <div id="guideModal" onclick="if(event.target.id==='guideModal') requestCloseModal('guideModal')" class="hidden fixed inset-0 z-[70] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-3xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden animate-fade">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold flex items-center gap-2"><span>📘 ZENOPS 품질팀 업무 이력관리 사용 가이드</span></h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">처음 사용하는 작업자도 바로 따라 할 수 있는 핵심 기능 요약 매뉴얼입니다.</p>
+        </div>
+        <button type="button" onclick="requestCloseModal('guideModal')" class="text-slate-400 hover:text-white text-xl px-2">✕</button>
+      </div>
+
+      <div class="px-5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap gap-1.5 shrink-0 text-xs">
+        <button type="button" onclick="scrollGuideSection('guide-sec-1')" class="px-2.5 py-1 rounded-full bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700">1. 화면 구성</button>
+        <button type="button" onclick="scrollGuideSection('guide-sec-2')" class="px-2.5 py-1 rounded-full bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700">2. 업무 등록</button>
+        <button type="button" onclick="scrollGuideSection('guide-sec-3')" class="px-2.5 py-1 rounded-full bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700">3. 상세조회 · 성적서 · 재입고</button>
+        <button type="button" onclick="scrollGuideSection('guide-sec-4')" class="px-2.5 py-1 rounded-full bg-white border border-slate-300 hover:bg-slate-100 font-bold text-slate-700">4. 이슈 관리 · 팁</button>
+      </div>
+
+      <div id="guideModalBody" class="p-5 overflow-y-auto space-y-5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <div class="bg-sky-50/90 border border-sky-200 rounded-xl p-3.5 text-xs text-slate-700 space-y-1">
+          <div class="font-extrabold text-blue-800">🌐 접속 주소 및 실시간 동기화</div>
+          <p>PC(Chrome·Edge 권장)와 휴대폰에서 <strong class="font-mono text-slate-900">https://alsrudwls12345-ai.github.io/ZENOPS-QC/</strong> 로 접속하며, 모든 등록·수정 내용은 팀원 전원에게 실시간 동기화됩니다.</p>
+        </div>
+
+        <div id="guide-sec-1" class="space-y-2.5">
+          <h4 class="text-sm font-extrabold text-slate-900 border-l-4 border-blue-600 pl-2.5">1. 화면 구성 한눈에 보기</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1">
+              <div class="font-bold text-slate-900">상단 헤더 주요 버튼</div>
+              <ul class="space-y-1 text-slate-600 list-disc pl-4">
+                <li><strong>❓ 사용 가이드:</strong> 언제든 이 안내서를 열어 확인 및 인쇄</li>
+                <li><strong>🎨 테마 변경:</strong> 슬레이트 / 스틸 블루 / 다크 모드 전환</li>
+                <li><strong>📁 PC폴더 지정(PC):</strong> [기준폴더 &gt; 오늘날짜 &gt; 관리번호_고객사] 자동 저장</li>
+                <li><strong>⚙ 실시간 연동·용량:</strong> 1GB 용량 확인, AI 설정, PIN 잠금, JSON 백업</li>
+                <li><strong>📊 주간 보고서:</strong> 주간 출고·완료 건을 서식 적용 Excel(.xlsx)로 추출 및 메일 본문 복사</li>
+                <li><strong>📥 전체 CSV / ＋ 업무 등록:</strong> 전체 원본 백업 다운로드 및 신규 등록</li>
+              </ul>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1">
+              <div class="font-bold text-slate-900">6개 메뉴 탭 &amp; 상단 요약 카드</div>
+              <ul class="space-y-1 text-slate-600 list-disc pl-4">
+                <li><strong>📋 업무 이력 조회:</strong> 통합검색, 다중 필터, 재고 이관 체크</li>
+                <li><strong>📅 캘린더 일정:</strong> 구글 캘린더 출고·생산 일정 확인/수정 및 바로 등록</li>
+                <li><strong>📉 수량 · 불량률 집계:</strong> 기간별 수량 및 외주·공정별 불량률 자동 집계</li>
+                <li><strong>🚨 이슈건 집계:</strong> 보류·이슈 이력의 월별·연도별 건수 및 발생률 집계</li>
+                <li><strong>🔍 제품/품번별 추적 / 📊 월별 현황:</strong> Lot 타임라인 및 월별 추이</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div id="guide-sec-2" class="space-y-2.5">
+          <h4 class="text-sm font-extrabold text-slate-900 border-l-4 border-blue-600 pl-2.5">2. 새 업무 등록 방법</h4>
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2 text-xs">
+            <div><strong class="text-slate-900">① 3가지 시작 방법:</strong> 우측 상단 <strong>[＋ 업무 등록]</strong> 직접 입력, <strong>[📅 캘린더 일정]</strong>에서 일정별 <strong>[＋ 업무 등록]</strong> 클릭, 또는 등록창 상단 <strong>[📷 의뢰서 촬영/업로드]</strong>로 AI 자동 입력</div>
+            <div><strong class="text-slate-900">② 기본 정보 입력(*필수):</strong> 작업일자·진행상태(완료 시 완료일 자동 입력), 담당자(미정 시 우측 <strong>[🗓️ 작업예정]</strong> 버튼), 업무 제목(프리셋 복수 선택 또는 직접 입력)</div>
+            <div><strong class="text-slate-900">③ 수량 현황(*4개 중 최소 1개 필수):</strong> <strong>작업수량 · 납품수량 · 재고수량 · 불량수량</strong> 입력. 잔여 재고를 생산관리로 인계했다면 <strong>재고이관</strong> 체크. 세부 품목(#1~#10) 구분 시 하단 세부 표 입력 후 <strong>[↑ 합계 자동반영]</strong> 활용</div>
+            <div><strong class="text-slate-900">④ 서류·포장·사진 필수 체크(*):</strong> 성적서 유무, 코팅데이터 유무, 포장 여부, 사진 여부 확인 4곳을 모두 선택 후 저장</div>
+            <div class="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-amber-900"><strong>📌 사진 업데이트 수동 체크 규칙:</strong> 현장 사진을 올려도 <strong>[✅ 사진 업데이트 완료]</strong>가 자동으로 선택되지 않습니다. 작업과 사진 정리가 모두 끝난 뒤 작업자가 직접 수동 체크해 주세요.</div>
+          </div>
+        </div>
+
+        <div id="guide-sec-3" class="space-y-2.5">
+          <h4 class="text-sm font-extrabold text-slate-900 border-l-4 border-blue-600 pl-2.5">3. 상세조회 · 성적서 발행 · 재입고 추가등록</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
+              <div><strong class="text-slate-900">✏️ 수정하기:</strong> 행 클릭 → 상세 팝업 하단에서 상태·수량·첨부 수정</div>
+              <div><strong class="text-rose-700">+ 재입고 추가등록:</strong> 불량 재가공 또는 분할 재입고 시 모든 품목의 상세 팝업 하단에서 등록 가능. 원본 행 아래 <strong>[📂 재입고 내역]</strong>으로 자동 연결</div>
+              <div><strong class="text-blue-700">☐ 재고 이관 빠른 체크:</strong> 메인 목록 우측 상태 열의 버튼을 눌러 즉시 이관완료 전환</div>
+            </div>
+            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1.5">
+              <div><strong class="text-indigo-700">📄 성적서 발행:</strong> 업무 정보(1~6번) 자동 매핑 → 측정값 확인 후 <strong>Word(.docx)</strong> 다운로드 또는 <strong>A4 PDF</strong> 인쇄</div>
+              <div><strong class="text-blue-700">📁 PC 폴더 일괄 저장:</strong> 사진·성적서·첨부파일을 지정된 PC 날짜/관리번호 폴더에 한 번에 저장</div>
+              <div><strong class="text-slate-900">🗑 이력 삭제:</strong> 상세 팝업 좌측 하단 <strong>[이력 삭제...]</strong> 클릭 후 접속 비밀번호(PIN) 입력 시 영구 삭제</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="guide-sec-4" class="space-y-2.5">
+          <h4 class="text-sm font-extrabold text-slate-900 border-l-4 border-blue-600 pl-2.5">4. 이슈(보류) 관리 및 운영 주의사항</h4>
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1.5 text-xs">
+            <div><strong class="text-rose-700">🚨 이슈 이력 자동 기록:</strong> 진행상태를 <strong>[보류]</strong>로 변경하면 이슈 발생 이력·발생일이 자동 체크되며, 추후 <strong>[완료]</strong>로 바꿔도 이력이 유지되어 <strong>[🚨 이슈건 집계]</strong> 탭에 월별·연도별로 누적 집계됩니다. (보류 없이 직접 체크 및 사유 입력도 가능)</div>
+            <div><strong class="text-slate-900">📅 날짜 필터 기본값:</strong> 메인 목록 날짜 검색은 기본 <strong>[📅 완료일 기준]</strong>입니다. 작업일 기준으로 조회할 때는 <strong>[🗓 작업일 기준]</strong>으로 변경해 주세요.</div>
+            <div><strong class="text-slate-900">📎 첨부파일 용량 기준:</strong> 현장 사진은 자동 압축되어 다중 분할 저장되며, 성적서·도면·데이터 파일은 <strong>단일 700KB 이하</strong>일 때 원본 파일이 분할 저장됩니다. (초과 시 파일명만 기록)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-100 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <button type="button" onclick="printUserGuide()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 shadow-xs transition">🖨️ 매뉴얼 인쇄 / PDF 저장</button>
+        <button type="button" onclick="requestCloseModal('guideModal')" class="px-5 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition">확인 / 닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 주간 출고·완료 보고서 엑셀 추출 모달 -->
+  <div id="weeklyReportModal" onclick="if(event.target.id==='weeklyReportModal') requestCloseModal('weeklyReportModal')" class="hidden fixed inset-0 z-[65] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-5xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden animate-fade">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold flex items-center gap-2"><span>📊 주간 출고 · 완료 보고서 엑셀 추출</span><span id="wrWeekBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-bold">이번 주</span></h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">프로젝트 번호 · 품번 · 품명 · 양/불 수량 · 포장상태 등 주간 보고 핵심 항목만 정리해 서식 적용 Excel(.xlsx)로 내려받습니다.</p>
+        </div>
+        <button type="button" onclick="requestCloseModal('weeklyReportModal')" class="text-slate-400 hover:text-white text-xl px-2">✕</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
+        <!-- 기간 & 추출 기준 컨트롤 -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="setWeeklyRangePreset('THIS_WEEK')" id="wrp-THIS_WEEK" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-purple-700 text-white transition">이번 주 (월~일)</button>
+              <button type="button" onclick="setWeeklyRangePreset('LAST_WEEK')" id="wrp-LAST_WEEK" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">지난 주 (월~일)</button>
+              <button type="button" onclick="setWeeklyRangePreset('LAST_7D')" id="wrp-LAST_7D" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">최근 7일</button>
+              <div class="inline-flex items-center gap-1 ml-0.5">
+                <button type="button" onclick="shiftWeeklyRange(-7)" title="이전 주로 이동" class="px-2 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700">◀ 이전 주</button>
+                <button type="button" onclick="shiftWeeklyRange(7)" title="다음 주로 이동" class="px-2 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-700">다음 주 ▶</button>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input type="date" id="wrDateFrom" onchange="onWeeklyCustomDateChange()" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs font-semibold" />
+              <span class="text-slate-400 font-bold">~</span>
+              <input type="date" id="wrDateTo" onchange="onWeeklyCustomDateChange()" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs font-semibold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-2 border-t border-slate-200/80">
+            <div class="space-y-1">
+              <span class="block text-[11px] font-bold text-slate-600">대상 품목 기준</span>
+              <div class="grid grid-cols-3 gap-1">
+                <button type="button" onclick="setWeeklyScope('SHIPPING')" id="wrs-SHIPPING" class="py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-slate-900 text-white transition">출고품 기준</button>
+                <button type="button" onclick="setWeeklyScope('SHIP_INC')" id="wrs-SHIP_INC" class="py-1.5 px-1.5 rounded-lg text-[11px] font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">출고+수입</button>
+                <button type="button" onclick="setWeeklyScope('ALL')" id="wrs-ALL" class="py-1.5 px-1.5 rounded-lg text-[11px] font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">전체 업무</button>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <span class="block text-[11px] font-bold text-slate-600">진행 상태 기준</span>
+              <div class="grid grid-cols-3 gap-1">
+                <button type="button" onclick="setWeeklyStatus('DONE')" id="wrst-DONE" class="py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-slate-900 text-white transition">완료 건만</button>
+                <button type="button" onclick="setWeeklyStatus('PACKED')" id="wrst-PACKED" class="py-1.5 px-1.5 rounded-lg text-[11px] font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">포장 완료</button>
+                <button type="button" onclick="setWeeklyStatus('ALL')" id="wrst-ALL" class="py-1.5 px-1.5 rounded-lg text-[11px] font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">전체 상태</button>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <span class="block text-[11px] font-bold text-slate-600">날짜 기준 · 재입고 포함</span>
+              <div class="flex items-center gap-2">
+                <select id="wrDateField" onchange="renderWeeklyReportPreview()" class="flex-1 bg-white border border-slate-300 rounded-lg px-2 py-1.5 text-xs font-bold text-slate-800">
+                  <option value="completedDate">📅 완료일 기준</option>
+                  <option value="workDate">🗓 작업일 기준</option>
+                </select>
+                <label class="inline-flex items-center gap-1 text-[11px] font-bold text-slate-700 cursor-pointer shrink-0 select-none">
+                  <input type="checkbox" id="wrIncludeRework" checked onchange="renderWeeklyReportPreview()" class="rounded border-slate-300 text-blue-600 w-3.5 h-3.5" />
+                  <span>재입고 포함</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 주간 요약 KPI -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-xs"><span class="text-[11px] font-bold text-slate-500 block">보고 대상 건수</span><strong id="wrKpiCount" class="text-lg font-extrabold text-slate-900 mt-0.5 block">0건</strong></div>
+          <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-xs"><span class="text-[11px] font-bold text-slate-600 block">총 작업수량</span><strong id="wrKpiWork" class="text-lg font-extrabold text-slate-900 mt-0.5 block">0 ea</strong></div>
+          <div class="bg-white p-3 rounded-xl border border-emerald-200 shadow-xs"><span class="text-[11px] font-bold text-emerald-700 block">납품 / 재고(양품)</span><strong id="wrKpiPass" class="text-lg font-extrabold text-emerald-700 mt-0.5 block">0 / 0 ea</strong></div>
+          <div class="bg-white p-3 rounded-xl border border-rose-200 shadow-xs"><span class="text-[11px] font-bold text-rose-600 block">불량수량 (불량률)</span><strong id="wrKpiDefect" class="text-lg font-extrabold text-rose-600 mt-0.5 block">0 ea (0.0%)</strong></div>
+          <div class="col-span-2 sm:col-span-1 bg-sky-50/90 p-3 rounded-xl border border-sky-200 shadow-xs"><span class="text-[11px] font-bold text-blue-800 block">포장 완료 건수</span><strong id="wrKpiPacked" class="text-lg font-extrabold text-blue-700 mt-0.5 block">0건</strong></div>
+        </div>
+
+        <!-- 실시간 미리보기 테이블 -->
+        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
+          <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-slate-800">📋 추출 데이터 미리보기 <span id="wrPreviewCaption" class="font-normal text-slate-500"></span></span>
+            <span class="text-[11px] text-slate-500">엑셀 다운로드 시 [주간 출고·완료 보고서] + [구분별 요약 집계] 2개 시트로 깔끔하게 서식 저장됩니다.</span>
+          </div>
+          <div class="overflow-x-auto max-h-[300px]">
+            <table class="w-full text-left border-collapse text-xs min-w-[960px]">
+              <thead class="sticky top-0 z-10">
+                <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-bold text-slate-700">
+                  <th class="py-2 px-2 text-center w-9">No.</th>
+                  <th class="py-2 px-2 w-24">완료일</th>
+                  <th class="py-2 px-2 w-28">구분</th>
+                  <th class="py-2 px-2 w-28">프로젝트 번호</th>
+                  <th class="py-2 px-2 w-20">Lot</th>
+                  <th class="py-2 px-2 w-28">품번</th>
+                  <th class="py-2 px-2 min-w-[160px]">품명</th>
+                  <th class="py-2 px-2 w-24">고객사 · 제작처</th>
+                  <th class="py-2 px-2 text-right w-14">작업</th>
+                  <th class="py-2 px-2 text-right w-14">납품</th>
+                  <th class="py-2 px-2 text-right w-14">재고</th>
+                  <th class="py-2 px-2 text-right w-14 text-rose-600">불량</th>
+                  <th class="py-2 px-2 text-center w-24">양/불 · 포장</th>
+                  <th class="py-2 px-2 min-w-[120px]">비고</th>
+                </tr>
+              </thead>
+              <tbody id="wrPreviewTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-100 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="copyWeeklyMailSummary()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 shadow-xs transition">📋 메일 보고 본문 복사</button>
+          <button type="button" onclick="downloadWeeklyReportCSV()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-white hover:bg-slate-50 border border-slate-300 text-slate-600 shadow-xs transition">간단 CSV</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="requestCloseModal('weeklyReportModal')" class="px-4 py-2 rounded-xl text-xs font-bold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700">닫기</button>
+          <button type="button" id="wrDownloadXlsxBtn" onclick="downloadWeeklyReportXlsx()" class="px-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow transition">📥 주간 보고서 엑셀(.xlsx) 다운로드</button>
         </div>
       </div>
     </div>
@@ -2828,6 +3044,762 @@
     window.closeLightboxBackdrop = e => { if (e.target.id === "lightboxModal") requestCloseModal("lightboxModal"); };
     window.editCurrentRecord = () => { const r = records.find(x => x.id === selectedRecordId); requestCloseModal("detailModal"); if (r) setTimeout(() => openFormModal(r), 50); };
     window.openSettingsModal = () => { updateStorageUI(); syncAiOcrSettingsUI(); document.getElementById("settingsModal").classList.remove("hidden"); pushModalHistory("settingsModal"); };
+    window.openGuideModal = () => {
+      document.getElementById("guideModal").classList.remove("hidden");
+      const bodyEl = document.getElementById("guideModalBody");
+      if (bodyEl) bodyEl.scrollTop = 0;
+      pushModalHistory("guideModal");
+    };
+    window.scrollGuideSection = secId => {
+      document.getElementById(secId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    window.printUserGuide = () => {
+      const content = document.getElementById("guideModalBody")?.innerHTML || "";
+      const win = window.open("", "_blank", "width=900,height=1100");
+      if (!win) { alert("팝업 차단을 해제한 뒤 다시 시도해 주세요."); return; }
+      win.document.write(`<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>ZENOPS 품질팀 시스템 사용 매뉴얼</title><style>
+        @page { size: A4 portrait; margin: 14mm; }
+        body { font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; color: #0f172a; font-size: 11px; line-height: 1.55; margin: 0; }
+        .doc-head { background: #1e293b; color: #fff; padding: 14px 18px; border-radius: 10px; margin-bottom: 14px; }
+        .doc-head h1 { margin: 0; font-size: 16px; }
+        .doc-head p { margin: 4px 0 0; font-size: 10.5px; color: #cbd5e1; }
+        h4 { font-size: 13px; margin: 14px 0 6px; padding-left: 8px; border-left: 4px solid #2563eb; color: #0f172a; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .rounded-xl, .rounded-lg { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 12px; background: #f8fafc; margin-bottom: 6px; }
+        .bg-amber-50 { background: #fffbeb; border-color: #fde68a; color: #78350f; }
+        .bg-sky-50\/90 { background: #f0f9ff; border-color: #bae6fd; }
+        ul { margin: 4px 0 0; padding-left: 16px; }
+        li { margin-bottom: 3px; }
+      </style></head><body>
+        <div class="doc-head"><h1>ZENOPS 품질팀 통합 업무 이력관리 시스템 사용 매뉴얼</h1><p>광학 품질팀 공용 가이드 · 실시간 웹 시스템 (PC / 모바일)</p></div>
+        ${content}
+      </body></html>`);
+      win.document.close();
+      setTimeout(() => { win.focus(); win.print(); }, 250);
+    };
+
+    // ========================================================
+    // 주간 출고·완료 보고서 엑셀(.xlsx) 추출 & 메일 요약 복사
+    // ========================================================
+    let wrPresetMode = "THIS_WEEK";
+    let wrScopeMode = "SHIPPING";   // SHIPPING | SHIP_INC | ALL
+    let wrStatusMode = "DONE";      // DONE | PACKED | ALL
+
+    function formatLocalYmd(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseLocalYmd(ymd) {
+      const [y, m, d] = String(ymd || "").split("-").map(Number);
+      if (!y || !m || !d) return new Date();
+      return new Date(y, m - 1, d);
+    }
+
+    function getMondayOfWeek(baseDate) {
+      const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate());
+      const dow = d.getDay();
+      const diff = dow === 0 ? -6 : (1 - dow);
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function getKoreanWeekLabel(fromYmd, toYmd) {
+      if (!fromYmd || !toYmd) return "기간 선택";
+      const d = parseLocalYmd(fromYmd);
+      const weekOfMonth = Math.ceil((d.getDate() + new Date(d.getFullYear(), d.getMonth(), 1).getDay()) / 7);
+      return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${weekOfMonth}주차 (${fromYmd} ~ ${toYmd})`;
+    }
+
+    window.openWeeklyReportModal = function () {
+      if (!document.getElementById("wrDateFrom").value) {
+        setWeeklyRangePreset("THIS_WEEK", false);
+      }
+      syncWeeklyFilterButtons();
+      renderWeeklyReportPreview();
+      document.getElementById("weeklyReportModal").classList.remove("hidden");
+      pushModalHistory("weeklyReportModal");
+    };
+
+    window.setWeeklyRangePreset = function (preset, shouldRender = true) {
+      wrPresetMode = preset;
+      const today = new Date();
+      let fromD, toD;
+      if (preset === "THIS_WEEK") {
+        fromD = getMondayOfWeek(today);
+        toD = new Date(fromD.getFullYear(), fromD.getMonth(), fromD.getDate() + 6);
+      } else if (preset === "LAST_WEEK") {
+        fromD = getMondayOfWeek(today);
+        fromD.setDate(fromD.getDate() - 7);
+        toD = new Date(fromD.getFullYear(), fromD.getMonth(), fromD.getDate() + 6);
+      } else {
+        toD = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        fromD = new Date(toD.getFullYear(), toD.getMonth(), toD.getDate() - 6);
+      }
+      document.getElementById("wrDateFrom").value = formatLocalYmd(fromD);
+      document.getElementById("wrDateTo").value = formatLocalYmd(toD);
+      syncWeeklyFilterButtons();
+      if (shouldRender) renderWeeklyReportPreview();
+    };
+
+    window.shiftWeeklyRange = function (deltaDays) {
+      const fromEl = document.getElementById("wrDateFrom");
+      const toEl = document.getElementById("wrDateTo");
+      const f = parseLocalYmd(fromEl.value || formatLocalYmd(new Date()));
+      const t = parseLocalYmd(toEl.value || formatLocalYmd(new Date()));
+      f.setDate(f.getDate() + deltaDays);
+      t.setDate(t.getDate() + deltaDays);
+      fromEl.value = formatLocalYmd(f);
+      toEl.value = formatLocalYmd(t);
+      wrPresetMode = "CUSTOM";
+      syncWeeklyFilterButtons();
+      renderWeeklyReportPreview();
+    };
+
+    window.onWeeklyCustomDateChange = function () {
+      wrPresetMode = "CUSTOM";
+      syncWeeklyFilterButtons();
+      renderWeeklyReportPreview();
+    };
+
+    window.setWeeklyScope = function (scope) {
+      wrScopeMode = scope;
+      syncWeeklyFilterButtons();
+      renderWeeklyReportPreview();
+    };
+
+    window.setWeeklyStatus = function (st) {
+      wrStatusMode = st;
+      syncWeeklyFilterButtons();
+      renderWeeklyReportPreview();
+    };
+
+    function syncWeeklyFilterButtons() {
+      ["THIS_WEEK", "LAST_WEEK", "LAST_7D"].forEach(k => {
+        const b = document.getElementById(`wrp-${k}`);
+        if (b) b.className = wrPresetMode === k
+          ? "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-purple-700 text-white transition"
+          : "px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition";
+      });
+      ["SHIPPING", "SHIP_INC", "ALL"].forEach(k => {
+        const b = document.getElementById(`wrs-${k}`);
+        if (b) b.className = wrScopeMode === k
+          ? "py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-slate-900 text-white transition"
+          : "py-1.5 px-1.5 rounded-lg text-[11px] font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition";
+      });
+      ["DONE", "PACKED", "ALL"].forEach(k => {
+        const b = document.getElementById(`wrst-${k}`);
+        if (b) b.className = wrStatusMode === k
+          ? "py-1.5 px-1.5 rounded-lg text-[11px] font-bold bg-slate-900 text-white transition"
+          : "py-1.5 px-1.5 rounded-lg text-[11px] font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition";
+      });
+    }
+
+    function normalizeWeeklyRow(r) {
+      const { projectCode, orderLotNo } = parseLotNoForCert(r.lotNo);
+      const workQty = toNum(getEffectiveWorkQty(r));
+      const delivQty = toNum(r.qtyDelivered);
+      const stockQty = toNum(r.qtyStock);
+      const defectQty = toNum(r.qtyDefect);
+      const info = calcRecordDefectInfo(r);
+      const defectRate = (info && info.base > 0) ? (info.defect / info.base) : 0;
+
+      const rawTitle = (r.title || "").trim();
+      const typeLabel = r.parentRecordId ? `${rawTitle} (재입고)` : rawTitle;
+      const maker = (r.vendor || "").trim() || (rawTitle.includes("외주") ? "외주" : "사내");
+
+      let passFailLabel = "양품";
+      if (r.judgment && r.judgment !== "해당없음") {
+        passFailLabel = r.judgment;
+      } else if (defectQty > 0 && (delivQty + stockQty) > 0) {
+        passFailLabel = "부분불량";
+      } else if (defectQty > 0) {
+        passFailLabel = "불량";
+      } else if (r.status !== "완료") {
+        passFailLabel = r.status || "진행 중";
+      }
+
+      const packParts = [];
+      if (r.packingStatus && r.packingStatus !== "해당없음") packParts.push(r.packingStatus);
+      else packParts.push("포장 해당없음");
+      if (stockQty > 0) packParts.push(r.stockTransferred ? "재고이관완료" : "재고이관대기");
+      const packStorageLabel = packParts.join(" / ");
+
+      const noteParts = [];
+      if (hasIssueHistory(r)) {
+        noteParts.push(r.issueReason ? `[이슈] ${r.issueReason}` : "[이슈이력]");
+      }
+      if ((r.packingNote || "").trim()) noteParts.push(`[포장] ${r.packingNote.trim()}`);
+      if ((r.result || "").trim()) noteParts.push(r.result.trim());
+      if ((r.remarks || "").trim() && !r.remarks.trim().startsWith("[캘린더 일정:")) noteParts.push(r.remarks.trim());
+      const noteText = noteParts.join(" / ").replace(/
+?
++/g, " ");
+
+      return {
+        raw: r,
+        doneDate: r.completedDate || r.workDate || "",
+        workDate: r.workDate || "",
+        typeLabel,
+        projectCode: projectCode || "-",
+        lotNoSub: orderLotNo || "",
+        partNo: (r.partNo || "").trim() || "-",
+        productName: (r.productName || "").trim().replace(/
+?
++/g, " ") || "-",
+        client: (r.client || "").trim() || "-",
+        maker,
+        workQty,
+        delivQty,
+        stockQty,
+        defectQty,
+        defectRate,
+        passFailLabel,
+        packStorageLabel,
+        noteText,
+        isPacked: r.packingStatus === "포장 완료",
+        hasIssue: hasIssueHistory(r)
+      };
+    }
+
+    function getWeeklyReportDataset() {
+      const dFrom = document.getElementById("wrDateFrom")?.value || "";
+      const dTo = document.getElementById("wrDateTo")?.value || "";
+      const dateField = document.getElementById("wrDateField")?.value || "completedDate";
+      const includeRework = Boolean(document.getElementById("wrIncludeRework")?.checked);
+
+      const matched = records.filter(r => {
+        if (!includeRework && r.parentRecordId) return false;
+
+        // 상태 필터
+        if (wrStatusMode === "DONE" && r.status !== "완료") return false;
+        if (wrStatusMode === "PACKED" && r.packingStatus !== "포장 완료") return false;
+
+        // 대상 품목(출고) 필터
+        const t = (r.title || "").trim();
+        if (wrScopeMode === "SHIPPING") {
+          const isShip = t.includes("출고") || r.packingStatus === "포장 완료" || toNum(r.qtyDelivered) > 0;
+          if (!isShip) return false;
+        } else if (wrScopeMode === "SHIP_INC") {
+          const isShipOrInc = t.includes("출고") || t.includes("수입검사") || r.packingStatus === "포장 완료" || toNum(r.qtyDelivered) > 0;
+          if (!isShipOrInc) return false;
+        }
+
+        // 날짜 필터
+        const targetDate = dateField === "completedDate"
+          ? ((r.completedDate || "").trim() || (r.status === "완료" ? (r.workDate || "").trim() : (wrStatusMode === "ALL" ? (r.workDate || "").trim() : "")))
+          : (r.workDate || "").trim();
+        if (!targetDate) return false;
+        if (dFrom && targetDate < dFrom) return false;
+        if (dTo && targetDate > dTo) return false;
+        return true;
+      }).sort((a, b) => {
+        const da = (dateField === "completedDate" ? (a.completedDate || a.workDate || "") : (a.workDate || ""));
+        const dbDate = (dateField === "completedDate" ? (b.completedDate || b.workDate || "") : (b.workDate || ""));
+        return da.localeCompare(dbDate) || (a.lotNo || "").localeCompare(b.lotNo || "");
+      });
+
+      const rows = matched.map(normalizeWeeklyRow);
+      let sumWork = 0, sumDeliv = 0, sumStock = 0, sumDefect = 0, sumBase = 0, packedCount = 0;
+      rows.forEach(x => {
+        sumWork += x.workQty;
+        sumDeliv += x.delivQty;
+        sumStock += x.stockQty;
+        sumDefect += x.defectQty;
+        const info = calcRecordDefectInfo(x.raw);
+        if (info) sumBase += info.base;
+        if (x.isPacked) packedCount += 1;
+      });
+      const totalRate = sumBase > 0 ? (sumDefect / sumBase) : 0;
+
+      const scopeName = wrScopeMode === "SHIPPING" ? "출고품 기준" : wrScopeMode === "SHIP_INC" ? "출고품 + 수입검사" : "전체 업무";
+      const statusName = wrStatusMode === "DONE" ? "완료 건만" : wrStatusMode === "PACKED" ? "포장 완료 건" : "전체 상태";
+      const dateBasisName = dateField === "completedDate" ? "완료일 기준" : "작업일 기준";
+
+      return {
+        dFrom, dTo, dateField, includeRework,
+        weekLabel: getKoreanWeekLabel(dFrom, dTo),
+        metaLabel: `보고 기간: ${dFrom || "-"} ~ ${dTo || "-"} | 추출 기준: ${scopeName} · ${statusName} (${dateBasisName}) | 작성일: ${formatLocalYmd(new Date())}`,
+        rows,
+        summary: { count: rows.length, sumWork, sumDeliv, sumStock, sumDefect, sumBase, totalRate, packedCount }
+      };
+    }
+
+    window.renderWeeklyReportPreview = function () {
+      const ds = getWeeklyReportDataset();
+      const s = ds.summary;
+      document.getElementById("wrWeekBadge").textContent = ds.weekLabel;
+      document.getElementById("wrKpiCount").textContent = `${s.count.toLocaleString()}건`;
+      document.getElementById("wrKpiWork").textContent = `${s.sumWork.toLocaleString()} ea`;
+      document.getElementById("wrKpiPass").textContent = `${s.sumDeliv.toLocaleString()} / ${s.sumStock.toLocaleString()} ea`;
+      document.getElementById("wrKpiDefect").textContent = `${s.sumDefect.toLocaleString()} ea (${(s.totalRate * 100).toFixed(1)}%)`;
+      document.getElementById("wrKpiPacked").textContent = `${s.packedCount.toLocaleString()}건`;
+      document.getElementById("wrPreviewCaption").textContent = `(${ds.dFrom} ~ ${ds.dTo} · 총 ${s.count}건)`;
+
+      const tbody = document.getElementById("wrPreviewTableBody");
+      if (ds.rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="14" class="py-10 text-center text-xs text-slate-400">선택한 기간과 조건에 해당하는 데이터가 없습니다.<br/>상단에서 <strong>[지난 주]</strong> 또는 <strong>[전체 상태 / 전체 업무]</strong>로 조건을 조정해 보세요.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = ds.rows.map((x, i) => `
+        <tr class="hover:bg-slate-50 align-middle">
+          <td class="py-2 px-2 text-center font-bold text-slate-400">${i + 1}</td>
+          <td class="py-2 px-2 font-mono font-bold text-slate-700 whitespace-nowrap">${esc(x.doneDate)}</td>
+          <td class="py-2 px-2 font-semibold text-slate-800">${esc(x.typeLabel)}</td>
+          <td class="py-2 px-2 font-extrabold text-indigo-700 whitespace-nowrap">${esc(x.projectCode)}</td>
+          <td class="py-2 px-2 font-mono text-slate-600 whitespace-nowrap">${esc(x.lotNoSub || "-")}</td>
+          <td class="py-2 px-2 font-semibold text-slate-800">${esc(x.partNo)}</td>
+          <td class="py-2 px-2 text-slate-700 leading-snug">${esc(x.productName)}</td>
+          <td class="py-2 px-2"><div class="font-bold text-slate-800">${esc(x.client)}</div><div class="text-[10px] text-slate-500">${esc(x.maker)}</div></td>
+          <td class="py-2 px-2 text-right font-bold text-slate-900">${x.workQty.toLocaleString()}</td>
+          <td class="py-2 px-2 text-right font-bold text-emerald-700">${x.delivQty.toLocaleString()}</td>
+          <td class="py-2 px-2 text-right font-semibold text-indigo-700">${x.stockQty.toLocaleString()}</td>
+          <td class="py-2 px-2 text-right font-extrabold ${x.defectQty > 0 ? "text-rose-600 bg-rose-50/70" : "text-slate-400"}">${x.defectQty.toLocaleString()}</td>
+          <td class="py-2 px-2 text-center">
+            <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold ${x.defectQty > 0 ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-800"}">${esc(x.passFailLabel)}</span>
+            <div class="text-[10px] mt-0.5 ${x.isPacked ? "text-blue-700 font-bold" : "text-slate-400"}">${esc(x.packStorageLabel)}</div>
+          </td>
+          <td class="py-2 px-2 text-[11px] text-slate-600 leading-snug">${esc(x.noteText || "-")}</td>
+        </tr>
+      `).join("");
+    };
+
+    function xlsxXmlEsc(s) {
+      return String(s ?? "")
+        .replace(/[ -
+-]/g, "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&apos;");
+    }
+
+    function xlsxColLetter(idx) {
+      let n = idx, res = "";
+      while (n > 0) {
+        const rem = (n - 1) % 26;
+        res = String.fromCharCode(65 + rem) + res;
+        n = Math.floor((n - 1) / 26);
+      }
+      return res;
+    }
+
+    function xlsxCellStr(col, row, val, s = 0) {
+      const ref = `${xlsxColLetter(col)}${row}`;
+      const txt = String(val ?? "");
+      if (!txt) return `<c r="${ref}" s="${s}"/>`;
+      return `<c r="${ref}" t="inlineStr" s="${s}"><is><t xml:space="preserve">${xlsxXmlEsc(txt)}</t></is></c>`;
+    }
+
+    function xlsxCellNum(col, row, val, s = 0) {
+      const ref = `${xlsxColLetter(col)}${row}`;
+      const num = Number(val);
+      return `<c r="${ref}" s="${s}"><v>${isNaN(num) ? 0 : num}</v></c>`;
+    }
+
+    function xlsxCellFormula(col, row, formula, s = 0) {
+      const ref = `${xlsxColLetter(col)}${row}`;
+      return `<c r="${ref}" s="${s}"><f>${xlsxXmlEsc(formula)}</f></c>`;
+    }
+
+    function buildWeeklyStylesXml() {
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <numFmts count="2">
+    <numFmt numFmtId="164" formatCode="#,##0"/>
+    <numFmt numFmtId="165" formatCode="0.0%"/>
+  </numFmts>
+  <fonts count="8">
+    <font><sz val="10"/><color rgb="FF0F172A"/><name val="맑은 고딕"/></font>
+    <font><b/><sz val="13"/><color rgb="FFFFFFFF"/><name val="맑은 고딕"/></font>
+    <font><sz val="9.5"/><color rgb="FF475569"/><name val="맑은 고딕"/></font>
+    <font><b/><sz val="10"/><color rgb="FF1E3A8A"/><name val="맑은 고딕"/></font>
+    <font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="맑은 고딕"/></font>
+    <font><b/><sz val="10"/><color rgb="FF0F172A"/><name val="맑은 고딕"/></font>
+    <font><b/><sz val="10"/><color rgb="FFBE123C"/><name val="맑은 고딕"/></font>
+    <font><b/><sz val="10"/><color rgb="FF047857"/><name val="맑은 고딕"/></font>
+  </fonts>
+  <fills count="10">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF1E293B"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFF1F5F9"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFEFF6FF"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF1E3A5F"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFF8FAFC"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFFFF1F2"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFECFDF5"/><bgColor indexed="64"/></patternFill></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FFE2E8F0"/><bgColor indexed="64"/></patternFill></fill>
+  </fills>
+  <borders count="3">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border>
+      <left style="thin"><color rgb="FFCBD5E1"/></left>
+      <right style="thin"><color rgb="FFCBD5E1"/></right>
+      <top style="thin"><color rgb="FFCBD5E1"/></top>
+      <bottom style="thin"><color rgb="FFCBD5E1"/></bottom>
+      <diagonal/>
+    </border>
+    <border>
+      <left style="thin"><color rgb="FF94A3B8"/></left>
+      <right style="thin"><color rgb="FF94A3B8"/></right>
+      <top style="medium"><color rgb="FF1E3A5F"/></top>
+      <bottom style="medium"><color rgb="FF1E3A5F"/></bottom>
+      <diagonal/>
+    </border>
+  </borders>
+  <cellStyleXfs count="1">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0"/>
+  </cellStyleXfs>
+  <cellXfs count="21">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="1"/></xf>
+    <xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="1"/></xf>
+    <xf numFmtId="0" fontId="3" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="1"/></xf>
+    <xf numFmtId="0" fontId="4" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="165" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="6" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="6" borderId="1" xfId="0" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="164" fontId="0" fillId="6" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="165" fontId="0" fillId="6" borderId="1" xfId="0" applyNumberFormat="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="164" fontId="6" fillId="7" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="165" fontId="6" fillId="7" borderId="1" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="5" fillId="4" borderId="2" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+    <xf numFmtId="164" fontId="5" fillId="4" borderId="2" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="165" fontId="5" fillId="4" borderId="2" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center"/></xf>
+    <xf numFmtId="0" fontId="7" fillId="8" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+    <xf numFmtId="0" fontId="5" fillId="9" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="center" indent="1"/></xf>
+    <xf numFmtId="0" fontId="6" fillId="7" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+  </cellXfs>
+  <cellStyles count="1">
+    <cellStyle name="Normal" xfId="0" builtinId="0"/>
+  </cellStyles>
+</styleSheet>`;
+    }
+
+    function buildWeeklySheet1Xml(ds) {
+      const headers = [
+        "No.", "완료일", "구분(출고유형)", "프로젝트 번호", "관리번호(Lot)",
+        "품번", "품명", "고객사", "제작처(사내/외주)",
+        "작업수량", "납품(양품)", "재고", "불량", "불량률",
+        "양/불 판정", "포장·보관상태", "비고(포장·이슈·특이사항)"
+      ];
+      const widths = [6, 12.5, 17, 15, 12.5, 17, 34, 14, 13.5, 10, 10.5, 9, 9, 9.5, 11, 18, 28];
+      const colCount = headers.length;
+      const lastCol = xlsxColLetter(colCount);
+      const s = ds.summary;
+
+      const fillMergedRow = (rowIdx, text, styleId) => {
+        let cells = xlsxCellStr(1, rowIdx, text, styleId);
+        for (let c = 2; c <= colCount; c++) cells += xlsxCellStr(c, rowIdx, "", styleId);
+        return cells;
+      };
+
+      const rowsXml = [];
+      rowsXml.push(`<row r="1" ht="30" customHeight="1">${fillMergedRow(1, `ZENOPS 품질팀 주간 출고 · 완료 현황 보고서  [${ds.weekLabel}]`, 1)}</row>`);
+      rowsXml.push(`<row r="2" ht="20" customHeight="1">${fillMergedRow(2, ds.metaLabel, 2)}</row>`);
+      rowsXml.push(`<row r="3" ht="22" customHeight="1">${fillMergedRow(3, `요약  |  총 ${s.count.toLocaleString()}건   ·   작업수량 ${s.sumWork.toLocaleString()} ea   ·   납품(양품) ${s.sumDeliv.toLocaleString()} ea   ·   재고 ${s.sumStock.toLocaleString()} ea   ·   불량 ${s.sumDefect.toLocaleString()} ea (${(s.totalRate * 100).toFixed(1)}%)   ·   포장완료 ${s.packedCount.toLocaleString()}건`, 3)}</row>`);
+      rowsXml.push(`<row r="4" ht="8" customHeight="1"/>`);
+      rowsXml.push(`<row r="5" ht="26" customHeight="1">${headers.map((h, i) => xlsxCellStr(i + 1, 5, h, 4)).join("")}</row>`);
+
+      const startDataRow = 6;
+      ds.rows.forEach((x, idx) => {
+        const rIdx = startDataRow + idx;
+        const z = idx % 2 === 1;
+        const sCenter = z ? 9 : 5;
+        const sLeft = z ? 10 : 6;
+        const sNum = z ? 11 : 7;
+        const sPct = z ? 12 : 8;
+        const sDefNum = x.defectQty > 0 ? 13 : sNum;
+        const sDefPct = x.defectQty > 0 ? 14 : sPct;
+        const sJudge = x.defectQty > 0 ? 20 : (x.passFailLabel === "양품" || x.passFailLabel === "합격" ? 18 : sCenter);
+        const sPack = x.isPacked ? 18 : sCenter;
+        const estLines = Math.max(1, Math.ceil((x.productName.length || 1) / 30), Math.ceil((x.noteText.length || 1) / 26));
+        const rowHt = Math.min(66, Math.max(22, estLines * 16 + 6));
+
+        rowsXml.push(`<row r="${rIdx}" ht="${rowHt}" customHeight="1">` +
+          xlsxCellNum(1, rIdx, idx + 1, sCenter) +
+          xlsxCellStr(2, rIdx, x.doneDate, sCenter) +
+          xlsxCellStr(3, rIdx, x.typeLabel, sCenter) +
+          xlsxCellStr(4, rIdx, x.projectCode, sCenter) +
+          xlsxCellStr(5, rIdx, x.lotNoSub, sCenter) +
+          xlsxCellStr(6, rIdx, x.partNo, sLeft) +
+          xlsxCellStr(7, rIdx, x.productName, sLeft) +
+          xlsxCellStr(8, rIdx, x.client, sCenter) +
+          xlsxCellStr(9, rIdx, x.maker, sCenter) +
+          xlsxCellNum(10, rIdx, x.workQty, sNum) +
+          xlsxCellNum(11, rIdx, x.delivQty, sNum) +
+          xlsxCellNum(12, rIdx, x.stockQty, sNum) +
+          xlsxCellNum(13, rIdx, x.defectQty, sDefNum) +
+          xlsxCellNum(14, rIdx, Number(x.defectRate.toFixed(4)), sDefPct) +
+          xlsxCellStr(15, rIdx, x.passFailLabel, sJudge) +
+          xlsxCellStr(16, rIdx, x.packStorageLabel, sPack) +
+          xlsxCellStr(17, rIdx, x.noteText, sLeft) +
+        `</row>`);
+      });
+
+      const endDataRow = startDataRow + Math.max(0, ds.rows.length - 1);
+      const totalRow = startDataRow + ds.rows.length;
+      const merges = [`A1:${lastCol}1`, `A2:${lastCol}2`, `A3:${lastCol}3`];
+
+      if (ds.rows.length > 0) {
+        let totCells = xlsxCellStr(1, totalRow, `합 계 (총 ${ds.rows.length}건)`, 15);
+        for (let c = 2; c <= 9; c++) totCells += xlsxCellStr(c, totalRow, "", 15);
+        totCells += xlsxCellFormula(10, totalRow, `SUM(J${startDataRow}:J${endDataRow})`, 16);
+        totCells += xlsxCellFormula(11, totalRow, `SUM(K${startDataRow}:K${endDataRow})`, 16);
+        totCells += xlsxCellFormula(12, totalRow, `SUM(L${startDataRow}:L${endDataRow})`, 16);
+        totCells += xlsxCellFormula(13, totalRow, `SUM(M${startDataRow}:M${endDataRow})`, 16);
+        totCells += xlsxCellFormula(14, totalRow, `IF(J${totalRow}>0,M${totalRow}/J${totalRow},0)`, 17);
+        totCells += xlsxCellStr(15, totalRow, "", 15);
+        totCells += xlsxCellStr(16, totalRow, `포장완료 ${s.packedCount}건`, 15);
+        totCells += xlsxCellStr(17, totalRow, "", 15);
+        rowsXml.push(`<row r="${totalRow}" ht="25" customHeight="1">${totCells}</row>`);
+        merges.push(`A${totalRow}:I${totalRow}`);
+      }
+
+      const colsXml = widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("");
+      const filterRef = `A5:${lastCol}${Math.max(5, endDataRow)}`;
+
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
+  <sheetViews><sheetView tabSelected="1" workbookViewId="0"><pane ySplit="5" topLeftCell="A6" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
+  <sheetFormatPr defaultRowHeight="20"/>
+  <cols>${colsXml}</cols>
+  <sheetData>${rowsXml.join("")}</sheetData>
+  <autoFilter ref="${filterRef}"/>
+  <mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join("")}</mergeCells>
+  <pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/>
+  <pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>
+</worksheet>`;
+    }
+
+    function buildWeeklySheet2Xml(ds) {
+      const colCount = 7;
+      const lastCol = xlsxColLetter(colCount);
+      const widths = [22, 11, 13, 13, 12, 12, 12];
+      const rowsXml = [];
+      const merges = [];
+      let r = 1;
+
+      const addMerged = (text, styleId, ht = 22) => {
+        let cells = xlsxCellStr(1, r, text, styleId);
+        for (let c = 2; c <= colCount; c++) cells += xlsxCellStr(c, r, "", styleId);
+        rowsXml.push(`<row r="${r}" ht="${ht}" customHeight="1">${cells}</row>`);
+        merges.push(`A${r}:${lastCol}${r}`);
+        r++;
+      };
+
+      const addGroupTable = (title, mapObj) => {
+        addMerged(title, 19, 24);
+        const hdrs = ["구분", "건수", "작업수량(ea)", "납품(양품)", "재고(ea)", "불량(ea)", "불량률"];
+        rowsXml.push(`<row r="${r}" ht="24" customHeight="1">${hdrs.map((h, i) => xlsxCellStr(i + 1, r, h, 4)).join("")}</row>`);
+        r++;
+        const startR = r;
+        const entries = Object.values(mapObj).sort((a, b) => b.count - a.count || b.work - a.work);
+        entries.forEach((item, idx) => {
+          const z = idx % 2 === 1;
+          const rate = item.work > 0 ? (item.defect / item.work) : 0;
+          rowsXml.push(`<row r="${r}" ht="21" customHeight="1">` +
+            xlsxCellStr(1, r, item.name, z ? 10 : 6) +
+            xlsxCellNum(2, r, item.count, z ? 11 : 7) +
+            xlsxCellNum(3, r, item.work, z ? 11 : 7) +
+            xlsxCellNum(4, r, item.deliv, z ? 11 : 7) +
+            xlsxCellNum(5, r, item.stock, z ? 11 : 7) +
+            xlsxCellNum(6, r, item.defect, item.defect > 0 ? 13 : (z ? 11 : 7)) +
+            xlsxCellNum(7, r, Number(rate.toFixed(4)), item.defect > 0 ? 14 : (z ? 12 : 8)) +
+          `</row>`);
+          r++;
+        });
+        const endR = r - 1;
+        if (entries.length > 0) {
+          rowsXml.push(`<row r="${r}" ht="23" customHeight="1">` +
+            xlsxCellStr(1, r, "합 계", 15) +
+            xlsxCellFormula(2, r, `SUM(B${startR}:B${endR})`, 16) +
+            xlsxCellFormula(3, r, `SUM(C${startR}:C${endR})`, 16) +
+            xlsxCellFormula(4, r, `SUM(D${startR}:D${endR})`, 16) +
+            xlsxCellFormula(5, r, `SUM(E${startR}:E${endR})`, 16) +
+            xlsxCellFormula(6, r, `SUM(F${startR}:F${endR})`, 16) +
+            xlsxCellFormula(7, r, `IF(C${r}>0,F${r}/C${r},0)`, 17) +
+          `</row>`);
+          r++;
+        }
+        rowsXml.push(`<row r="${r}" ht="12" customHeight="1"/>`);
+        r++;
+      };
+
+      addMerged(`ZENOPS 주간 출고 · 완료 구분별 요약 집계  [${ds.weekLabel}]`, 1, 28);
+      addMerged(ds.metaLabel, 2, 20);
+      rowsXml.push(`<row r="${r}" ht="10" customHeight="1"/>`);
+      r++;
+
+      // 1. 출고 구분별 집계
+      const typeMap = {};
+      ds.rows.forEach(x => {
+        const key = x.typeLabel || "기타";
+        if (!typeMap[key]) typeMap[key] = { name: key, count: 0, work: 0, deliv: 0, stock: 0, defect: 0 };
+        typeMap[key].count += 1; typeMap[key].work += x.workQty; typeMap[key].deliv += x.delivQty; typeMap[key].stock += x.stockQty; typeMap[key].defect += x.defectQty;
+      });
+      addGroupTable("1. 출고 · 업무 구분별 집계", typeMap);
+
+      // 2. 제작처(사내/외주업체)별 집계
+      const makerMap = {};
+      ds.rows.forEach(x => {
+        const key = x.maker || "사내";
+        if (!makerMap[key]) makerMap[key] = { name: key, count: 0, work: 0, deliv: 0, stock: 0, defect: 0 };
+        makerMap[key].count += 1; makerMap[key].work += x.workQty; makerMap[key].deliv += x.delivQty; makerMap[key].stock += x.stockQty; makerMap[key].defect += x.defectQty;
+      });
+      addGroupTable("2. 제작처(사내 · 외주업체)별 집계", makerMap);
+
+      // 3. 불량 및 이슈 발생 건 요약
+      const defectIssues = ds.rows.filter(x => x.defectQty > 0 || x.hasIssue);
+      addMerged(`3. 주간 불량 · 이슈 발생 특이사항 (${defectIssues.length}건)`, 19, 24);
+      const diHdrs = ["완료일", "프로젝트 번호", "품번", "품명", "제작처", "불량(ea)", "이슈·비고"];
+      rowsXml.push(`<row r="${r}" ht="24" customHeight="1">${diHdrs.map((h, i) => xlsxCellStr(i + 1, r, h, 4)).join("")}</row>`);
+      r++;
+      if (defectIssues.length === 0) {
+        addMerged("해당 기간 내 불량 및 이슈 발생 내역 없음", 5, 22);
+      } else {
+        defectIssues.forEach((x, idx) => {
+          const z = idx % 2 === 1;
+          rowsXml.push(`<row r="${r}" ht="22" customHeight="1">` +
+            xlsxCellStr(1, r, x.doneDate, z ? 9 : 5) +
+            xlsxCellStr(2, r, x.projectCode, z ? 9 : 5) +
+            xlsxCellStr(3, r, x.partNo, z ? 10 : 6) +
+            xlsxCellStr(4, r, x.productName, z ? 10 : 6) +
+            xlsxCellStr(5, r, x.maker, z ? 9 : 5) +
+            xlsxCellNum(6, r, x.defectQty, x.defectQty > 0 ? 13 : (z ? 11 : 7)) +
+            xlsxCellStr(7, r, x.noteText || "-", z ? 10 : 6) +
+          `</row>`);
+          r++;
+        });
+      }
+
+      const colsXml = widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("");
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
+  <sheetFormatPr defaultRowHeight="20"/>
+  <cols>${colsXml}</cols>
+  <sheetData>${rowsXml.join("")}</sheetData>
+  <mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join("")}</mergeCells>
+  <pageMargins left="0.35" right="0.35" top="0.45" bottom="0.45" header="0.2" footer="0.2"/>
+  <pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/>
+</worksheet>`;
+    }
+
+    window.downloadWeeklyReportXlsx = async function () {
+      const ds = getWeeklyReportDataset();
+      if (ds.rows.length === 0) {
+        alert("선택한 기간·조건에 해당하는 보고 대상 데이터가 없습니다.");
+        return;
+      }
+      if (typeof JSZip === "undefined") {
+        alert("엑셀 생성 라이브러리를 불러오는 중입니다. 잠시 후 다시 시도해 주세요.");
+        return;
+      }
+      const btn = document.getElementById("wrDownloadXlsxBtn");
+      if (btn) { btn.disabled = true; btn.textContent = "엑셀 생성 중..."; }
+      try {
+        const zip = new JSZip();
+        zip.file("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+</Types>`);
+        zip.file("_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`);
+        zip.file("xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    <sheet name="주간 출고·완료 보고서" sheetId="1" r:id="rId1"/>
+    <sheet name="구분별 요약 집계" sheetId="2" r:id="rId2"/>
+  </sheets>
+</workbook>`);
+        zip.file("xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`);
+        zip.file("xl/styles.xml", buildWeeklyStylesXml());
+        zip.file("xl/worksheets/sheet1.xml", buildWeeklySheet1Xml(ds));
+        zip.file("xl/worksheets/sheet2.xml", buildWeeklySheet2Xml(ds));
+
+        const blob = await zip.generateAsync({
+          type: "blob",
+          mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        });
+        const fTag = `${(ds.dFrom || "").replace(/-/g, "")}_${(ds.dTo || "").replace(/-/g, "")}`;
+        fallbackBrowserDownload(blob, `ZENOPS_주간출고완료보고서_${fTag}.xlsx`);
+        showToast(`주간 보고서 엑셀(${ds.rows.length}건)이 다운로드되었습니다.`);
+      } catch (err) {
+        alert("주간 보고서 엑셀 생성 오류: " + err.message);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "📥 주간 보고서 엑셀(.xlsx) 다운로드"; }
+      }
+    };
+
+    window.downloadWeeklyReportCSV = function () {
+      const ds = getWeeklyReportDataset();
+      if (ds.rows.length === 0) { alert("선택한 기간·조건에 해당하는 데이터가 없습니다."); return; }
+      const headers = ["No.", "완료일", "구분(출고유형)", "프로젝트 번호", "관리번호(Lot)", "품번", "품명", "고객사", "제작처(사내/외주)", "작업수량(ea)", "납품(양품)", "재고(ea)", "불량(ea)", "불량률(%)", "양/불 판정", "포장·보관상태", "비고(포장·이슈)"];
+      const csvRows = ds.rows.map((x, idx) => [
+        idx + 1, x.doneDate, x.typeLabel, x.projectCode, x.lotNoSub, x.partNo, x.productName, x.client, x.maker,
+        x.workQty, x.delivQty, x.stockQty, x.defectQty, (x.defectRate * 100).toFixed(1) + "%",
+        x.passFailLabel, x.packStorageLabel, x.noteText
+      ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
+      const blob = new Blob(["﻿" + [headers.join(","), ...csvRows].join("
+")], { type: "text/csv;charset=utf-8;" });
+      const fTag = `${(ds.dFrom || "").replace(/-/g, "")}_${(ds.dTo || "").replace(/-/g, "")}`;
+      fallbackBrowserDownload(blob, `ZENOPS_주간출고완료보고서_${fTag}.csv`);
+      showToast(`주간 보고서 간단 CSV(${ds.rows.length}건)가 다운로드되었습니다.`);
+    };
+
+    window.copyWeeklyMailSummary = async function () {
+      const ds = getWeeklyReportDataset();
+      const s = ds.summary;
+      const defectList = ds.rows.filter(x => x.defectQty > 0 || x.hasIssue);
+      const lines = [
+        `안녕하세요, 품질팀입니다.`,
+        `${ds.weekLabel} 제작·출고 완료 현황을 보고드립니다.`,
+        ``,
+        `[주간 완료 현황 요약]`,
+        `- 보고 기간: ${ds.dFrom} ~ ${ds.dTo}`,
+        `- 총 완료 건수: ${s.count.toLocaleString()}건 (포장 완료 ${s.packedCount.toLocaleString()}건)`,
+        `- 수량 현황: 작업 ${s.sumWork.toLocaleString()}ea / 납품(양품) ${s.sumDeliv.toLocaleString()}ea / 재고 ${s.sumStock.toLocaleString()}ea / 불량 ${s.sumDefect.toLocaleString()}ea (불량률 ${(s.totalRate * 100).toFixed(1)}%)`
+      ];
+      if (defectList.length > 0) {
+        lines.push(``, `[불량 · 이슈 발생 건 (${defectList.length}건)]`);
+        defectList.forEach((x, idx) => {
+          lines.push(`${idx + 1}. [${x.projectCode}${x.lotNoSub ? " " + x.lotNoSub : ""}] ${x.partNo} / ${x.productName} (${x.maker}) - 불량 ${x.defectQty}ea${x.noteText ? " · " + x.noteText : ""}`);
+        });
+      } else {
+        lines.push(`- 불량 / 특이 이슈: 없음`);
+      }
+      lines.push(``, `상세 품목(프로젝트 번호·품번·품명·양/불 및 포장 현황)은 첨부된 주간 보고서 엑셀 파일을 확인 부탁드립니다.`, `감사합니다.`);
+      const text = lines.join("
+");
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("메일 보고 본문이 클립보드에 복사되었습니다. 메일에 붙여넣기 하세요.");
+      } catch {
+        prompt("아래 메일 본문을 복사(Ctrl+C)해 사용하세요:", text);
+      }
+    };
 
     window.exportCSV = function () {
       const headers = ["작업일자", "작업완료날짜", "차수구분", "고유번호", "관리번호", "고객사", "외주업체", "제품명", "품번", "업무분류", "진행상태", "이슈이력", "이슈발생일", "이슈사유", "검사담당자", "포장여부", "포장담당자", "포장비고", "재고이관여부", "사진업데이트여부", "업무제목", "작업수량(ea)", "납품수량(ea)", "재고수량(ea)", "불량수량(ea)", "불량률(%)", "세부품목내역", "성적서유무", "코팅데이터유무", "작업내용", "판정", "검사결과", "특이사항"];
@@ -4148,4 +5120,3 @@
   </script>
 </body>
 </html>
-Locating photo upload status logic
