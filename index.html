@@ -155,6 +155,24 @@
           <input type="date" id="filterDateTo" onchange="renderAll()" title="종료일" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2 py-2 focus:outline-none focus:ring-2 focus:ring-purple-700" />
         </div>
 
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 border-t border-slate-100 text-xs">
+          <div class="flex flex-wrap items-center gap-1.5" id="reportFilterGroup">
+            <span class="font-bold text-slate-600 shrink-0">📄 성적서:</span>
+            <button type="button" data-val="성적서 완료" onclick="toggleDocFilter('report', '성적서 완료')" class="doc-filter-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 font-semibold transition"><span class="chip-box text-[11px]">☐</span><span>완료</span></button>
+            <button type="button" data-val="성적서 미완료" onclick="toggleDocFilter('report', '성적서 미완료')" class="doc-filter-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 font-semibold transition"><span class="chip-box text-[11px]">☐</span><span>미완료</span></button>
+            <button type="button" data-val="성적서 없음" onclick="toggleDocFilter('report', '성적서 없음')" class="doc-filter-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 font-semibold transition"><span class="chip-box text-[11px]">☐</span><span>없음</span></button>
+          </div>
+          <div class="hidden sm:block w-px h-4 bg-slate-200"></div>
+          <div class="flex flex-wrap items-center gap-1.5" id="coatingFilterGroup">
+            <span class="font-bold text-slate-600 shrink-0">📊 코팅데이터:</span>
+            <button type="button" data-val="코팅데이터 있음" onclick="toggleDocFilter('coating', '코팅데이터 있음')" class="doc-filter-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 font-semibold transition"><span class="chip-box text-[11px]">☐</span><span>있음</span></button>
+            <button type="button" data-val="코팅데이터 대기" onclick="toggleDocFilter('coating', '코팅데이터 대기')" class="doc-filter-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 font-semibold transition"><span class="chip-box text-[11px]">☐</span><span>대기</span></button>
+            <button type="button" data-val="코팅데이터 없음" onclick="toggleDocFilter('coating', '코팅데이터 없음')" class="doc-filter-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 font-semibold transition"><span class="chip-box text-[11px]">☐</span><span>없음</span></button>
+          </div>
+          <button type="button" id="clearDocFiltersBtn" onclick="clearDocFilters()" class="hidden px-2 py-1 rounded-md text-[11px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">✕ 선택 해제</button>
+          <span class="text-[11px] text-slate-400 hidden xl:inline ml-auto">중복 체크 가능 (성적서·코팅 교차 필터 지원)</span>
+        </div>
+
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1.5 border-t border-slate-100">
           <span>검색 결과 <strong id="resultCount" class="text-purple-800">0</strong>건</span>
           <div class="flex items-center gap-2.5">
@@ -1006,7 +1024,7 @@
             <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1">
               <div class="font-bold text-slate-900">6개 메뉴 탭 &amp; 상단 요약 카드</div>
               <ul class="space-y-1 text-slate-600 list-disc pl-4">
-                <li><strong>📋 업무 이력 조회:</strong> 통합검색, 다중 필터, 재고 이관 체크</li>
+                <li><strong>📋 업무 이력 조회:</strong> 통합검색, 성적서·코팅데이터 중복체크 필터, 재고 이관 체크</li>
                 <li><strong>📅 캘린더 일정:</strong> 구글 캘린더 출고·생산 일정 확인/수정 및 바로 등록</li>
                 <li><strong>📉 수량 · 불량률 집계:</strong> 기간별 수량 및 외주·공정별 불량률 자동 집계</li>
                 <li><strong>🚨 이슈건 집계:</strong> 보류·이슈 이력의 월별·연도별 건수 및 발생률 집계</li>
@@ -1228,6 +1246,7 @@
     let calendarEvents = [], calendarNames = [], selectedCalendarFilter = "ALL", calRangeMode = "ALL", selectedCalEvent = null;
     let calDisplayMode = "MONTH", calViewYear = new Date().getFullYear(), calViewMonth = new Date().getMonth(), calSelectedDate = new Date().toISOString().slice(0, 10);
     let expandedReworkParents = new Set(), activeParentIdForRework = "", statsBreakdownMode = "TITLE";
+    let selectedReportFilters = new Set(), selectedCoatingFilters = new Set();
     let issueDateBasis = "workDate", issueSelectedYear = String(new Date().getFullYear()), issueSelectedMonth = null, issueDetailStatusFilter = "ALL";
 
     const THEMES = [{ id: "slate", label: "슬레이트 기본", className: "" }, { id: "blue", label: "스틸 블루", className: "theme-blue" }, { id: "dark", label: "다크 모드", className: "theme-dark" }];
@@ -2129,6 +2148,8 @@
         if (photoSt === "사진 업데이트 완료" && r.photoUpdateStatus !== "사진 업데이트 완료") return false;
         if (photoSt === "사진 미완료" && r.photoUpdateStatus !== "사진 미완료") return false;
         if (photoSt === "해당없음" && (r.photoUpdateStatus || "해당없음") !== "해당없음") return false;
+        if (selectedReportFilters.size > 0 && !selectedReportFilters.has(r.reportStatus || "")) return false;
+        if (selectedCoatingFilters.size > 0 && !selectedCoatingFilters.has(r.coatingDataStatus || "")) return false;
         if (wk && !`${r.worker || ""} ${r.packer || ""}`.toLowerCase().includes(wk)) return false;
         if (dFrom || dTo) {
           const targetDate = dateField === "completedDate" ? (r.completedDate || "") : (r.workDate || "");
@@ -2158,10 +2179,50 @@
       renderAll();
     };
 
+    function syncDocFilterButtons() {
+      const updateGroup = (groupId, activeSet) => {
+        document.querySelectorAll(`#${groupId} .doc-filter-chip`).forEach(btn => {
+          const v = btn.getAttribute("data-val");
+          const isOn = activeSet.has(v);
+          const boxEl = btn.querySelector(".chip-box");
+          if (boxEl) boxEl.textContent = isOn ? "☑" : "☐";
+          if (isOn) {
+            const isDone = (v === "성적서 완료" || v === "코팅데이터 있음");
+            const isPending = (v === "성적서 미완료" || v === "코팅데이터 대기");
+            btn.className = `doc-filter-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border font-bold shadow-xs transition ${isDone ? "border-blue-600 bg-blue-600 text-white" : isPending ? "border-amber-500 bg-amber-500 text-white" : "border-slate-600 bg-slate-600 text-white"}`;
+          } else {
+            btn.className = "doc-filter-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 font-semibold transition";
+          }
+        });
+      };
+      updateGroup("reportFilterGroup", selectedReportFilters);
+      updateGroup("coatingFilterGroup", selectedCoatingFilters);
+      const clearBtn = document.getElementById("clearDocFiltersBtn");
+      if (clearBtn) clearBtn.classList.toggle("hidden", selectedReportFilters.size === 0 && selectedCoatingFilters.size === 0);
+    }
+
+    window.toggleDocFilter = function (type, val) {
+      const targetSet = type === "report" ? selectedReportFilters : selectedCoatingFilters;
+      if (targetSet.has(val)) targetSet.delete(val);
+      else targetSet.add(val);
+      syncDocFilterButtons();
+      renderAll();
+    };
+
+    window.clearDocFilters = function () {
+      selectedReportFilters.clear();
+      selectedCoatingFilters.clear();
+      syncDocFilterButtons();
+      renderAll();
+    };
+
     window.resetFilters = function () {
       quickFilterMode = "ALL";
       ["filterKeyword", "filterCategory", "filterTitleType", "filterStatus", "filterPacking", "filterPhotoStatus", "filterWorker", "filterDateFrom", "filterDateTo"].forEach(id => document.getElementById(id).value = "");
       document.getElementById("filterDateType").value = "completedDate";
+      selectedReportFilters.clear();
+      selectedCoatingFilters.clear();
+      syncDocFilterButtons();
       quickFilter("ALL");
     };
 
@@ -2431,6 +2492,9 @@
       const allCard = document.getElementById("kpi-ALL");
       if (allCard) { allCard.classList.remove("border", "border-slate-200"); allCard.classList.add("border-2", "border-purple-700"); }
       ["filterKeyword", "filterCategory", "filterTitleType", "filterPacking", "filterPhotoStatus", "filterWorker"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+      selectedReportFilters.clear();
+      selectedCoatingFilters.clear();
+      syncDocFilterButtons();
       document.getElementById("filterStatus").value = issueDetailStatusFilter === "완료" ? "ISSUE_DONE" : issueDetailStatusFilter === "보류" ? "보류" : "ISSUE_ALL";
       document.getElementById("filterDateType").value = "workDate";
       if (issueSelectedYear && issueSelectedYear !== "ALL") {
