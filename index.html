@@ -126,12 +126,12 @@
     <section id="view-list" class="space-y-4 animate-fade">
       <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
         <div class="flex flex-col sm:flex-row gap-2">
-          <div class="relative flex-1"><input type="text" id="filterKeyword" oninput="renderAll()" placeholder="관리번호, 고객사/외주업체, 제품명, 품번, 세부품목, 담당자 통합검색..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-700" /><span class="absolute left-3 top-2.5 text-slate-400 text-sm">🔎</span></div>
+          <div class="relative flex-1"><input type="text" id="filterKeyword" oninput="onListFilterChange()" placeholder="관리번호, 고객사/외주업체, 제품명, 품번, 세부품목, 담당자 통합검색..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-700" /><span class="absolute left-3 top-2.5 text-slate-400 text-sm">🔎</span></div>
           <button onclick="resetFilters()" class="px-3 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg shrink-0">필터 초기화</button>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-9 gap-2">
-          <select id="filterCategory" onchange="renderAll()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-700">
+          <select id="filterCategory" onchange="onListFilterChange()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-700">
             <option value="">전체 업무 분류</option>
             <option value="입고/출고/공정검사">입고/출고/공정검사</option>
             <option value="광학 세정/조립/수리">광학 세정/조립/수리</option>
@@ -141,18 +141,18 @@
             <option value="고객사 및 협력업체 대응">고객사 및 협력업체 대응</option>
             <option value="측정기 관리 및 기타">측정기 관리 및 기타</option>
           </select>
-          <select id="filterTitleType" onchange="renderAll()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-700">
+          <select id="filterTitleType" onchange="onListFilterChange()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-700">
             <option value="">전체 업무 제목</option>
             <option value="생산 출고품">생산 출고품</option><option value="재고 출고품">재고 출고품</option><option value="조립 출고품">조립 출고품</option><option value="외주 출고품">외주 출고품</option>
             <option value="수입검사">수입검사</option><option value="자이고 측정건">자이고 측정건</option><option value="분광기 측정건">분광기 측정건</option><option value="현미경 측정건">현미경 측정건</option><option value="제품 분석건">제품 분석건</option>
           </select>
-          <select id="filterStatus" onchange="renderAll()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-purple-700"><option value="">전체 진행상태</option><option value="진행 중">진행 중</option><option value="완료">완료</option><option value="보류">보류</option><option value="ISSUE_ALL">🚨 이슈 이력건 전체</option><option value="ISSUE_DONE">✅ 이슈 후 완료건</option></select>
-          <select id="filterPacking" onchange="renderAll()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-purple-700"><option value="">전체 포장·재고이관</option><option value="포장 완료">📦 포장 완료</option><option value="포장 미완료">⏳ 포장 미완료</option><option value="재고 이관대기">🔄 재고 이관대기</option><option value="재고 이관완료">✅ 재고 이관완료</option></select>
-          <select id="filterPhotoStatus" onchange="renderAll()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-purple-700"><option value="">전체 사진여부</option><option value="사진 업데이트 완료">📷 사진 업데이트 완료</option><option value="사진 미완료">⏳ 사진 미완료</option><option value="해당없음">➖ 사진 해당없음</option></select>
-          <input type="text" id="filterWorker" oninput="renderAll()" placeholder="검사 / 포장 담당자" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-purple-700" />
-          <select id="filterDateType" onchange="renderAll()" class="text-xs sm:text-sm border border-emerald-300 bg-emerald-50/60 font-bold text-emerald-900 rounded-lg px-2 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600"><option value="completedDate">📅 완료일 기준</option><option value="workDate">🗓 작업일 기준</option></select>
-          <input type="date" id="filterDateFrom" onchange="renderAll()" title="시작일" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2 py-2 focus:outline-none focus:ring-2 focus:ring-purple-700" />
-          <input type="date" id="filterDateTo" onchange="renderAll()" title="종료일" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2 py-2 focus:outline-none focus:ring-2 focus:ring-purple-700" />
+          <select id="filterStatus" onchange="onListFilterChange()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-purple-700"><option value="">전체 진행상태</option><option value="진행 중">진행 중</option><option value="완료">완료</option><option value="보류">보류</option><option value="ISSUE_ALL">🚨 이슈 이력건 전체</option><option value="ISSUE_DONE">✅ 이슈 후 완료건</option></select>
+          <select id="filterPacking" onchange="onListFilterChange()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-purple-700"><option value="">전체 포장·재고이관</option><option value="포장 완료">📦 포장 완료</option><option value="포장 미완료">⏳ 포장 미완료</option><option value="재고 이관대기">🔄 재고 이관대기</option><option value="재고 이관완료">✅ 재고 이관완료</option></select>
+          <select id="filterPhotoStatus" onchange="onListFilterChange()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-purple-700"><option value="">전체 사진여부</option><option value="사진 업데이트 완료">📷 사진 업데이트 완료</option><option value="사진 미완료">⏳ 사진 미완료</option><option value="해당없음">➖ 사진 해당없음</option></select>
+          <input type="text" id="filterWorker" oninput="onListFilterChange()" placeholder="검사 / 포장 담당자" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-purple-700" />
+          <select id="filterDateType" onchange="onListFilterChange()" class="text-xs sm:text-sm border border-emerald-300 bg-emerald-50/60 font-bold text-emerald-900 rounded-lg px-2 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600"><option value="completedDate">📅 완료일 기준</option><option value="workDate">🗓 작업일 기준</option></select>
+          <input type="date" id="filterDateFrom" onchange="onListFilterChange()" title="시작일" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2 py-2 focus:outline-none focus:ring-2 focus:ring-purple-700" />
+          <input type="date" id="filterDateTo" onchange="onListFilterChange()" title="종료일" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2 py-2 focus:outline-none focus:ring-2 focus:ring-purple-700" />
         </div>
 
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 border-t border-slate-100 text-xs">
@@ -173,9 +173,36 @@
           <span class="text-[11px] text-slate-400 hidden xl:inline ml-auto">중복 체크 가능 (성적서·코팅 교차 필터 지원)</span>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1.5 border-t border-slate-100">
-          <span>검색 결과 <strong id="resultCount" class="text-purple-800">0</strong>건</span>
-          <div class="flex items-center gap-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-2">
+            <span>검색 결과 <strong id="resultCount" class="text-purple-800">0</strong>건</span>
+            <span id="listPageRangeBadge" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200"></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            <div class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1">
+              <span class="text-[11px] font-bold text-slate-500 hidden sm:inline">정렬:</span>
+              <select id="listSortSelect" onchange="onListSortFieldChange(this.value)" title="목록 정렬 기준" class="bg-transparent text-xs font-bold text-slate-800 focus:outline-none cursor-pointer pr-1">
+                <option value="workDate">작업일순</option>
+                <option value="completedDate">완료일순</option>
+                <option value="client">업체명(고객사)순</option>
+                <option value="vendor">외주업체순</option>
+                <option value="lotNo">관리번호순</option>
+                <option value="productName">제품명순</option>
+                <option value="partNo">품번순</option>
+                <option value="category">업무 분류순</option>
+                <option value="title">업무 제목순</option>
+                <option value="worker">담당자순</option>
+                <option value="status">진행상태순</option>
+              </select>
+              <button type="button" id="listSortDirBtn" onclick="toggleListSortDir()" title="오름차순 / 내림차순 전환" class="px-1.5 py-0.5 rounded bg-white hover:bg-slate-100 border border-slate-300 text-[11px] font-bold text-slate-700 transition whitespace-nowrap">↓ 내림차순</button>
+            </div>
+            <select id="listPageSizeSelect" onchange="onListPageSizeChange(this.value)" title="페이지당 표시 건수" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-700 cursor-pointer">
+              <option value="15">15건씩</option>
+              <option value="20" selected>20건씩</option>
+              <option value="30">30건씩</option>
+              <option value="50">50건씩</option>
+              <option value="0">전체 보기</option>
+            </select>
             <button onclick="openWeeklyReportModal()" class="sm:hidden text-emerald-700 font-bold">📊 출고현황</button>
             <button onclick="exportCSV()" class="xl:hidden text-purple-800 font-semibold">📥 전체 CSV</button>
             <button type="button" onclick="openSettingsModal()" id="storageGaugeBarBtn" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[11px] text-emerald-800 font-bold transition"><span>💾 용량:</span><span id="storageUsageInline">0.00 MB / 1,024 MB (0.00%)</span></button>
@@ -183,13 +210,21 @@
         </div>
       </div>
 
-      <div class="hidden md:block bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div id="listTopAnchor" class="hidden md:block bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="w-full overflow-x-auto">
           <table class="w-full min-w-[1220px] table-fixed text-left border-collapse">
             <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
-                <th class="py-2.5 px-2.5 w-[8.5%]">작업 · 완료일</th><th class="py-2.5 px-2.5 w-[11.5%]">관리번호 · 업체명</th><th class="py-2.5 px-2.5 w-[13.5%]">제품명 · 품번</th><th class="py-2.5 px-2 w-[9.5%]">업무 분류</th>
-                <th class="py-2.5 px-2.5 w-[16%]">업무 제목 / 수량 · 재입고</th><th class="py-2.5 px-2.5 w-[16%]">서류 · 포장 · 사진</th><th class="py-2.5 px-1.5 w-[5.5%] text-center whitespace-nowrap">사진 업데이트</th><th class="py-2.5 px-2 w-[8%]">검사 / 포장</th><th class="py-2.5 px-1.5 w-[4%] text-center">첨부</th><th class="py-2.5 px-2 w-[7.5%] text-center">상태</th>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 select-none">
+                <th class="py-2.5 px-2.5 w-[8.5%]"><button type="button" onclick="toggleHeaderSort('workDate')" data-sort-col="workDate" class="sort-hdr-btn hover:text-blue-700 transition">작업<span class="sort-arrow ml-0.5 text-[10px]"></span></button> · <button type="button" onclick="toggleHeaderSort('completedDate')" data-sort-col="completedDate" class="sort-hdr-btn hover:text-blue-700 transition">완료일<span class="sort-arrow ml-0.5 text-[10px]"></span></button></th>
+                <th class="py-2.5 px-2.5 w-[11.5%]"><button type="button" onclick="toggleHeaderSort('lotNo')" data-sort-col="lotNo" class="sort-hdr-btn hover:text-blue-700 transition">관리번호<span class="sort-arrow ml-0.5 text-[10px]"></span></button> · <button type="button" onclick="toggleHeaderSort('client')" data-sort-col="client" class="sort-hdr-btn hover:text-blue-700 transition">업체명<span class="sort-arrow ml-0.5 text-[10px]"></span></button></th>
+                <th class="py-2.5 px-2.5 w-[13.5%]"><button type="button" onclick="toggleHeaderSort('productName')" data-sort-col="productName" class="sort-hdr-btn hover:text-blue-700 transition">제품명<span class="sort-arrow ml-0.5 text-[10px]"></span></button> · <button type="button" onclick="toggleHeaderSort('partNo')" data-sort-col="partNo" class="sort-hdr-btn hover:text-blue-700 transition">품번<span class="sort-arrow ml-0.5 text-[10px]"></span></button></th>
+                <th class="py-2.5 px-2 w-[9.5%]"><button type="button" onclick="toggleHeaderSort('category')" data-sort-col="category" class="sort-hdr-btn hover:text-blue-700 transition">업무 분류<span class="sort-arrow ml-0.5 text-[10px]"></span></button></th>
+                <th class="py-2.5 px-2.5 w-[16%]"><button type="button" onclick="toggleHeaderSort('title')" data-sort-col="title" class="sort-hdr-btn hover:text-blue-700 transition">업무 제목<span class="sort-arrow ml-0.5 text-[10px]"></span></button> / 수량 · 재입고</th>
+                <th class="py-2.5 px-2.5 w-[16%]">서류 · 포장 · 사진</th>
+                <th class="py-2.5 px-1.5 w-[5.5%] text-center whitespace-nowrap">사진 업데이트</th>
+                <th class="py-2.5 px-2 w-[8%]"><button type="button" onclick="toggleHeaderSort('worker')" data-sort-col="worker" class="sort-hdr-btn hover:text-blue-700 transition">검사 / 포장<span class="sort-arrow ml-0.5 text-[10px]"></span></button></th>
+                <th class="py-2.5 px-1.5 w-[4%] text-center">첨부</th>
+                <th class="py-2.5 px-2 w-[7.5%] text-center"><button type="button" onclick="toggleHeaderSort('status')" data-sort-col="status" class="sort-hdr-btn hover:text-blue-700 transition">상태<span class="sort-arrow ml-0.5 text-[10px]"></span></button></th>
               </tr>
             </thead>
             <tbody id="desktopTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
@@ -197,6 +232,10 @@
         </div>
       </div>
       <div id="mobileCardList" class="md:hidden space-y-2.5"></div>
+      <div id="listPaginationBar" class="hidden bg-white px-4 py-3 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-2.5 text-xs">
+        <div id="listPaginationInfo" class="text-slate-500 font-medium"></div>
+        <div id="listPaginationButtons" class="flex flex-wrap items-center justify-center gap-1"></div>
+      </div>
       <div id="emptyState" class="hidden bg-white rounded-xl border border-slate-200 p-10 text-center"><div class="text-3xl mb-2">📂</div><p class="text-sm font-bold text-slate-700">조건에 일치하는 업무 이력이 없습니다.</p><p class="text-xs text-slate-400 mt-1">우측 상단 [＋ 업무 등록] 버튼으로 첫 품질 업무를 등록해 보세요.</p></div>
     </section>
 
@@ -1024,7 +1063,7 @@
             <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1">
               <div class="font-bold text-slate-900">6개 메뉴 탭 &amp; 상단 요약 카드</div>
               <ul class="space-y-1 text-slate-600 list-disc pl-4">
-                <li><strong>📋 업무 이력 조회:</strong> 통합검색, 성적서·코팅데이터 중복체크 필터, 재고 이관 체크</li>
+                <li><strong>📋 업무 이력 조회:</strong> 통합검색, 성적서·코팅데이터 중복체크 필터, 업체명·날짜별 정렬, 페이지 이동</li>
                 <li><strong>📅 캘린더 일정:</strong> 구글 캘린더 출고·생산 일정 확인/수정 및 바로 등록</li>
                 <li><strong>📉 수량 · 불량률 집계:</strong> 기간별 수량 및 외주·공정별 불량률 자동 집계</li>
                 <li><strong>🚨 이슈건 집계:</strong> 보류·이슈 이력의 월별·연도별 건수 및 발생률 집계</li>
@@ -1247,6 +1286,11 @@
     let calDisplayMode = "MONTH", calViewYear = new Date().getFullYear(), calViewMonth = new Date().getMonth(), calSelectedDate = new Date().toISOString().slice(0, 10);
     let expandedReworkParents = new Set(), activeParentIdForRework = "", statsBreakdownMode = "TITLE";
     let selectedReportFilters = new Set(), selectedCoatingFilters = new Set();
+    const SORT_CFG_KEY = "zenops_qc_sort_cfg", PAGE_SIZE_CFG_KEY = "zenops_qc_page_size";
+    let listCurrentPage = 1;
+    let listPageSize = (() => { const v = localStorage.getItem(PAGE_SIZE_CFG_KEY); return (v !== null && !isNaN(Number(v))) ? Number(v) : 20; })();
+    let listSortField = (() => { try { return JSON.parse(localStorage.getItem(SORT_CFG_KEY) || "{}").field || "workDate"; } catch { return "workDate"; } })();
+    let listSortDir = (() => { try { return JSON.parse(localStorage.getItem(SORT_CFG_KEY) || "{}").dir || "desc"; } catch { return "desc"; } })();
     let issueDateBasis = "workDate", issueSelectedYear = String(new Date().getFullYear()), issueSelectedMonth = null, issueDetailStatusFilter = "ALL";
 
     const THEMES = [{ id: "slate", label: "슬레이트 기본", className: "" }, { id: "blue", label: "스틸 블루", className: "theme-blue" }, { id: "dark", label: "다크 모드", className: "theme-dark" }];
@@ -1699,7 +1743,7 @@
     window.resetLightboxZoom = () => setLightboxTransform(1, 0, 0);
 
     async function init() {
-      applySavedTheme(); syncAiOcrSettingsUI(); setupMobileBackNavigation(); setupLightboxGestures(); checkPinLockOnLoad(); fetchGoogleCalendarEvents(false);
+      applySavedTheme(); syncListSortAndPageUI(); syncAiOcrSettingsUI(); setupMobileBackNavigation(); setupLightboxGestures(); checkPinLockOnLoad(); fetchGoogleCalendarEvents(false);
       try {
         const app = initializeApp(DEFAULT_FIREBASE_CONFIG); db = getFirestore(app); subscribeSharedPinConfig();
         onSnapshot(query(collection(db, "zenops_quality_records"), orderBy("workDate", "desc")), snap => { records = snap.docs.map(d => d.data()); renderAll(); }, () => fallbackToLocal());
@@ -2167,11 +2211,197 @@
           if (!hay.includes(kw)) return false;
         }
         return true;
-      }).sort((a, b) => (b.workDate || "").localeCompare(a.workDate || "") || (b.updatedAt || 0) - (a.updatedAt || 0));
+      }).sort(compareListRecords);
+    }
+
+    function getRecordSortValue(r, field) {
+      switch (field) {
+        case "completedDate": return (r.completedDate || "").trim();
+        case "client": return (r.client || "").trim();
+        case "vendor": return (r.vendor || "").trim();
+        case "lotNo": return (r.lotNo || "").trim();
+        case "productName": return (r.productName || "").trim();
+        case "partNo": return (r.partNo || "").trim();
+        case "category": return normalizeCategory(r.category).trim();
+        case "title": return (r.title || "").trim();
+        case "worker": return (r.worker || "").trim();
+        case "status": {
+          const order = { "진행 중": "1", "보류": "2", "완료": "3" };
+          return order[r.status] || "9";
+        }
+        case "workDate":
+        default:
+          return (r.workDate || "").trim();
+      }
+    }
+
+    function compareListRecords(a, b) {
+      const va = getRecordSortValue(a, listSortField);
+      const vb = getRecordSortValue(b, listSortField);
+      // 빈 값은 오름/내림차순 관계없이 항상 맨 아래로 배치
+      if (!va && vb) return 1;
+      if (va && !vb) return -1;
+      let cmp = 0;
+      if (va !== vb) {
+        if (listSortField === "workDate" || listSortField === "completedDate" || listSortField === "status") {
+          cmp = va.localeCompare(vb);
+        } else {
+          cmp = va.localeCompare(vb, "ko", { numeric: true, sensitivity: "base" });
+        }
+      }
+      if (cmp !== 0) return listSortDir === "asc" ? cmp : -cmp;
+      return (b.workDate || "").localeCompare(a.workDate || "") || (b.updatedAt || 0) - (a.updatedAt || 0);
+    }
+
+    function saveListSortConfig() {
+      try { localStorage.setItem(SORT_CFG_KEY, JSON.stringify({ field: listSortField, dir: listSortDir })); } catch {}
+    }
+
+    function syncListSortAndPageUI() {
+      const sel = document.getElementById("listSortSelect");
+      if (sel) sel.value = listSortField;
+      const dirBtn = document.getElementById("listSortDirBtn");
+      if (dirBtn) {
+        const isDate = (listSortField === "workDate" || listSortField === "completedDate");
+        dirBtn.textContent = listSortDir === "asc"
+          ? (isDate ? "↑ 오래된순" : "↑ 가나다순")
+          : (isDate ? "↓ 최신순" : "↓ 역순");
+      }
+      const psSel = document.getElementById("listPageSizeSelect");
+      if (psSel) psSel.value = String(listPageSize);
+
+      document.querySelectorAll(".sort-hdr-btn").forEach(btn => {
+        const col = btn.getAttribute("data-sort-col");
+        const arrowEl = btn.querySelector(".sort-arrow");
+        const isActive = col === listSortField;
+        btn.className = isActive
+          ? "sort-hdr-btn text-blue-700 font-extrabold transition"
+          : "sort-hdr-btn hover:text-blue-700 transition";
+        if (arrowEl) arrowEl.textContent = isActive ? (listSortDir === "asc" ? "▲" : "▼") : "";
+      });
+    }
+
+    window.onListFilterChange = function () {
+      listCurrentPage = 1;
+      renderAll();
+    };
+
+    window.onListSortFieldChange = function (field) {
+      listSortField = field || "workDate";
+      listSortDir = (listSortField === "workDate" || listSortField === "completedDate") ? "desc" : "asc";
+      listCurrentPage = 1;
+      saveListSortConfig();
+      syncListSortAndPageUI();
+      renderAll();
+    };
+
+    window.toggleListSortDir = function () {
+      listSortDir = listSortDir === "asc" ? "desc" : "asc";
+      listCurrentPage = 1;
+      saveListSortConfig();
+      syncListSortAndPageUI();
+      renderAll();
+    };
+
+    window.toggleHeaderSort = function (field) {
+      if (listSortField === field) {
+        listSortDir = listSortDir === "asc" ? "desc" : "asc";
+      } else {
+        listSortField = field;
+        listSortDir = (field === "workDate" || field === "completedDate") ? "desc" : "asc";
+      }
+      listCurrentPage = 1;
+      saveListSortConfig();
+      syncListSortAndPageUI();
+      renderAll();
+    };
+
+    window.onListPageSizeChange = function (val) {
+      const n = Number(val);
+      listPageSize = isNaN(n) ? 20 : n;
+      listCurrentPage = 1;
+      try { localStorage.setItem(PAGE_SIZE_CFG_KEY, String(listPageSize)); } catch {}
+      renderAll();
+    };
+
+    window.goToListPage = function (pageNum) {
+      listCurrentPage = Math.max(1, Number(pageNum) || 1);
+      renderAll();
+      const anchor = document.getElementById("view-list");
+      if (anchor) {
+        const top = Math.max(0, anchor.getBoundingClientRect().top + window.scrollY - 72);
+        window.scrollTo({ top, behavior: "smooth" });
+      }
+    };
+
+    function renderListPagination(totalCount, totalPages, startIdx, endIdx) {
+      const bar = document.getElementById("listPaginationBar");
+      const infoEl = document.getElementById("listPaginationInfo");
+      const btnsEl = document.getElementById("listPaginationButtons");
+      const badgeEl = document.getElementById("listPageRangeBadge");
+      if (!bar || !infoEl || !btnsEl) return;
+
+      if (totalCount === 0) {
+        bar.classList.add("hidden");
+        if (badgeEl) badgeEl.classList.add("hidden");
+        return;
+      }
+
+      if (listPageSize <= 0) {
+        bar.classList.add("hidden");
+        if (badgeEl) {
+          badgeEl.textContent = `전체 ${totalCount.toLocaleString()}건 표시 중`;
+          badgeEl.classList.remove("hidden");
+        }
+        return;
+      }
+
+      if (badgeEl) {
+        badgeEl.textContent = `${startIdx + 1}~${endIdx}건 · ${listCurrentPage}/${totalPages} 페이지`;
+        badgeEl.classList.remove("hidden");
+      }
+
+      bar.classList.remove("hidden");
+      infoEl.innerHTML = `총 <strong class="text-slate-800">${totalCount.toLocaleString()}</strong>건 중 <strong class="text-purple-800">${(startIdx + 1).toLocaleString()} ~ ${endIdx.toLocaleString()}</strong>건 표시 <span class="text-slate-400">(${listCurrentPage} / ${totalPages} 페이지)</span>`;
+
+      const navBtnCls = (disabled) => disabled
+        ? "px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-300 font-bold cursor-not-allowed"
+        : "px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold transition";
+
+      const pageNums = [];
+      const maxBtns = 5;
+      let pStart = Math.max(1, listCurrentPage - Math.floor(maxBtns / 2));
+      let pEnd = Math.min(totalPages, pStart + maxBtns - 1);
+      if (pEnd - pStart + 1 < maxBtns) pStart = Math.max(1, pEnd - maxBtns + 1);
+      for (let p = pStart; p <= pEnd; p++) pageNums.push(p);
+
+      let htmlBtns = `<button type="button" ${listCurrentPage <= 1 ? "disabled" : ""} onclick="goToListPage(1)" title="첫 페이지" class="${navBtnCls(listCurrentPage <= 1)}">«</button>`;
+      htmlBtns += `<button type="button" ${listCurrentPage <= 1 ? "disabled" : ""} onclick="goToListPage(${listCurrentPage - 1})" class="${navBtnCls(listCurrentPage <= 1)}">‹ 이전</button>`;
+
+      if (pStart > 1) {
+        htmlBtns += `<button type="button" onclick="goToListPage(1)" class="min-w-[32px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold transition">1</button>`;
+        if (pStart > 2) htmlBtns += `<span class="px-1 text-slate-400 font-bold">…</span>`;
+      }
+
+      pageNums.forEach(p => {
+        const active = p === listCurrentPage;
+        htmlBtns += `<button type="button" onclick="goToListPage(${p})" class="min-w-[32px] px-2.5 py-1.5 rounded-lg border font-extrabold transition ${active ? "border-blue-600 bg-blue-600 text-white shadow-xs" : "border-slate-300 bg-white hover:bg-slate-100 text-slate-700"}">${p}</button>`;
+      });
+
+      if (pEnd < totalPages) {
+        if (pEnd < totalPages - 1) htmlBtns += `<span class="px-1 text-slate-400 font-bold">…</span>`;
+        htmlBtns += `<button type="button" onclick="goToListPage(${totalPages})" class="min-w-[32px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 font-bold transition">${totalPages}</button>`;
+      }
+
+      htmlBtns += `<button type="button" ${listCurrentPage >= totalPages ? "disabled" : ""} onclick="goToListPage(${listCurrentPage + 1})" class="${navBtnCls(listCurrentPage >= totalPages)}">다음 ›</button>`;
+      htmlBtns += `<button type="button" ${listCurrentPage >= totalPages ? "disabled" : ""} onclick="goToListPage(${totalPages})" title="마지막 페이지" class="${navBtnCls(listCurrentPage >= totalPages)}">»</button>`;
+
+      btnsEl.innerHTML = htmlBtns;
     }
 
     window.quickFilter = function (mode) {
       quickFilterMode = mode;
+      listCurrentPage = 1;
       document.querySelectorAll(".kpi-card").forEach(el => { el.classList.remove("border-2", "border-purple-700"); el.classList.add("border", el.id === "kpi-PACK_DONE" ? "border-teal-200" : "border-slate-200"); });
       const ac = document.getElementById(`kpi-${mode}`);
       if (ac) { ac.classList.remove("border", "border-slate-200", "border-teal-200"); ac.classList.add("border-2", "border-purple-700"); }
@@ -2205,6 +2435,7 @@
       const targetSet = type === "report" ? selectedReportFilters : selectedCoatingFilters;
       if (targetSet.has(val)) targetSet.delete(val);
       else targetSet.add(val);
+      listCurrentPage = 1;
       syncDocFilterButtons();
       renderAll();
     };
@@ -2212,12 +2443,18 @@
     window.clearDocFilters = function () {
       selectedReportFilters.clear();
       selectedCoatingFilters.clear();
+      listCurrentPage = 1;
       syncDocFilterButtons();
       renderAll();
     };
 
     window.resetFilters = function () {
       quickFilterMode = "ALL";
+      listCurrentPage = 1;
+      listSortField = "workDate";
+      listSortDir = "desc";
+      saveListSortConfig();
+      syncListSortAndPageUI();
       ["filterKeyword", "filterCategory", "filterTitleType", "filterStatus", "filterPacking", "filterPhotoStatus", "filterWorker", "filterDateFrom", "filterDateTo"].forEach(id => document.getElementById(id).value = "");
       document.getElementById("filterDateType").value = "completedDate";
       selectedReportFilters.clear();
@@ -2241,14 +2478,26 @@
       if (issueTabBadge) issueTabBadge.textContent = `${totalIssueCnt}`;
       document.getElementById("statPackDone").textContent = records.filter(r => r.packingStatus === "포장 완료").length;
 
+      syncListSortAndPageUI();
       const filtered = getFilteredRecords();
       document.getElementById("resultCount").textContent = filtered.length;
       const tbody = document.getElementById("desktopTableBody"), mobileList = document.getElementById("mobileCardList"), emptyEl = document.getElementById("emptyState");
 
-      if (filtered.length === 0) { tbody.innerHTML = ""; mobileList.innerHTML = ""; emptyEl.classList.remove("hidden"); }
-      else {
+      if (filtered.length === 0) {
+        tbody.innerHTML = ""; mobileList.innerHTML = ""; emptyEl.classList.remove("hidden");
+        renderListPagination(0, 1, 0, 0);
+      } else {
         emptyEl.classList.add("hidden");
-        tbody.innerHTML = filtered.map(r => {
+        const effSize = listPageSize > 0 ? listPageSize : filtered.length;
+        const totalPages = Math.max(1, Math.ceil(filtered.length / effSize));
+        if (listCurrentPage > totalPages) listCurrentPage = totalPages;
+        if (listCurrentPage < 1) listCurrentPage = 1;
+        const startIdx = (listCurrentPage - 1) * effSize;
+        const endIdx = Math.min(filtered.length, startIdx + effSize);
+        const pageItems = filtered.slice(startIdx, endIdx);
+        renderListPagination(filtered.length, totalPages, startIdx, endIdx);
+
+        tbody.innerHTML = pageItems.map(r => {
           const ql = formatQtyInline(r), sub = ql || r.result || r.description || "-", pCnt = getRecordPhotoCount(r);
           const orgLine = [r.client, r.vendor ? `외주:${r.vendor}` : ""].filter(Boolean).join(" · ");
           const children = getChildRecords(r.id);
@@ -2290,7 +2539,7 @@
           return `<tr onclick="openDetailModal('${r.id}')" class="hover:bg-purple-50/50 cursor-pointer transition align-middle"><td class="py-2.5 px-2.5"><div class="font-bold text-slate-800">${esc(r.workDate)}</div>${r.completedDate ? `<div class="text-[11px] font-bold text-emerald-700 mt-0.5">완료: ${esc(r.completedDate)}</div>` : `<div class="text-[10px] font-mono text-slate-400 truncate mt-0.5">${esc(r.workNo)}</div>`}</td><td class="py-2.5 px-2.5 break-words">${r.lotNo || orgLine ? `<div class="font-bold text-indigo-700 leading-snug">${esc(r.lotNo || "-")}</div><div class="text-slate-600 mt-0.5 truncate" title="${esc(orgLine)}">${esc(orgLine || "-")}</div>` : `<span class="text-slate-400">-</span>`}</td><td class="py-2.5 px-2.5">${r.productName || r.partNo ? `<div class="font-semibold text-slate-800 truncate" title="${esc(r.productName || "")}">${esc(r.productName || "-")}</div><div class="text-slate-500 truncate mt-0.5" title="${esc(r.partNo || "")}">${esc(r.partNo || "-")}</div>` : `<span class="text-slate-400">-</span>`}</td><td class="py-2.5 px-2"><span class="inline-block text-[11px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 leading-tight break-words">${esc(normalizeCategory(r.category))}</span></td><td class="py-2.5 px-2.5"><div class="font-bold text-slate-900 truncate" title="${esc(r.title)}">${esc(r.title)}</div><div class="text-[11px] ${ql ? "text-purple-800 font-semibold" : "text-slate-500"} truncate mt-0.5" title="${esc(sub)}">${esc(sub)}</div>${actionBtns}</td><td class="py-2.5 px-2.5">${renderDocAndPackingBadges(r)}${r.packingNote ? `<div class="text-[11px] text-teal-800 truncate mt-1" title="${esc(r.packingNote)}">📝 ${esc(r.packingNote)}</div>` : ""}</td><td class="py-2.5 px-1.5 text-center">${renderPhotoUpdateMark(r)}</td><td class="py-2.5 px-2"><div class="font-bold truncate ${r.worker === "작업예정" ? "text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded inline-block" : "text-slate-700"}">${r.worker === "작업예정" ? "🗓️ 작업예정" : `검사: ${esc(r.worker)}`}</div>${r.packer ? `<div class="text-teal-700 font-semibold truncate mt-0.5">포장: ${esc(r.packer)}</div>` : ""}</td><td class="py-2.5 px-1.5 text-center text-[11px] text-slate-500">${pCnt > 0 ? `<div>📷${pCnt}</div>` : ""}${(r.files?.length || 0) > 0 ? `<div>📎${r.files.length}</div>` : ""}${!(pCnt || r.files?.length) ? "-" : ""}</td><td class="py-2.5 px-2 text-center"><div class="flex flex-col items-center gap-0.5">${statusBadgeWithIssue(r)}${renderStockTransferBtn(r)}</div></td></tr>${subRowsHtml}`;
         }).join("");
 
-        mobileList.innerHTML = filtered.map(r => {
+        mobileList.innerHTML = pageItems.map(r => {
           const ql = formatQtyInline(r), hasTr = r.lotNo || r.client || r.vendor || r.productName || r.partNo, pCnt = getRecordPhotoCount(r);
           const children = getChildRecords(r.id);
           const isIncomingTitle = isIncomingInspectionTitle(r);
@@ -2450,7 +2699,7 @@
       document.getElementById("categoryDefectTableBody").innerHTML = cRows.length === 0 ? `<tr><td colspan="7" class="py-8 text-center text-xs text-slate-400">해당 기간에 등록된 업무 데이터가 없습니다.</td></tr>` : cRows.map(c => `<tr class="hover:bg-slate-50"><td class="py-3 px-4 font-bold text-slate-800 whitespace-nowrap">${esc(c.cat)}</td><td class="py-3 px-4 text-right text-slate-600">${c.count}건</td><td class="py-3 px-4 text-right font-bold text-purple-900">${c.wq.toLocaleString()} ea</td><td class="py-3 px-4 text-right font-semibold text-emerald-700">${c.del.toLocaleString()} ea</td><td class="py-3 px-4 text-right font-semibold text-indigo-700">${c.stk.toLocaleString()} ea</td><td class="py-3 px-4 text-right font-extrabold ${c.def > 0 ? "text-rose-600" : "text-slate-500"}">${c.def.toLocaleString()} ea</td><td class="py-3 px-4">${rateBarHtml(c.rate)}</td></tr>`).join("");
     };
 
-    window.filterByVendor = function (vn) { if (!vn) return; document.getElementById("filterKeyword").value = vn; switchTab("list"); renderAll(); showToast(`'${vn}' 업체 이력으로 필터링되었습니다.`); };
+    window.filterByVendor = function (vn) { if (!vn) return; document.getElementById("filterKeyword").value = vn; listCurrentPage = 1; switchTab("list"); renderAll(); showToast(`'${vn}' 업체 이력으로 필터링되었습니다.`); };
 
     // ========================================================
     // 월별 · 연도별 이슈건 집계 대시보드
@@ -2488,6 +2737,7 @@
 
     window.jumpToIssueListFilter = function () {
       quickFilterMode = "ALL";
+      listCurrentPage = 1;
       document.querySelectorAll(".kpi-card").forEach(el => { el.classList.remove("border-2", "border-purple-700"); el.classList.add("border", el.id === "kpi-PACK_DONE" ? "border-teal-200" : "border-slate-200"); });
       const allCard = document.getElementById("kpi-ALL");
       if (allCard) { allCard.classList.remove("border", "border-slate-200"); allCard.classList.add("border-2", "border-purple-700"); }
@@ -2681,6 +2931,7 @@
 
     window.filterByTitleFromStats = function (titlePreset) {
       document.getElementById("filterTitleType").value = titlePreset;
+      listCurrentPage = 1;
       switchTab("list");
       renderAll();
       showToast(`'${titlePreset}' 업무 이력으로 필터링되었습니다.`);
