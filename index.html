@@ -1056,7 +1056,7 @@
                 <li><strong>🎨 테마 변경:</strong> 슬레이트 / 스틸 블루 / 다크 모드 전환</li>
                 <li><strong>📁 PC폴더 지정(PC):</strong> [기준폴더 &gt; 오늘날짜 &gt; 관리번호_고객사] 자동 저장</li>
                 <li><strong>⚙ 실시간 연동·용량:</strong> 1GB 용량 확인, AI 설정, PIN 잠금, JSON 백업</li>
-                <li><strong>📊 출고현황:</strong> 기간별 출고·완료 건을 서식 적용 Excel(.xlsx)로 추출 및 내용 본문 복사</li>
+                <li><strong>📊 출고현황:</strong> 제품 검수 및 작업완료 현황 Excel(.xlsx) 추출 (비고 자동 정리·AI 요약·직접 편집 지원)</li>
                 <li><strong>📥 전체 CSV / ＋ 업무 등록:</strong> 전체 원본 백업 다운로드 및 신규 등록</li>
               </ul>
             </div>
@@ -1186,15 +1186,30 @@
           <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-xs"><span class="text-[11px] font-bold text-slate-500 block">보고 대상 건수</span><strong id="wrKpiCount" class="text-lg font-extrabold text-slate-900 mt-0.5 block">0건</strong></div>
           <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-xs"><span class="text-[11px] font-bold text-slate-600 block">총 작업수량</span><strong id="wrKpiWork" class="text-lg font-extrabold text-slate-900 mt-0.5 block">0 ea</strong></div>
           <div class="bg-white p-3 rounded-xl border border-emerald-200 shadow-xs"><span class="text-[11px] font-bold text-emerald-700 block">납품 / 재고(양품)</span><strong id="wrKpiPass" class="text-lg font-extrabold text-emerald-700 mt-0.5 block">0 / 0 ea</strong></div>
-          <div class="bg-white p-3 rounded-xl border border-rose-200 shadow-xs"><span class="text-[11px] font-bold text-rose-600 block">불량수량 (불량률)</span><strong id="wrKpiDefect" class="text-lg font-extrabold text-rose-600 mt-0.5 block">0 ea (0.0%)</strong></div>
+          <div class="bg-white p-3 rounded-xl border border-rose-200 shadow-xs"><span class="text-[11px] font-bold text-rose-600 block">불량수량</span><strong id="wrKpiDefect" class="text-lg font-extrabold text-rose-600 mt-0.5 block">0 ea</strong></div>
           <div class="col-span-2 sm:col-span-1 bg-sky-50/90 p-3 rounded-xl border border-sky-200 shadow-xs"><span class="text-[11px] font-bold text-blue-800 block">포장 완료 건수</span><strong id="wrKpiPacked" class="text-lg font-extrabold text-blue-700 mt-0.5 block">0건</strong></div>
+        </div>
+
+        <!-- 비고 자동 정리 & AI 요약 바 -->
+        <div class="bg-indigo-50/60 border border-indigo-200/80 rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-3">
+            <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800 cursor-pointer select-none">
+              <input type="checkbox" id="wrAutoSummarizeNote" checked onchange="renderWeeklyReportPreview()" class="rounded border-slate-300 text-blue-600 w-3.5 h-3.5" />
+              <span>✨ 비고 핵심 자동 정리 <span class="font-normal text-slate-500">(긴 도면·광학 스펙 제외 · 문구 정돈)</span></span>
+            </label>
+            <span id="wrAiNoteStatus" class="hidden text-[11px] font-bold text-indigo-700"></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="wrAiSummarizeBtn" onclick="summarizeWeeklyNotesWithAI()" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold shadow-xs transition"><span>🤖</span><span>AI 비고 일괄 요약</span></button>
+            <button type="button" id="wrResetNotesBtn" onclick="resetWeeklyNoteOverrides()" class="hidden px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 border border-slate-300 text-slate-600 hover:text-rose-600 text-[11px] font-bold transition">↺ 비고 원복</button>
+          </div>
         </div>
 
         <!-- 실시간 미리보기 테이블 -->
         <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
           <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-extrabold text-slate-800">📋 추출 데이터 미리보기 <span id="wrPreviewCaption" class="font-normal text-slate-500"></span></span>
-            <span class="text-[11px] text-slate-500">엑셀 다운로드 시 [출고·완료 현황] + [구분별 요약 집계] 2개 시트로 깔끔하게 서식 저장됩니다.</span>
+            <span class="text-[11px] text-slate-500">엑셀 다운로드 시 [검수 및 작업완료 현황] 1개 시트로 저장 · 아래 비고 칸은 직접 수정 가능 (원본 이력 미변경)</span>
           </div>
           <div class="overflow-x-auto max-h-[300px]">
             <table class="w-full text-left border-collapse text-xs min-w-[1040px]">
@@ -1214,7 +1229,7 @@
                   <th class="py-2 px-2 text-right w-14 text-rose-600">불량</th>
                   <th class="py-2 px-2 text-center w-28">코팅 · 성적서</th>
                   <th class="py-2 px-2 text-center w-24">양/불 · 포장</th>
-                  <th class="py-2 px-2 min-w-[120px]">비고</th>
+                  <th class="py-2 px-2 min-w-[200px]">비고 (직접 편집 가능)</th>
                 </tr>
               </thead>
               <tbody id="wrPreviewTableBody" class="divide-y divide-slate-100"></tbody>
@@ -3405,6 +3420,7 @@
     let wrPresetMode = "THIS_WEEK";
     let wrScopeMode = "SHIPPING";   // SHIPPING | SHIP_INC | ALL
     let wrStatusMode = "DONE";      // DONE | PACKED | ALL
+    let wrNoteOverrides = {};       // { [recordId]: string } 추출용 임시 비고 (AI 요약/직접 수정)
 
     function formatLocalYmd(d) {
       const y = d.getFullYear();
@@ -3518,19 +3534,142 @@
       });
     }
 
+    function formatWeeklyCoatingLabel(raw) {
+      const v = String(raw || "").trim();
+      if (v === "코팅데이터 있음" || v === "코팅데이터 완료") return "코팅데이터 완료";
+      if (v === "코팅데이터 대기") return "코팅데이터 대기";
+      return "N/A";
+    }
+
+    function formatWeeklyReportLabel(raw) {
+      const v = String(raw || "").trim();
+      if (v === "성적서 완료") return "성적서 완료";
+      if (v === "성적서 미완료") return "성적서 미완료";
+      return "N/A";
+    }
+
+    function isOpticalSpecSegment(seg) {
+      const s = String(seg || "").trim();
+      if (!s || /^[-+(]?\d+(?:\.\d+)?[)%°]*$/.test(s)) return true;
+      // 한글이 거의 없고 영문/숫자/단위 스펙 키-값 나열인 경우
+      const hasSpecKey = /^(?:[-•*]\s*)?(?:Order\s*Number|Part\s*No|Dimension|Thickness|Center\s*thickness|Edge\s*thickness|Substrate|Surface\s*flatness|Surface\s*quality|Clear\s*aperture|Scratch\s*\/?\s*Dig|S\/?D|Coating\s*[:RTA]|Wavelength|Flatness|Parallelism|Chamfer|Bevel|Material|Focal\s*length|EFL|BFL|Transmitted|Reflectance|AOI|Ravg|Tavg)\b/i.test(s);
+      if (hasSpecKey) return true;
+      const specSignals = [
+        /Ø\s*\d+(?:\.\d+)?\s*mm/i,
+        /\d+(?:\.\d+)?\s*mm\s*Thk/i,
+        /UV\s*grade\s*fused\s*silica/i,
+        /on\s+optical\s+surface/i,
+        /lambda\s*@\s*\d+\s*nm/i,
+        /\b(?:Tavg|Ravg)\s*[><=]/i,
+        /\bR\s*[><=]\s*\d+(?:\.\d+)?\s*%/i,
+        /\bAOI\b/i,
+        /\bSD\s*:\s*\d+\s*[-/]\s*\d+/i,
+        /\bDimension\s*:/i,
+        /\bSurface\s+flatness\s*:/i,
+        /\bCenter\s+thickness\s*:/i,
+        /\bSubstrate\s*:/i,
+        /\(\s*[+-]0?\.\d+\s*(?:~|\/|\s)[+-]?0?\.\d+\s*\)/
+      ];
+      let hits = 0;
+      for (const re of specSignals) if (re.test(s)) hits++;
+      if (hits >= 2) return true;
+      const korCount = (s.match(/[가-힣]/g) || []).length;
+      if (hits >= 1 && korCount <= 3) return true;
+      // 한글 없이 35자 이상이면서 숫자+mm/nm/% 포함
+      if (korCount === 0 && s.length >= 35 && /\d+(?:\.\d+)?\s*(?:mm|nm|%|λ|um|°)/i.test(s)) return true;
+      return false;
+    }
+
+    function stripInlineSpecTail(seg) {
+      const cutPatterns = [
+        /(?:^|\s)Order\s*Number\s*:/i,
+        /(?:^|\s)Substrate\s*:/i,
+        /(?:^|\s)Dimension\s*:/i,
+        /(?:^|\s)Surface\s*flatness\s*:/i,
+        /(?:^|\s)Center\s*thickness\s*:/i,
+        /(?:^|\s)Clear\s*aperture\s*:/i,
+        /(?:^|\s)UV\s*grade\s*fused\s*silica\b/i,
+        /(?:^|\s)Ø\s*\d+(?:\.\d+)?\s*mm\s*\(/i
+      ];
+      let out = seg;
+      for (const re of cutPatterns) {
+        const m = out.match(re);
+        if (m && m.index !== undefined) {
+          const head = out.slice(0, m.index).replace(/[\s/·,-]+$/, "").trim();
+          out = head;
+        }
+      }
+      return out.trim();
+    }
+
+    function cleanKoreanReportPhrase(seg) {
+      let s = String(seg || "").trim();
+      if (!s) return "";
+      s = s.replace(/\s+/g, " ");
+      s = s.replace(/^[-•*]+\s*/, "");
+      // 구어체·중복 표현 정돈
+      s = s.replace(/지퍼백에\s*넣고\s*안전봉투\s*넣은\s*후\s*박스\s*포장/g, "지퍼백·안전봉투·박스 포장");
+      s = s.replace(/앞전\s*/g, "기존 ");
+      s = s.replace(/하고\s*이야기\s*됨/g, "협의 완료");
+      s = s.replace(/이야기\s*됨/g, "협의 완료");
+      s = s.replace(/확인필요/g, "확인 필요");
+      s = s.replace(/넣은후/g, "넣은 후");
+      s = s.replace(/(\S+)\s*만\s*출고건/g, "$1 단독 출고");
+      s = s.replace(/같이\s*출고/g, "함께 출고");
+      // 괄호/줄 끝 중복 "출고" 축약 (예: "... (총 4ea) 출고")
+      s = s.replace(/\(\s*총\s*(\d+\s*ea)\s*\)\s*출고/gi, "(총 $1)");
+      s = s.replace(/^(\[포장\]\s*)출고\s+/g, "$1");
+      // "및 생관, 팀장님" -> "·생관·팀장님"
+      s = s.replace(/\s+및\s+/g, "·");
+      s = s.replace(/\s+/g, " ").trim();
+      return s;
+    }
+
+    function summarizeWeeklyNoteRule(rawNote) {
+      const raw = String(rawNote || "").trim();
+      if (!raw) return "";
+      // 먼저 자동 삽입된 [캘린더 일정: ...] 블록 제거
+      let cleaned = raw.replace(/\[캘린더 일정:[^\]]*\]/g, "");
+      const pieces = cleaned.split(/\s+\/\s+|\r?\n+/).map(p => p.trim()).filter(Boolean);
+      const kept = [];
+      const seen = new Set();
+
+      for (let p of pieces) {
+        if (/^\[세부스펙\]/.test(p) || /^\[의뢰서\]/.test(p)) continue;
+        p = stripInlineSpecTail(p);
+        if (!p || isOpticalSpecSegment(p)) continue;
+        p = cleanKoreanReportPhrase(p);
+        if (!p || p === "[포장]" || p === "[이슈]") continue;
+        const normKey = p.toLowerCase().replace(/\s+/g, "");
+        if (seen.has(normKey)) continue;
+        seen.add(normKey);
+        kept.push(p);
+      }
+      return kept.join(" / ");
+    }
+
+    function buildRawWeeklyNote(r) {
+      const noteParts = [];
+      if (hasIssueHistory(r)) {
+        noteParts.push(r.issueReason ? `[이슈] ${r.issueReason}` : "[이슈이력]");
+      }
+      if ((r.packingNote || "").trim()) noteParts.push(`[포장] ${r.packingNote.trim()}`);
+      if ((r.result || "").trim()) noteParts.push(r.result.trim());
+      if ((r.remarks || "").trim() && !r.remarks.trim().startsWith("[캘린더 일정:")) noteParts.push(r.remarks.trim());
+      return noteParts.join(" / ").replace(/\r?\n+/g, " ").trim();
+    }
+
     function normalizeWeeklyRow(r) {
       const { projectCode, orderLotNo } = parseLotNoForCert(r.lotNo);
       const workQty = toNum(getEffectiveWorkQty(r));
       const delivQty = toNum(r.qtyDelivered);
       const stockQty = toNum(r.qtyStock);
       const defectQty = toNum(r.qtyDefect);
-      const info = calcRecordDefectInfo(r);
-      const defectRate = (info && info.base > 0) ? (info.defect / info.base) : 0;
 
       const rawTitle = (r.title || "").trim();
       const typeLabel = r.parentRecordId ? `${rawTitle} (재입고)` : rawTitle;
-      const coatingDataStatus = (r.coatingDataStatus || "").trim() || "해당없음";
-      const reportStatus = (r.reportStatus || "").trim() || "해당없음";
+      const coatingDataStatus = formatWeeklyCoatingLabel(r.coatingDataStatus);
+      const reportStatus = formatWeeklyReportLabel(r.reportStatus);
 
       let passFailLabel = "양품";
       if (r.judgment && r.judgment !== "해당없음") {
@@ -3549,16 +3688,14 @@
       if (stockQty > 0) packParts.push(r.stockTransferred ? "재고이관완료" : "재고이관대기");
       const packStorageLabel = packParts.join(" / ");
 
-      const noteParts = [];
-      if (hasIssueHistory(r)) {
-        noteParts.push(r.issueReason ? `[이슈] ${r.issueReason}` : "[이슈이력]");
-      }
-      if ((r.packingNote || "").trim()) noteParts.push(`[포장] ${r.packingNote.trim()}`);
-      if ((r.result || "").trim()) noteParts.push(r.result.trim());
-      if ((r.remarks || "").trim() && !r.remarks.trim().startsWith("[캘린더 일정:")) noteParts.push(r.remarks.trim());
-      const noteText = noteParts.join(" / ").replace(/\r?\n+/g, " ");
+      const rawNoteText = buildRawWeeklyNote(r);
+      const autoSummOn = document.getElementById("wrAutoSummarizeNote")?.checked !== false;
+      const autoNoteText = autoSummOn ? summarizeWeeklyNoteRule(rawNoteText) : rawNoteText;
+      const hasOverride = Object.prototype.hasOwnProperty.call(wrNoteOverrides, r.id);
+      const noteText = hasOverride ? wrNoteOverrides[r.id] : autoNoteText;
 
       return {
+        id: r.id,
         raw: r,
         doneDate: r.completedDate || r.workDate || "",
         workDate: r.workDate || "",
@@ -3574,14 +3711,134 @@
         delivQty,
         stockQty,
         defectQty,
-        defectRate,
         passFailLabel,
         packStorageLabel,
+        rawNoteText,
         noteText,
+        isNoteEdited: hasOverride,
         isPacked: r.packingStatus === "포장 완료",
         hasIssue: hasIssueHistory(r)
       };
     }
+
+    window.onWeeklyNoteInput = function (recId, val) {
+      wrNoteOverrides[recId] = String(val ?? "");
+      const resetBtn = document.getElementById("wrResetNotesBtn");
+      if (resetBtn) resetBtn.classList.remove("hidden");
+    };
+
+    window.resetWeeklyNoteOverrides = function () {
+      wrNoteOverrides = {};
+      const st = document.getElementById("wrAiNoteStatus");
+      if (st) { st.textContent = ""; st.classList.add("hidden"); }
+      renderWeeklyReportPreview();
+      showToast("비고 수정·AI 요약 내용을 초기화했습니다.");
+    };
+
+    const WEEKLY_NOTE_SUMMARY_PROMPT = [
+      "당신은 광학 제조기업(ZENOPS) 품질팀의 주간 보고서 작성 보조 AI입니다.",
+      "아래 JSON 배열의 각 항목(id, note)은 작업자들이 자유롭게 적은 비고 원문입니다.",
+      "각 비고를 보고서 '비고' 칸에 들어가기 적합하게 간결한 한국어 명사형/구 형태(한 줄)로 핵심만 요약하세요.",
+      "",
+      "[요약 규칙]",
+      "1. 도면·광학 스펙 단순 복붙(Order Number, Dimension, Substrate, Surface flatness, Center thickness, Ø/Thk, SD, coating R>99.5%, Tavg 등)은 과감히 제거하세요.",
+      "2. 실제로 보고가 필요한 핵심 사실만 남기세요: 포장 방식, 불량/이슈 내용, 협의 결과, 재고번호, 리페어/합포장/단독출고, 마킹·테스트 요청, 생관 인계 예정, 미달/확인 필요 사항.",
+      "3. 구어체나 중복 표현은 단정하게 바꾸세요. (예: '담당자 및 생관, 팀장님 하고 이야기 됨' → '담당자·생관·팀장님 협의 완료', '앞전 03번 1ea 리페어건 같이 출고' → '기존 03번 1ea 리페어건 합포장 출고')",
+      "4. [포장], [이슈] 같은 말머리는 유지하되, 빈 내용이면 말머리도 제거하고 빈 문자열(\"\")을 반환하세요.",
+      "5. 원문에 도면·광학 스펙만 있고 특이사항이 전혀 없으면 빈 문자열(\"\")을 반환하세요.",
+      "6. 원문에 없는 사실이나 수치를 지어내지 마세요.",
+      "7. 반드시 아래 순수 JSON 객체 형식으로만 응답하세요 (설명/마크다운 금지): { \"results\": { \"<id>\": \"요약문\", ... } }"
+    ].join("\n");
+
+    window.summarizeWeeklyNotesWithAI = async function () {
+      const ds = getWeeklyReportDataset();
+      const targets = ds.rows.filter(x => (x.rawNoteText || "").trim().length > 0);
+      if (targets.length === 0) {
+        alert("요약할 비고 내용이 있는 항목이 없습니다.");
+        return;
+      }
+      const btn = document.getElementById("wrAiSummarizeBtn");
+      const st = document.getElementById("wrAiNoteStatus");
+      const cfg = getAiOcrCfg();
+
+      if (btn) { btn.disabled = true; btn.innerHTML = "<span>⏳</span><span>AI 요약 중...</span>"; }
+      if (st) { st.textContent = `총 ${targets.length}건 비고 정리 중...`; st.classList.remove("hidden"); }
+
+      const inputPayload = targets.map(x => ({ id: x.id, note: x.rawNoteText }));
+      const fullPrompt = `${WEEKLY_NOTE_SUMMARY_PROMPT}\n\n[입력 데이터]\n${JSON.stringify(inputPayload)}`;
+
+      try {
+        let parsed = null;
+        if (cfg.mode === "DIRECT_KEY") {
+          if (!cfg.apiKey) throw new Error("NEED_KEY");
+          const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+          let lastErr = "";
+          for (const model of models) {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: fullPrompt }] }],
+                generationConfig: { temperature: 0.1, responseMimeType: "application/json" }
+              })
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) {
+              const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+              if (txt) { parsed = parseAiJsonLoose(txt); break; }
+            }
+            lastErr = data?.error?.message || `HTTP ${res.status}`;
+          }
+          if (!parsed) throw new Error(lastErr || "Gemini API 호출 실패");
+        } else {
+          const targetUrl = cfg.scriptUrl || CALENDAR_SCRIPT_URL;
+          const res = await fetch(targetUrl, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "summarize_notes",
+              prompt: fullPrompt
+            })
+          });
+          const rawText = await res.text();
+          let data;
+          try { data = JSON.parse(rawText); }
+          catch { throw new Error("APPS_SCRIPT_NOT_UPDATED"); }
+          if (!data.ok) {
+            if (/Unsupported action/i.test(String(data.error || ""))) throw new Error("APPS_SCRIPT_NOT_UPDATED");
+            throw new Error(data.error || "Apps Script AI 요약 오류");
+          }
+          parsed = parseAiJsonLoose(data.text);
+        }
+
+        const results = (parsed && typeof parsed.results === "object") ? parsed.results : parsed;
+        let updatedCount = 0;
+        targets.forEach(x => {
+          if (results && Object.prototype.hasOwnProperty.call(results, x.id)) {
+            wrNoteOverrides[x.id] = String(results[x.id] ?? "").replace(/\r?\n+/g, " ").trim();
+            updatedCount++;
+          }
+        });
+        renderWeeklyReportPreview();
+        if (st) { st.textContent = `✅ AI 요약 완료 (${updatedCount}건 반영)`; st.classList.remove("hidden"); }
+        showToast(`AI가 ${updatedCount}건의 비고를 핵심만 요약했습니다.`);
+      } catch (err) {
+        if (st) st.classList.add("hidden");
+        if (err.message === "NEED_KEY") {
+          if (confirm("AI 비고 요약을 사용하려면 Gemini API 키 설정이 필요합니다.\n(기본 '✨ 비고 핵심 자동 정리'는 API 키 없이도 바로 동작합니다.)\n\n설정 화면을 열까요?")) {
+            openAiSettingsFromForm();
+          }
+        } else if (err.message === "APPS_SCRIPT_NOT_UPDATED") {
+          if (confirm("구글 앱 스크립트(doPost)가 아직 최신 버전으로 업데이트되지 않았습니다.\n상단 ⚙ 설정 → [Apps Script 추가 코드 복사] 후 재배포하거나, 'API 키 직접 입력' 모드를 사용해 주세요.\n(기본 '✨ 비고 핵심 자동 정리'는 이미 적용 중입니다.)\n\n설정 화면을 열까요?")) {
+            openAiSettingsFromForm();
+          }
+        } else {
+          alert("AI 비고 요약 중 오류가 발생했습니다: " + err.message);
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = "<span>🤖</span><span>AI 비고 일괄 요약</span>"; }
+      }
+    };
 
     function getWeeklyReportDataset() {
       const dFrom = document.getElementById("wrDateFrom")?.value || "";
@@ -3650,9 +3907,11 @@
       document.getElementById("wrKpiCount").textContent = `${s.count.toLocaleString()}건`;
       document.getElementById("wrKpiWork").textContent = `${s.sumWork.toLocaleString()} ea`;
       document.getElementById("wrKpiPass").textContent = `${s.sumDeliv.toLocaleString()} / ${s.sumStock.toLocaleString()} ea`;
-      document.getElementById("wrKpiDefect").textContent = `${s.sumDefect.toLocaleString()} ea (${(s.totalRate * 100).toFixed(1)}%)`;
+      document.getElementById("wrKpiDefect").textContent = `${s.sumDefect.toLocaleString()} ea`;
       document.getElementById("wrKpiPacked").textContent = `${s.packedCount.toLocaleString()}건`;
       document.getElementById("wrPreviewCaption").textContent = `(${ds.dFrom} ~ ${ds.dTo} · 총 ${s.count}건)`;
+      const resetBtn = document.getElementById("wrResetNotesBtn");
+      if (resetBtn) resetBtn.classList.toggle("hidden", Object.keys(wrNoteOverrides).length === 0);
 
       const tbody = document.getElementById("wrPreviewTableBody");
       if (ds.rows.length === 0) {
@@ -3675,14 +3934,16 @@
           <td class="py-2 px-2 text-right font-semibold text-indigo-700">${x.stockQty.toLocaleString()}</td>
           <td class="py-2 px-2 text-right font-extrabold ${x.defectQty > 0 ? "text-rose-600 bg-rose-50/70" : "text-slate-400"}">${x.defectQty.toLocaleString()}</td>
           <td class="py-2 px-2 text-center whitespace-nowrap">
-            <div class="text-[10px] font-bold ${x.coatingDataStatus === "코팅데이터 있음" ? "text-emerald-700" : x.coatingDataStatus === "코팅데이터 대기" ? "text-amber-700" : "text-slate-400"}">${esc(x.coatingDataStatus)}</div>
-            <div class="text-[10px] mt-0.5 font-bold ${x.reportStatus === "성적서 완료" ? "text-blue-700" : x.reportStatus === "성적서 미완료" ? "text-amber-700" : "text-slate-400"}">${esc(x.reportStatus)}</div>
+            <div class="text-[10px] font-bold ${x.coatingDataStatus === "코팅데이터 완료" ? "text-emerald-700" : x.coatingDataStatus === "코팅데이터 대기" ? "text-amber-700" : "text-slate-400"}">${esc(x.coatingDataStatus)}</div>
+            <div class="text-[10px] mt-0.5 font-bold ${x.reportStatus === "성적서 완료" ? "text-emerald-700" : x.reportStatus === "성적서 미완료" ? "text-amber-700" : "text-slate-400"}">${esc(x.reportStatus)}</div>
           </td>
           <td class="py-2 px-2 text-center">
             <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold ${x.defectQty > 0 ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-800"}">${esc(x.passFailLabel)}</span>
-            <div class="text-[10px] mt-0.5 ${x.isPacked ? "text-blue-700 font-bold" : "text-slate-400"}">${esc(x.packStorageLabel)}</div>
+            <div class="text-[10px] mt-0.5 ${x.isPacked ? "text-emerald-700 font-bold" : "text-slate-400"}">${esc(x.packStorageLabel)}</div>
           </td>
-          <td class="py-2 px-2 text-[11px] text-slate-600 leading-snug">${esc(x.noteText || "-")}</td>
+          <td class="py-1.5 px-1.5">
+            <textarea rows="2" onchange="onWeeklyNoteInput('${esc(x.id)}', this.value)" oninput="onWeeklyNoteInput('${esc(x.id)}', this.value)" placeholder="-" title="${esc(x.rawNoteText ? "원본: " + x.rawNoteText : "")}" class="w-full text-[11px] leading-snug text-slate-700 bg-white border ${x.isNoteEdited ? "border-indigo-300 bg-indigo-50/30" : "border-slate-200"} rounded px-1.5 py-1 focus:outline-none focus:ring-1 focus:ring-blue-500 resize-y">${esc(x.noteText)}</textarea>
+          </td>
         </tr>
       `).join("");
     };
@@ -3807,10 +4068,10 @@
       const headers = [
         "No.", "완료일", "구분(출고유형)", "프로젝트 번호", "관리번호(Lot)",
         "품번", "품명", "고객사",
-        "작업수량", "납품(양품)", "재고", "불량", "불량률",
+        "작업수량", "납품(양품)", "재고", "불량",
         "양/불 판정", "코팅데이터 유무", "성적서 유무", "포장·보관상태", "비고(포장·이슈·특이사항)"
       ];
-      const widths = [6, 12.5, 17, 15, 12.5, 17, 34, 15, 10, 10.5, 9, 9, 9.5, 11, 15, 14, 18, 28];
+      const widths = [6, 12.5, 18.5, 15, 12.5, 18, 46, 14, 10, 10.5, 9, 9, 11, 15.5, 13.5, 18, 52];
       const colCount = headers.length;
       const lastCol = xlsxColLetter(colCount);
       const s = ds.summary;
@@ -3822,28 +4083,30 @@
       };
 
       const rowsXml = [];
-      rowsXml.push(`<row r="1" ht="30" customHeight="1">${fillMergedRow(1, `ZENOPS 품질팀 출고 · 완료 현황  [${ds.weekLabel}]`, 1)}</row>`);
-      rowsXml.push(`<row r="2" ht="20" customHeight="1">${fillMergedRow(2, ds.metaLabel, 2)}</row>`);
-      rowsXml.push(`<row r="3" ht="22" customHeight="1">${fillMergedRow(3, `요약  |  총 ${s.count.toLocaleString()}건   ·   작업수량 ${s.sumWork.toLocaleString()} ea   ·   납품(양품) ${s.sumDeliv.toLocaleString()} ea   ·   재고 ${s.sumStock.toLocaleString()} ea   ·   불량 ${s.sumDefect.toLocaleString()} ea (${(s.totalRate * 100).toFixed(1)}%)   ·   포장완료 ${s.packedCount.toLocaleString()}건`, 3)}</row>`);
-      rowsXml.push(`<row r="4" ht="8" customHeight="1"/>`);
-      rowsXml.push(`<row r="5" ht="26" customHeight="1">${headers.map((h, i) => xlsxCellStr(i + 1, 5, h, 4)).join("")}</row>`);
+      rowsXml.push(`<row r="1" ht="30" customHeight="1">${fillMergedRow(1, `ZENOPS 품질팀 / 제품 검수 및 작업완료 현황  [${ds.weekLabel}]`, 1)}</row>`);
+      rowsXml.push(`<row r="2" ht="22" customHeight="1">${fillMergedRow(2, `요약  |  총 ${s.count.toLocaleString()}건   ·   작업수량 ${s.sumWork.toLocaleString()} ea   ·   납품(양품) ${s.sumDeliv.toLocaleString()} ea   ·   재고 ${s.sumStock.toLocaleString()} ea   ·   불량 ${s.sumDefect.toLocaleString()} ea   ·   포장완료 ${s.packedCount.toLocaleString()}건`, 3)}</row>`);
+      rowsXml.push(`<row r="3" ht="8" customHeight="1"/>`);
+      rowsXml.push(`<row r="4" ht="26" customHeight="1">${headers.map((h, i) => xlsxCellStr(i + 1, 4, h, 4)).join("")}</row>`);
 
-      const startDataRow = 6;
+      const startDataRow = 5;
       ds.rows.forEach((x, idx) => {
         const rIdx = startDataRow + idx;
         const z = idx % 2 === 1;
         const sCenter = z ? 9 : 5;
         const sLeft = z ? 10 : 6;
         const sNum = z ? 11 : 7;
-        const sPct = z ? 12 : 8;
         const sDefNum = x.defectQty > 0 ? 13 : sNum;
-        const sDefPct = x.defectQty > 0 ? 14 : sPct;
         const sJudge = x.defectQty > 0 ? 20 : (x.passFailLabel === "양품" || x.passFailLabel === "합격" ? 18 : sCenter);
-        const sCoat = x.coatingDataStatus === "코팅데이터 있음" ? 18 : sCenter;
+        const sCoat = x.coatingDataStatus === "코팅데이터 완료" ? 18 : sCenter;
         const sReport = x.reportStatus === "성적서 완료" ? 18 : sCenter;
         const sPack = x.isPacked ? 18 : sCenter;
-        const estLines = Math.max(1, Math.ceil((x.productName.length || 1) / 30), Math.ceil((x.noteText.length || 1) / 26));
-        const rowHt = Math.min(66, Math.max(22, estLines * 16 + 6));
+        const estLines = Math.max(
+          1,
+          Math.ceil((x.typeLabel.length || 1) / 14),
+          Math.ceil((x.productName.length || 1) / 42),
+          Math.ceil((x.noteText.length || 1) / 44)
+        );
+        const rowHt = Math.min(72, Math.max(24, estLines * 16 + 8));
 
         rowsXml.push(`<row r="${rIdx}" ht="${rowHt}" customHeight="1">` +
           xlsxCellNum(1, rIdx, idx + 1, sCenter) +
@@ -3858,18 +4121,17 @@
           xlsxCellNum(10, rIdx, x.delivQty, sNum) +
           xlsxCellNum(11, rIdx, x.stockQty, sNum) +
           xlsxCellNum(12, rIdx, x.defectQty, sDefNum) +
-          xlsxCellNum(13, rIdx, Number(x.defectRate.toFixed(4)), sDefPct) +
-          xlsxCellStr(14, rIdx, x.passFailLabel, sJudge) +
-          xlsxCellStr(15, rIdx, x.coatingDataStatus, sCoat) +
-          xlsxCellStr(16, rIdx, x.reportStatus, sReport) +
-          xlsxCellStr(17, rIdx, x.packStorageLabel, sPack) +
-          xlsxCellStr(18, rIdx, x.noteText, sLeft) +
+          xlsxCellStr(13, rIdx, x.passFailLabel, sJudge) +
+          xlsxCellStr(14, rIdx, x.coatingDataStatus, sCoat) +
+          xlsxCellStr(15, rIdx, x.reportStatus, sReport) +
+          xlsxCellStr(16, rIdx, x.packStorageLabel, sPack) +
+          xlsxCellStr(17, rIdx, x.noteText, sLeft) +
         `</row>`);
       });
 
       const endDataRow = startDataRow + Math.max(0, ds.rows.length - 1);
       const totalRow = startDataRow + ds.rows.length;
-      const merges = [`A1:${lastCol}1`, `A2:${lastCol}2`, `A3:${lastCol}3`];
+      const merges = [`A1:${lastCol}1`, `A2:${lastCol}2`];
 
       if (ds.rows.length > 0) {
         let totCells = xlsxCellStr(1, totalRow, `합 계 (총 ${ds.rows.length}건)`, 15);
@@ -3878,23 +4140,22 @@
         totCells += xlsxCellFormula(10, totalRow, `SUM(J${startDataRow}:J${endDataRow})`, 16);
         totCells += xlsxCellFormula(11, totalRow, `SUM(K${startDataRow}:K${endDataRow})`, 16);
         totCells += xlsxCellFormula(12, totalRow, `SUM(L${startDataRow}:L${endDataRow})`, 16);
-        totCells += xlsxCellFormula(13, totalRow, `IF(I${totalRow}>0,L${totalRow}/I${totalRow},0)`, 17);
+        totCells += xlsxCellStr(13, totalRow, "", 15);
         totCells += xlsxCellStr(14, totalRow, "", 15);
         totCells += xlsxCellStr(15, totalRow, "", 15);
-        totCells += xlsxCellStr(16, totalRow, "", 15);
-        totCells += xlsxCellStr(17, totalRow, `포장완료 ${s.packedCount}건`, 15);
-        totCells += xlsxCellStr(18, totalRow, "", 15);
+        totCells += xlsxCellStr(16, totalRow, `포장완료 ${s.packedCount}건`, 15);
+        totCells += xlsxCellStr(17, totalRow, "", 15);
         rowsXml.push(`<row r="${totalRow}" ht="25" customHeight="1">${totCells}</row>`);
         merges.push(`A${totalRow}:H${totalRow}`);
       }
 
       const colsXml = widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("");
-      const filterRef = `A5:${lastCol}${Math.max(5, endDataRow)}`;
+      const filterRef = `A4:${lastCol}${Math.max(4, endDataRow)}`;
 
       return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
   <sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
-  <sheetViews><sheetView tabSelected="1" workbookViewId="0"><pane ySplit="5" topLeftCell="A6" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
+  <sheetViews><sheetView tabSelected="1" workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>
   <sheetFormatPr defaultRowHeight="20"/>
   <cols>${colsXml}</cols>
   <sheetData>${rowsXml.join("")}</sheetData>
@@ -3902,117 +4163,6 @@
   <mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join("")}</mergeCells>
   <pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/>
   <pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>
-</worksheet>`;
-    }
-
-    function buildWeeklySheet2Xml(ds) {
-      const colCount = 7;
-      const lastCol = xlsxColLetter(colCount);
-      const widths = [22, 11, 13, 13, 12, 12, 12];
-      const rowsXml = [];
-      const merges = [];
-      let r = 1;
-
-      const addMerged = (text, styleId, ht = 22) => {
-        let cells = xlsxCellStr(1, r, text, styleId);
-        for (let c = 2; c <= colCount; c++) cells += xlsxCellStr(c, r, "", styleId);
-        rowsXml.push(`<row r="${r}" ht="${ht}" customHeight="1">${cells}</row>`);
-        merges.push(`A${r}:${lastCol}${r}`);
-        r++;
-      };
-
-      const addGroupTable = (title, mapObj) => {
-        addMerged(title, 19, 24);
-        const hdrs = ["구분", "건수", "작업수량(ea)", "납품(양품)", "재고(ea)", "불량(ea)", "불량률"];
-        rowsXml.push(`<row r="${r}" ht="24" customHeight="1">${hdrs.map((h, i) => xlsxCellStr(i + 1, r, h, 4)).join("")}</row>`);
-        r++;
-        const startR = r;
-        const entries = Object.values(mapObj).sort((a, b) => b.count - a.count || b.work - a.work);
-        entries.forEach((item, idx) => {
-          const z = idx % 2 === 1;
-          const rate = item.work > 0 ? (item.defect / item.work) : 0;
-          rowsXml.push(`<row r="${r}" ht="21" customHeight="1">` +
-            xlsxCellStr(1, r, item.name, z ? 10 : 6) +
-            xlsxCellNum(2, r, item.count, z ? 11 : 7) +
-            xlsxCellNum(3, r, item.work, z ? 11 : 7) +
-            xlsxCellNum(4, r, item.deliv, z ? 11 : 7) +
-            xlsxCellNum(5, r, item.stock, z ? 11 : 7) +
-            xlsxCellNum(6, r, item.defect, item.defect > 0 ? 13 : (z ? 11 : 7)) +
-            xlsxCellNum(7, r, Number(rate.toFixed(4)), item.defect > 0 ? 14 : (z ? 12 : 8)) +
-          `</row>`);
-          r++;
-        });
-        const endR = r - 1;
-        if (entries.length > 0) {
-          rowsXml.push(`<row r="${r}" ht="23" customHeight="1">` +
-            xlsxCellStr(1, r, "합 계", 15) +
-            xlsxCellFormula(2, r, `SUM(B${startR}:B${endR})`, 16) +
-            xlsxCellFormula(3, r, `SUM(C${startR}:C${endR})`, 16) +
-            xlsxCellFormula(4, r, `SUM(D${startR}:D${endR})`, 16) +
-            xlsxCellFormula(5, r, `SUM(E${startR}:E${endR})`, 16) +
-            xlsxCellFormula(6, r, `SUM(F${startR}:F${endR})`, 16) +
-            xlsxCellFormula(7, r, `IF(C${r}>0,F${r}/C${r},0)`, 17) +
-          `</row>`);
-          r++;
-        }
-        rowsXml.push(`<row r="${r}" ht="12" customHeight="1"/>`);
-        r++;
-      };
-
-      addMerged(`ZENOPS 출고 · 완료 구분별 요약 집계  [${ds.weekLabel}]`, 1, 28);
-      addMerged(ds.metaLabel, 2, 20);
-      rowsXml.push(`<row r="${r}" ht="10" customHeight="1"/>`);
-      r++;
-
-      const typeMap = {};
-      ds.rows.forEach(x => {
-        const key = x.typeLabel || "기타";
-        if (!typeMap[key]) typeMap[key] = { name: key, count: 0, work: 0, deliv: 0, stock: 0, defect: 0 };
-        typeMap[key].count += 1; typeMap[key].work += x.workQty; typeMap[key].deliv += x.delivQty; typeMap[key].stock += x.stockQty; typeMap[key].defect += x.defectQty;
-      });
-      addGroupTable("1. 출고 · 업무 구분별 집계", typeMap);
-
-      const clientMap = {};
-      ds.rows.forEach(x => {
-        const key = x.client || "-";
-        if (!clientMap[key]) clientMap[key] = { name: key, count: 0, work: 0, deliv: 0, stock: 0, defect: 0 };
-        clientMap[key].count += 1; clientMap[key].work += x.workQty; clientMap[key].deliv += x.delivQty; clientMap[key].stock += x.stockQty; clientMap[key].defect += x.defectQty;
-      });
-      addGroupTable("2. 고객사별 집계", clientMap);
-
-      const defectIssues = ds.rows.filter(x => x.defectQty > 0 || x.hasIssue);
-      addMerged(`3. 불량 · 이슈 발생 특이사항 (${defectIssues.length}건)`, 19, 24);
-      const diHdrs = ["완료일", "프로젝트 번호", "품번", "품명", "고객사", "불량(ea)", "이슈·비고"];
-      rowsXml.push(`<row r="${r}" ht="24" customHeight="1">${diHdrs.map((h, i) => xlsxCellStr(i + 1, r, h, 4)).join("")}</row>`);
-      r++;
-      if (defectIssues.length === 0) {
-        addMerged("해당 기간 내 불량 및 이슈 발생 내역 없음", 5, 22);
-      } else {
-        defectIssues.forEach((x, idx) => {
-          const z = idx % 2 === 1;
-          rowsXml.push(`<row r="${r}" ht="22" customHeight="1">` +
-            xlsxCellStr(1, r, x.doneDate, z ? 9 : 5) +
-            xlsxCellStr(2, r, x.projectCode, z ? 9 : 5) +
-            xlsxCellStr(3, r, x.partNo, z ? 10 : 6) +
-            xlsxCellStr(4, r, x.productName, z ? 10 : 6) +
-            xlsxCellStr(5, r, x.client, z ? 9 : 5) +
-            xlsxCellNum(6, r, x.defectQty, x.defectQty > 0 ? 13 : (z ? 11 : 7)) +
-            xlsxCellStr(7, r, x.noteText || "-", z ? 10 : 6) +
-          `</row>`);
-          r++;
-        });
-      }
-
-      const colsXml = widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("");
-      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-  <sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
-  <sheetFormatPr defaultRowHeight="20"/>
-  <cols>${colsXml}</cols>
-  <sheetData>${rowsXml.join("")}</sheetData>
-  <mergeCells count="${merges.length}">${merges.map(m => `<mergeCell ref="${m}"/>`).join("")}</mergeCells>
-  <pageMargins left="0.35" right="0.35" top="0.45" bottom="0.45" header="0.2" footer="0.2"/>
-  <pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/>
 </worksheet>`;
     }
 
@@ -4036,7 +4186,6 @@
   <Default Extension="xml" ContentType="application/xml"/>
   <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
   <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
-  <Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
   <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
 </Types>`);
         zip.file("_rels/.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -4046,26 +4195,23 @@
         zip.file("xl/workbook.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
   <sheets>
-    <sheet name="출고·완료 현황" sheetId="1" r:id="rId1"/>
-    <sheet name="구분별 요약 집계" sheetId="2" r:id="rId2"/>
+    <sheet name="검수 및 작업완료 현황" sheetId="1" r:id="rId1"/>
   </sheets>
 </workbook>`);
         zip.file("xl/_rels/workbook.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
-  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>
-  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
 </Relationships>`);
         zip.file("xl/styles.xml", buildWeeklyStylesXml());
         zip.file("xl/worksheets/sheet1.xml", buildWeeklySheet1Xml(ds));
-        zip.file("xl/worksheets/sheet2.xml", buildWeeklySheet2Xml(ds));
 
         const blob = await zip.generateAsync({
           type: "blob",
           mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         });
         const fTag = `${(ds.dFrom || "").replace(/-/g, "")}_${(ds.dTo || "").replace(/-/g, "")}`;
-        fallbackBrowserDownload(blob, `ZENOPS_출고현황_${fTag}.xlsx`);
+        fallbackBrowserDownload(blob, `ZENOPS_제품검수및작업완료현황_${fTag}.xlsx`);
         showToast(`출고 현황 엑셀(${ds.rows.length}건)이 다운로드되었습니다.`);
       } catch (err) {
         alert("출고 현황 엑셀 생성 오류: " + err.message);
@@ -4077,15 +4223,15 @@
     window.downloadWeeklyReportCSV = function () {
       const ds = getWeeklyReportDataset();
       if (ds.rows.length === 0) { alert("선택한 기간·조건에 해당하는 데이터가 없습니다."); return; }
-      const headers = ["No.", "완료일", "구분(출고유형)", "프로젝트 번호", "관리번호(Lot)", "품번", "품명", "고객사", "작업수량(ea)", "납품(양품)", "재고(ea)", "불량(ea)", "불량률(%)", "양/불 판정", "코팅데이터 유무", "성적서 유무", "포장·보관상태", "비고(포장·이슈)"];
+      const headers = ["No.", "완료일", "구분(출고유형)", "프로젝트 번호", "관리번호(Lot)", "품번", "품명", "고객사", "작업수량", "납품(양품)", "재고", "불량", "양/불 판정", "코팅데이터 유무", "성적서 유무", "포장·보관상태", "비고(포장·이슈·특이사항)"];
       const csvRows = ds.rows.map((x, idx) => [
         idx + 1, x.doneDate, x.typeLabel, x.projectCode, x.lotNoSub, x.partNo, x.productName, x.client,
-        x.workQty, x.delivQty, x.stockQty, x.defectQty, (x.defectRate * 100).toFixed(1) + "%",
+        x.workQty, x.delivQty, x.stockQty, x.defectQty,
         x.passFailLabel, x.coatingDataStatus, x.reportStatus, x.packStorageLabel, x.noteText
       ].map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(","));
       const blob = new Blob(["\uFEFF" + [headers.join(","), ...csvRows].join("\n")], { type: "text/csv;charset=utf-8;" });
       const fTag = `${(ds.dFrom || "").replace(/-/g, "")}_${(ds.dTo || "").replace(/-/g, "")}`;
-      fallbackBrowserDownload(blob, `ZENOPS_출고현황_${fTag}.csv`);
+      fallbackBrowserDownload(blob, `ZENOPS_제품검수및작업완료현황_${fTag}.csv`);
       showToast(`출고 현황 간단 CSV(${ds.rows.length}건)가 다운로드되었습니다.`);
     };
 
@@ -4095,12 +4241,12 @@
       const defectList = ds.rows.filter(x => x.defectQty > 0 || x.hasIssue);
       const lines = [
         `안녕하세요, 품질팀입니다.`,
-        `${ds.weekLabel} 제작·출고 완료 현황을 보고드립니다.`,
+        `${ds.weekLabel} 제품 검수 및 작업완료 현황을 보고드립니다.`,
         ``,
-        `[출고·완료 현황 요약]`,
-        `- 보고 기간: ${ds.dFrom} ~ ${ds.dTo}`,
+        `[제품 검수 및 작업완료 현황 요약]`,
+        `- 기간: ${ds.dFrom} ~ ${ds.dTo}`,
         `- 총 완료 건수: ${s.count.toLocaleString()}건 (포장 완료 ${s.packedCount.toLocaleString()}건)`,
-        `- 수량 현황: 작업 ${s.sumWork.toLocaleString()}ea / 납품(양품) ${s.sumDeliv.toLocaleString()}ea / 재고 ${s.sumStock.toLocaleString()}ea / 불량 ${s.sumDefect.toLocaleString()}ea (불량률 ${(s.totalRate * 100).toFixed(1)}%)`
+        `- 수량 현황: 작업 ${s.sumWork.toLocaleString()}ea / 납품(양품) ${s.sumDeliv.toLocaleString()}ea / 재고 ${s.sumStock.toLocaleString()}ea / 불량 ${s.sumDefect.toLocaleString()}ea`
       ];
       if (defectList.length > 0) {
         lines.push(``, `[불량 · 이슈 발생 건 (${defectList.length}건)]`);
@@ -4110,7 +4256,7 @@
       } else {
         lines.push(`- 불량 / 특이 이슈: 없음`);
       }
-      lines.push(``, `상세 품목(프로젝트 번호·품번·품명·양/불·코팅데이터·성적서·포장 현황)은 첨부된 출고 현황 엑셀 파일을 확인 부탁드립니다.`, `감사합니다.`);
+      lines.push(``, `상세 품목은 첨부된 엑셀 파일을 확인 부탁드립니다.`, `감사합니다.`);
       const text = lines.join("\n");
       try {
         await navigator.clipboard.writeText(text);
@@ -5057,7 +5203,7 @@
     const APPS_SCRIPT_OCR_SNIPPET = `function doPost(e) {
   try {
     var req = JSON.parse(e.postData.contents || "{}");
-    if (req.action !== "ocr_order") {
+    if (req.action !== "ocr_order" && req.action !== "summarize_notes") {
       return ContentService.createTextOutput(JSON.stringify({ ok: false, error: "Unsupported action" })).setMimeType(ContentService.MimeType.JSON);
     }
     var apiKey = PropertiesService.getScriptProperties().getProperty("GEMINI_API_KEY");
@@ -5068,13 +5214,12 @@
     var lastErr = "";
     for (var i = 0; i < models.length; i++) {
       var url = "https://generativelanguage.googleapis.com/v1beta/models/" + models[i] + ":generateContent?key=" + encodeURIComponent(apiKey);
+      var parts = [{ text: req.prompt || "" }];
+      if (req.action === "ocr_order" && req.imageBase64) {
+        parts.push({ inline_data: { mime_type: req.mimeType || "image/jpeg", data: req.imageBase64 } });
+      }
       var payload = {
-        contents: [{
-          parts: [
-            { text: req.prompt || "" },
-            { inline_data: { mime_type: req.mimeType || "image/jpeg", data: req.imageBase64 || "" } }
-          ]
-        }],
+        contents: [{ parts: parts }],
         generationConfig: { temperature: 0.1, responseMimeType: "application/json" }
       };
       var res = UrlFetchApp.fetch(url, {
