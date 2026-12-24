@@ -59,6 +59,7 @@
     body.theme-dark .photo-mark-miss { color: #fb7185 !important; }
     body.theme-dark .bg-rose-50, body.theme-dark .bg-rose-50\/60, body.theme-dark .bg-rose-50\/70, body.theme-dark .bg-rose-50\/80 { background-color: rgba(159, 18, 57, 0.22) !important; border-color: rgba(244, 63, 94, 0.35) !important; }
     body.theme-dark .bg-sky-50\/90 { background-color: rgba(30, 58, 138, 0.32) !important; }
+    body.theme-dark .bg-amber-50, body.theme-dark .bg-amber-50\/80 { background-color: rgba(180, 83, 9, 0.22) !important; border-color: rgba(245, 158, 11, 0.35) !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -115,7 +116,8 @@
     </section>
 
     <nav class="bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm flex gap-1 overflow-x-auto scrollbar-hide">
-      <button onclick="switchTab('list')" id="tab-list" class="tab-btn flex-1 min-w-[100px] py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-slate-900 text-white transition">📋 업무 이력 조회</button>
+      <button onclick="switchTab('list')" id="tab-list" class="tab-btn flex-1 min-w-[100px] py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-slate-900 text-white transition whitespace-nowrap">📋 업무 이력 조회</button>
+      <button onclick="switchTab('packing')" id="tab-packing" class="tab-btn flex-1 min-w-[115px] py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1 whitespace-nowrap"><span>📦 포장 예정</span><span id="packingTabBadge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800 font-bold">0</span></button>
       <button onclick="switchTab('calendar')" id="tab-calendar" class="tab-btn flex-1 min-w-[125px] py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1"><span>📅 캘린더 일정</span><span id="calTabBadge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-indigo-100 text-indigo-800 font-bold">0</span></button>
       <button onclick="switchTab('defect')" id="tab-defect" class="tab-btn flex-1 min-w-[120px] py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">📉 수량 · 불량률 집계</button>
       <button onclick="switchTab('issue')" id="tab-issue" class="tab-btn flex-1 min-w-[120px] py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1"><span>🚨 이슈건 집계</span><span id="issueTabBadge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-rose-100 text-rose-800 font-bold">0</span></button>
@@ -237,6 +239,111 @@
         <div id="listPaginationButtons" class="flex flex-wrap items-center justify-center gap-1"></div>
       </div>
       <div id="emptyState" class="hidden bg-white rounded-xl border border-slate-200 p-10 text-center"><div class="text-3xl mb-2">📂</div><p class="text-sm font-bold text-slate-700">조건에 일치하는 업무 이력이 없습니다.</p><p class="text-xs text-slate-400 mt-1">우측 상단 [＋ 업무 등록] 버튼으로 첫 품질 업무를 등록해 보세요.</p></div>
+    </section>
+
+    <section id="view-packing" class="hidden space-y-4 animate-fade">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2"><span>📦 포장 예정 (납품 준비 · 포장 미완료)</span><span id="packingHeaderCountBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">0건</span></h2>
+            <p class="text-xs text-slate-500 mt-0.5">포장 여부가 <strong>[포장 미완료]</strong>인 업무건을 실시간 취합합니다. 서류·사진 준비 상태와 포장 비고를 확인한 뒤 우측 버튼으로 바로 포장 완료 처리할 수 있습니다.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <div class="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200">
+              <button type="button" onclick="setPackingDisplayMode('LIST')" id="pdm-LIST" class="px-2.5 py-1 rounded-md text-xs font-bold bg-purple-700 text-white shadow-xs transition">📋 목록형</button>
+              <button type="button" onclick="setPackingDisplayMode('CLIENT')" id="pdm-CLIENT" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-700 hover:bg-white/70 transition">🏢 고객사별</button>
+            </div>
+            <button type="button" onclick="copyPackingQueueList()" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs font-bold shadow-xs transition"><span>📋</span><span>목록 복사</span></button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <button type="button" onclick="setPackingStatusFilter('ALL')" class="text-left bg-amber-50/80 hover:bg-amber-100/70 p-3 rounded-xl border border-amber-200 transition">
+            <span class="text-[11px] font-bold text-amber-800 block">전체 포장 예정</span>
+            <strong id="pkKpiTotal" class="text-xl font-extrabold text-amber-800 mt-0.5 block">0건</strong>
+          </button>
+          <button type="button" onclick="setPackingStatusFilter('완료')" class="text-left bg-white hover:bg-emerald-50/60 p-3 rounded-xl border border-emerald-200 transition">
+            <span class="text-[11px] font-bold text-emerald-700 block">✅ 검사 완료 (즉시 포장)</span>
+            <strong id="pkKpiDone" class="text-xl font-extrabold text-emerald-700 mt-0.5 block">0건</strong>
+          </button>
+          <button type="button" onclick="setPackingStatusFilter('진행 중')" class="text-left bg-white hover:bg-slate-50 p-3 rounded-xl border border-slate-200 transition">
+            <span class="text-[11px] font-bold text-slate-600 block">⏳ 진행 중 / 보류</span>
+            <strong id="pkKpiNotDone" class="text-xl font-extrabold text-slate-900 mt-0.5 block">0건</strong>
+            <span id="pkKpiNotDoneSub" class="text-[10px] text-slate-500 block">진행 중 0 · 보류 0</span>
+          </button>
+          <div class="bg-sky-50/90 p-3 rounded-xl border border-sky-200">
+            <span class="text-[11px] font-bold text-blue-800 block">🚚 총 납품 예정 수량</span>
+            <strong id="pkKpiDelivQty" class="text-xl font-extrabold text-blue-700 mt-0.5 block">0 ea</strong>
+          </div>
+          <div class="col-span-2 sm:col-span-1 bg-rose-50/60 p-3 rounded-xl border border-rose-200">
+            <span class="text-[11px] font-bold text-rose-700 block">📄 서류 미완료 · 대기</span>
+            <strong id="pkKpiDocPending" class="text-xl font-extrabold text-rose-600 mt-0.5 block">0건</strong>
+            <span class="text-[10px] text-rose-600/80 block">성적서·코팅 확인 필요</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col lg:flex-row lg:items-center gap-2 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button type="button" onclick="setPackingStatusFilter('ALL')" id="psf-ALL" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition">전체 미완료</button>
+            <button type="button" onclick="setPackingStatusFilter('완료')" id="psf-완료" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">검사 완료</button>
+            <button type="button" onclick="setPackingStatusFilter('진행 중')" id="psf-진행 중" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">진행 중</button>
+            <button type="button" onclick="setPackingStatusFilter('보류')" id="psf-보류" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">보류</button>
+          </div>
+          <div class="relative flex-1">
+            <input type="text" id="packingSearchInput" oninput="renderPackingQueue()" placeholder="관리번호, 고객사, 제품명, 품번, 포장비고, 담당자 검색..." class="w-full pl-8 pr-3 py-1.5 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-700" />
+            <span class="absolute left-2.5 top-2 text-slate-400 text-xs">🔎</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0 text-xs">
+            <label class="inline-flex items-center gap-1.5 font-bold text-slate-700 cursor-pointer select-none bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5">
+              <input type="checkbox" id="packingOnlyDelivered" onchange="renderPackingQueue()" class="rounded border-slate-300 text-blue-600 w-3.5 h-3.5" />
+              <span>납품수량 있는 건만</span>
+            </label>
+            <select id="packingSortSelect" onchange="onPackingSortChange(this.value)" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-700 cursor-pointer">
+              <option value="readyFirst">검사완료 우선 · 최신순</option>
+              <option value="dateDesc">작업/완료일 최신순</option>
+              <option value="dateAsc">오래된순 (우선 포장)</option>
+              <option value="clientAsc">고객사 가나다순</option>
+              <option value="lotAsc">관리번호순</option>
+              <option value="qtyDesc">납품수량 많은순</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 목록형 뷰 -->
+      <div id="packingListView">
+        <div id="packingDesktopWrap" class="hidden md:block bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="w-full overflow-x-auto">
+            <table class="w-full min-w-[1120px] table-fixed text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600">
+                  <th class="py-2.5 px-2.5 w-[9.5%]">상태 · 일자</th>
+                  <th class="py-2.5 px-2.5 w-[13%]">관리번호 · 고객사</th>
+                  <th class="py-2.5 px-2.5 w-[17%]">제품명 · 품번</th>
+                  <th class="py-2.5 px-2.5 w-[11.5%]">업무 제목</th>
+                  <th class="py-2.5 px-2.5 w-[11%]">납품 · 수량</th>
+                  <th class="py-2.5 px-2.5 w-[13.5%]">서류 · 사진 준비</th>
+                  <th class="py-2.5 px-2.5 w-[12%]">포장 비고 · 메모</th>
+                  <th class="py-2.5 px-2 w-[6%]">담당자</th>
+                  <th class="py-2.5 px-2 w-[6.5%] text-center">처리</th>
+                </tr>
+              </thead>
+              <tbody id="packingDesktopBody" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="packingMobileList" class="md:hidden space-y-2.5"></div>
+      </div>
+
+      <!-- 고객사별 묶어보기 뷰 -->
+      <div id="packingClientView" class="hidden space-y-3"></div>
+
+      <!-- 빈 상태 -->
+      <div id="packingEmptyState" class="hidden bg-white rounded-xl border border-slate-200 p-10 text-center">
+        <div class="text-3xl mb-2">✅</div>
+        <p id="packingEmptyTitle" class="text-sm font-bold text-slate-700">현재 포장 예정(포장 미완료) 업무건이 없습니다.</p>
+        <p class="text-xs text-slate-400 mt-1">모든 출하 품목이 포장 완료되었거나 선택한 필터 조건에 해당하는 건이 없습니다.</p>
+      </div>
     </section>
 
     <section id="view-calendar" class="hidden space-y-4 animate-fade">
@@ -1077,9 +1184,10 @@
               </ul>
             </div>
             <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1">
-              <div class="font-bold text-slate-900">6개 메뉴 탭 &amp; 상단 요약 카드</div>
+              <div class="font-bold text-slate-900">7개 메뉴 탭 &amp; 상단 요약 카드</div>
               <ul class="space-y-1 text-slate-600 list-disc pl-4">
                 <li><strong>📋 업무 이력 조회:</strong> 통합검색, 성적서·코팅데이터 중복체크 필터, 업체명·날짜별 정렬, 페이지 이동</li>
+                <li><strong>📦 포장 예정:</strong> 포장 미완료 업무건만 자동 취합 (고객사별 보기 · 서류 준비 확인 · 바로 포장 완료)</li>
                 <li><strong>📅 캘린더 일정:</strong> 구글 캘린더 출고·생산 일정 확인/수정 및 바로 등록</li>
                 <li><strong>📉 수량 · 불량률 집계:</strong> 기간별 수량 및 외주·공정별 불량률 자동 집계</li>
                 <li><strong>🚨 이슈건 집계:</strong> 보류·이슈 이력의 월별·연도별 건수 및 발생률 집계</li>
@@ -1323,6 +1431,7 @@
     let listSortField = (() => { try { return JSON.parse(localStorage.getItem(SORT_CFG_KEY) || "{}").field || "workDate"; } catch { return "workDate"; } })();
     let listSortDir = (() => { try { return JSON.parse(localStorage.getItem(SORT_CFG_KEY) || "{}").dir || "desc"; } catch { return "desc"; } })();
     let issueDateBasis = "workDate", issueSelectedYear = String(new Date().getFullYear()), issueSelectedMonth = null, issueDetailStatusFilter = "ALL";
+    let packingStatusFilter = "ALL", packingDisplayMode = "LIST", packingSortMode = "readyFirst";
 
     const THEMES = [{ id: "slate", label: "슬레이트 기본", className: "" }, { id: "blue", label: "스틸 블루", className: "theme-blue" }, { id: "dark", label: "다크 모드", className: "theme-dark" }];
 
@@ -2676,6 +2785,9 @@
       const issueTabBadge = document.getElementById("issueTabBadge");
       if (issueTabBadge) issueTabBadge.textContent = `${totalIssueCnt}`;
       document.getElementById("statPackDone").textContent = records.filter(r => r.packingStatus === "포장 완료").length;
+      const totalPackPendingCnt = records.filter(r => r.packingStatus === "포장 미완료").length;
+      const packingTabBadge = document.getElementById("packingTabBadge");
+      if (packingTabBadge) packingTabBadge.textContent = `${totalPackPendingCnt}`;
 
       syncListSortAndPageUI();
       const filtered = getFilteredRecords();
@@ -2763,6 +2875,7 @@
           return `<div onclick="openDetailModal('${r.id}')" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm active:bg-slate-50 space-y-2"><div class="flex items-center justify-between gap-2"><span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${esc(normalizeCategory(r.category))}</span><div class="flex items-center gap-1.5">${statusBadgeWithIssue(r)}${toNum(r.qtyStock) > 0 ? `<button type="button" onclick="event.stopPropagation(); toggleStockTransfer('${r.id}')" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-extrabold border ${r.stockTransferred ? "bg-sky-100 text-sky-800 border-sky-300" : "bg-amber-50 text-amber-800 border-amber-300"}">${r.stockTransferred ? "☑ 이관완료" : "☐ 재고이관"}</button>` : ""}</div></div><div class="font-bold text-slate-900 text-sm leading-snug break-words">${esc(r.title)}</div>${hasTr ? `<div class="text-xs bg-slate-50 px-2.5 py-2 rounded-lg border border-slate-200/80 space-y-1">${(r.lotNo || r.client || r.vendor) ? `<div class="flex flex-wrap items-center justify-between gap-1">${r.lotNo ? `<span class="font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200/80">관리번호: ${esc(r.lotNo)}</span>` : `<span></span>`}<div class="flex flex-wrap items-center gap-1">${r.client ? `<span class="font-bold text-slate-700">${esc(r.client)}</span>` : ""}${r.vendor ? `<span class="font-bold text-purple-800 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200">외주: ${esc(r.vendor)}</span>` : ""}</div></div>` : ""}${(r.productName || r.partNo) ? `<div class="text-slate-600 break-words leading-relaxed">${r.productName ? `<span>품명: <strong class="text-slate-800">${esc(r.productName)}</strong></span>` : ""}${(r.productName && r.partNo) ? ` · ` : ""}${r.partNo ? `<span>품번: <strong class="text-slate-800">${esc(r.partNo)}</strong></span>` : ""}</div>` : ""}</div>` : ""}${ql ? `<div class="text-xs font-bold text-purple-900 bg-purple-50 px-2.5 py-1 rounded-lg border border-purple-200/70">📦 ${esc(ql)}</div>` : ""}${mActionBtns}${mSubList}<div>${renderDocAndPackingBadges(r)}</div>${r.packingNote ? `<div class="text-xs text-teal-900 bg-teal-50/80 px-2.5 py-1.5 rounded-lg border border-teal-200/80 break-all whitespace-pre-line">📦 포장비고: ${esc(r.packingNote)}</div>` : ""}${(r.result || r.description) ? `<p class="text-xs text-slate-500 line-clamp-2 break-all">${esc(r.result || r.description)}</p>` : ""}<div class="flex items-center justify-between text-[11px] text-slate-400 pt-1.5 border-t border-slate-100"><span>작업: ${esc(r.workDate)}${r.completedDate ? ` · <strong class="text-emerald-700">완료: ${esc(r.completedDate)}</strong>` : ""} · ${r.worker === "작업예정" ? `<strong class="text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">🗓️ 작업예정</strong>` : `검사: <strong class="text-slate-700">${esc(r.worker)}</strong>`}${r.packer ? ` · 포장: <strong class="text-teal-700">${esc(r.packer)}</strong>` : ""}</span><span>${pCnt > 0 ? `📷 ${pCnt} ` : ""}${(r.files?.length || 0) > 0 ? `📎 ${r.files.length}` : ""}</span></div></div>`;
         }).join("");
       }
+      if (currentTab === "packing") renderPackingQueue();
       if (currentTab === "defect") renderDefectDashboard();
       if (currentTab === "issue") renderIssueDashboard();
       if (currentTab === "trace") renderTrace();
@@ -2820,16 +2933,341 @@
 
     window.switchTab = function (tab) {
       currentTab = tab;
-      ["list", "calendar", "defect", "issue", "trace", "stats"].forEach(t => {
+      ["list", "packing", "calendar", "defect", "issue", "trace", "stats"].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`tab-${t}`);
-        btn.className = (t === tab ? "tab-btn flex-1 min-w-[100px] py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-slate-900 text-white transition" : "tab-btn flex-1 min-w-[100px] py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition") + ((t === "calendar" || t === "issue") ? " flex items-center justify-center gap-1" : "");
+        btn.className = (t === tab ? "tab-btn flex-1 min-w-[105px] py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-slate-900 text-white transition whitespace-nowrap" : "tab-btn flex-1 min-w-[105px] py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap") + ((t === "packing" || t === "calendar" || t === "issue") ? " flex items-center justify-center gap-1" : "");
       });
+      if (tab === "packing") renderPackingQueue();
       if (tab === "calendar") renderCalendarView();
       if (tab === "defect") renderDefectDashboard();
       if (tab === "issue") renderIssueDashboard();
       if (tab === "trace") renderTrace();
       if (tab === "stats") renderStats();
+    };
+
+    // ========================================================
+    // 포장 예정 (포장 미완료) 취합 대시보드
+    // ========================================================
+    window.setPackingStatusFilter = function (mode) {
+      packingStatusFilter = mode;
+      ["ALL", "완료", "진행 중", "보류"].forEach(k => {
+        const b = document.getElementById(`psf-${k}`);
+        if (b) b.className = k === mode
+          ? "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition"
+          : "px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+      });
+      renderPackingQueue();
+    };
+
+    window.setPackingDisplayMode = function (mode) {
+      packingDisplayMode = mode === "CLIENT" ? "CLIENT" : "LIST";
+      const isList = packingDisplayMode === "LIST";
+      document.getElementById("pdm-LIST").className = isList
+        ? "px-2.5 py-1 rounded-md text-xs font-bold bg-purple-700 text-white shadow-xs transition"
+        : "px-2.5 py-1 rounded-md text-xs font-semibold text-slate-700 hover:bg-white/70 transition";
+      document.getElementById("pdm-CLIENT").className = !isList
+        ? "px-2.5 py-1 rounded-md text-xs font-bold bg-purple-700 text-white shadow-xs transition"
+        : "px-2.5 py-1 rounded-md text-xs font-semibold text-slate-700 hover:bg-white/70 transition";
+      renderPackingQueue();
+    };
+
+    window.onPackingSortChange = function (val) {
+      packingSortMode = val || "readyFirst";
+      renderPackingQueue();
+    };
+
+    function getPackingDocReadyBadges(r) {
+      const b = [];
+      const okCls = "inline-flex items-center text-[11px] font-semibold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200";
+      const warnCls = "inline-flex items-center text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-300";
+      const noneCls = "inline-flex items-center text-[11px] font-medium px-1.5 py-0.5 rounded bg-slate-50 text-slate-500 border border-slate-200";
+
+      if (r.reportStatus === "성적서 완료") b.push(`<span class="${okCls}">✓ 성적서</span>`);
+      else if (r.reportStatus === "성적서 미완료") b.push(`<span class="${warnCls}">! 성적서 미완료</span>`);
+      else if (r.reportStatus === "성적서 없음") b.push(`<span class="${noneCls}">성적서 없음</span>`);
+
+      if (r.coatingDataStatus === "코팅데이터 있음") b.push(`<span class="${okCls}">✓ 코팅</span>`);
+      else if (r.coatingDataStatus === "코팅데이터 대기") b.push(`<span class="${warnCls}">! 코팅 대기</span>`);
+      else if (r.coatingDataStatus === "코팅데이터 없음") b.push(`<span class="${noneCls}">코팅 없음</span>`);
+
+      if (r.photoUpdateStatus === "사진 업데이트 완료") b.push(`<span class="${okCls}">✓ 사진</span>`);
+      else if (r.photoUpdateStatus === "사진 미완료") b.push(`<span class="${warnCls}">! 사진 미완료</span>`);
+
+      return b.length > 0 ? `<div class="flex flex-wrap gap-1">${b.join("")}</div>` : `<span class="text-slate-400 text-xs">-</span>`;
+    }
+
+    function getPackingNoteSummary(r) {
+      const parts = [];
+      if ((r.packingNote || "").trim()) parts.push(`[포장] ${r.packingNote.trim()}`);
+      if (hasIssueHistory(r) && (r.issueReason || "").trim()) parts.push(`[이슈] ${r.issueReason.trim()}`);
+      const rem = (r.remarks || "").trim();
+      if (rem && !rem.startsWith("[캘린더 일정:")) parts.push(rem);
+      return parts.join(" / ").replace(/\r?\n+/g, " ");
+    }
+
+    function getPackingPendingRecords(applyFilters = true) {
+      const allPending = records.filter(r => r.packingStatus === "포장 미완료");
+      if (!applyFilters) return allPending;
+
+      const kw = (document.getElementById("packingSearchInput")?.value || "").trim().toLowerCase();
+      const onlyDeliv = Boolean(document.getElementById("packingOnlyDelivered")?.checked);
+
+      return allPending.filter(r => {
+        if (packingStatusFilter !== "ALL" && r.status !== packingStatusFilter) return false;
+        if (onlyDeliv && toNum(r.qtyDelivered) <= 0) return false;
+        if (kw) {
+          const hay = [r.lotNo, r.client, r.vendor, r.productName, r.partNo, r.title, r.worker, r.packer, r.packingNote, r.remarks, r.issueReason, r.workDate, r.completedDate, r.workNo].join(" ").toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      }).sort((a, b) => {
+        const da = (a.completedDate || a.workDate || "");
+        const dbDate = (b.completedDate || b.workDate || "");
+        if (packingSortMode === "readyFirst") {
+          const ra = a.status === "완료" ? 0 : (a.status === "진행 중" ? 1 : 2);
+          const rb = b.status === "완료" ? 0 : (b.status === "진행 중" ? 1 : 2);
+          if (ra !== rb) return ra - rb;
+          return dbDate.localeCompare(da) || (b.updatedAt || 0) - (a.updatedAt || 0);
+        }
+        if (packingSortMode === "dateAsc") return da.localeCompare(dbDate) || (a.updatedAt || 0) - (b.updatedAt || 0);
+        if (packingSortMode === "clientAsc") {
+          const ca = (a.client || "ㅎ").trim(), cb = (b.client || "ㅎ").trim();
+          return ca.localeCompare(cb, "ko") || (a.lotNo || "").localeCompare(b.lotNo || "", "ko", { numeric: true });
+        }
+        if (packingSortMode === "lotAsc") return (a.lotNo || "").localeCompare(b.lotNo || "", "ko", { numeric: true });
+        if (packingSortMode === "qtyDesc") return toNum(b.qtyDelivered) - toNum(a.qtyDelivered) || dbDate.localeCompare(da);
+        return dbDate.localeCompare(da) || (b.updatedAt || 0) - (a.updatedAt || 0);
+      });
+    }
+
+    function renderPackingQtyCell(r) {
+      const del = toNum(r.qtyDelivered), wk = toNum(getEffectiveWorkQty(r)), stk = toNum(r.qtyStock), def = toNum(r.qtyDefect);
+      const subs = [];
+      if (wk > 0) subs.push(`작업 ${wk}`);
+      if (stk > 0) subs.push(`재고 ${stk}`);
+      if (def > 0) subs.push(`불량 ${def}`);
+      return `<div>${del > 0 ? `<span class="inline-block px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200 font-extrabold text-[11px]">납품 ${del.toLocaleString()} ea</span>` : `<span class="text-[11px] font-semibold text-slate-400">납품 미입력</span>`}${subs.length > 0 ? `<div class="text-[11px] text-slate-500 mt-0.5">${subs.join(" · ")}</div>` : ""}</div>`;
+    }
+
+    window.renderPackingQueue = function () {
+      const allPending = getPackingPendingRecords(false);
+      const doneCnt = allPending.filter(r => r.status === "완료").length;
+      const progCnt = allPending.filter(r => r.status === "진행 중").length;
+      const holdCnt = allPending.filter(r => r.status === "보류").length;
+      const totalDelivQty = allPending.reduce((s, r) => s + toNum(r.qtyDelivered), 0);
+      const docPendingCnt = allPending.filter(r => r.reportStatus === "성적서 미완료" || r.coatingDataStatus === "코팅데이터 대기").length;
+
+      const hdrBadge = document.getElementById("packingHeaderCountBadge");
+      if (hdrBadge) hdrBadge.textContent = `총 ${allPending.length}건`;
+      document.getElementById("pkKpiTotal").textContent = `${allPending.length.toLocaleString()}건`;
+      document.getElementById("pkKpiDone").textContent = `${doneCnt.toLocaleString()}건`;
+      document.getElementById("pkKpiNotDone").textContent = `${(progCnt + holdCnt).toLocaleString()}건`;
+      document.getElementById("pkKpiNotDoneSub").textContent = `진행 중 ${progCnt} · 보류 ${holdCnt}`;
+      document.getElementById("pkKpiDelivQty").textContent = `${totalDelivQty.toLocaleString()} ea`;
+      document.getElementById("pkKpiDocPending").textContent = `${docPendingCnt.toLocaleString()}건`;
+
+      const filtered = getPackingPendingRecords(true);
+      const listView = document.getElementById("packingListView");
+      const clientView = document.getElementById("packingClientView");
+      const emptyEl = document.getElementById("packingEmptyState");
+      const emptyTitle = document.getElementById("packingEmptyTitle");
+
+      if (filtered.length === 0) {
+        listView.classList.add("hidden");
+        clientView.classList.add("hidden");
+        emptyEl.classList.remove("hidden");
+        if (emptyTitle) {
+          emptyTitle.textContent = allPending.length === 0
+            ? "현재 포장 예정(포장 미완료) 업무건이 없습니다."
+            : "선택한 필터/검색 조건에 해당하는 포장 예정 건이 없습니다.";
+        }
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+
+      if (packingDisplayMode === "CLIENT") {
+        listView.classList.add("hidden");
+        clientView.classList.remove("hidden");
+        const groups = {};
+        filtered.forEach(r => {
+          const key = (r.client || "").trim() || "(고객사 미기재)";
+          if (!groups[key]) groups[key] = [];
+          groups[key].push(r);
+        });
+        const sortedKeys = Object.keys(groups).sort((a, b) => a.localeCompare(b, "ko"));
+        clientView.innerHTML = sortedKeys.map(clientName => {
+          const items = groups[clientName];
+          const grpDeliv = items.reduce((s, r) => s + toNum(r.qtyDelivered), 0);
+          const grpDone = items.filter(r => r.status === "완료").length;
+          return `<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-extrabold text-slate-900">🏢 ${esc(clientName)}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">${items.length}건</span>
+                ${grpDone > 0 ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">검사완료 ${grpDone}</span>` : ""}
+              </div>
+              <span class="text-xs font-extrabold text-blue-700">납품 합계: ${grpDeliv.toLocaleString()} ea</span>
+            </div>
+            <div class="divide-y divide-slate-100">
+              ${items.map(r => {
+                const note = getPackingNoteSummary(r);
+                const dateLine = r.completedDate ? `완료 ${r.completedDate}` : `작업 ${r.workDate}`;
+                return `<div onclick="openDetailModal('${r.id}')" class="p-3.5 hover:bg-purple-50/40 cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 transition text-xs">
+                  <div class="min-w-0 flex-1 space-y-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      ${statusBadgeWithIssue(r)}
+                      <span class="font-extrabold text-indigo-700">${esc(r.lotNo || "-")}</span>
+                      <span class="font-bold text-slate-900">${esc(r.title)}</span>
+                      ${r.parentRecordId ? `<span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">재입고</span>` : ""}
+                      <span class="text-[11px] text-slate-400">· ${esc(dateLine)}</span>
+                    </div>
+                    <div class="text-slate-700 break-words"><strong class="text-slate-800">${esc(r.partNo || "-")}</strong> · ${esc(r.productName || "-")}</div>
+                    <div class="flex flex-wrap items-center gap-2 pt-0.5">${renderPackingQtyCell(r)}${getPackingDocReadyBadges(r)}</div>
+                    ${note ? `<div class="text-[11px] text-amber-900 bg-amber-50/80 px-2 py-1 rounded border border-amber-200/80 break-words">📝 ${esc(note)}</div>` : ""}
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0 self-start sm:self-center" onclick="event.stopPropagation()">
+                    <button type="button" onclick="completePackingQuick('${r.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition whitespace-nowrap">✓ 포장 완료</button>
+                  </div>
+                </div>`;
+              }).join("")}
+            </div>
+          </div>`;
+        }).join("");
+        return;
+      }
+
+      // LIST mode
+      clientView.classList.add("hidden");
+      listView.classList.remove("hidden");
+
+      const tbody = document.getElementById("packingDesktopBody");
+      tbody.innerHTML = filtered.map(r => {
+        const note = getPackingNoteSummary(r);
+        const isReady = r.status === "완료";
+        return `<tr onclick="openDetailModal('${r.id}')" class="hover:bg-purple-50/50 cursor-pointer transition align-middle ${isReady ? "bg-emerald-50/20" : ""}">
+          <td class="py-2.5 px-2.5">
+            <div class="flex flex-wrap items-center gap-1">${statusBadgeWithIssue(r)}</div>
+            <div class="text-[11px] font-bold ${r.completedDate ? "text-emerald-700" : "text-slate-500"} mt-1">${r.completedDate ? `완료: ${esc(r.completedDate)}` : `작업: ${esc(r.workDate)}`}</div>
+          </td>
+          <td class="py-2.5 px-2.5 break-words">
+            <div class="font-extrabold text-indigo-700 leading-snug">${esc(r.lotNo || "-")}</div>
+            <div class="font-bold text-slate-800 mt-0.5 truncate" title="${esc(r.client || "")}">${esc(r.client || "(미기재)")}</div>
+            ${r.vendor ? `<div class="text-[10px] text-slate-500 truncate">외주: ${esc(r.vendor)}</div>` : ""}
+          </td>
+          <td class="py-2.5 px-2.5">
+            <div class="font-semibold text-slate-800 leading-snug line-clamp-2" title="${esc(r.productName || "")}">${esc(r.productName || "-")}</div>
+            <div class="text-[11px] text-slate-500 font-mono truncate mt-0.5" title="${esc(r.partNo || "")}">${esc(r.partNo || "-")}</div>
+          </td>
+          <td class="py-2.5 px-2.5">
+            <div class="font-bold text-slate-900 leading-snug break-words">${esc(r.title)}</div>
+            ${r.parentRecordId ? `<span class="inline-block mt-0.5 text-[10px] font-bold px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">재입고</span>` : ""}
+          </td>
+          <td class="py-2.5 px-2.5">${renderPackingQtyCell(r)}</td>
+          <td class="py-2.5 px-2.5">${getPackingDocReadyBadges(r)}</td>
+          <td class="py-2.5 px-2.5">
+            ${note ? `<div class="text-[11px] text-slate-700 leading-snug line-clamp-3 break-words" title="${esc(note)}">${esc(note)}</div>` : `<span class="text-slate-400 text-[11px]">-</span>`}
+          </td>
+          <td class="py-2.5 px-2">
+            <div class="text-[11px] font-bold text-slate-700 truncate">${esc(r.worker || "-")}</div>
+            ${r.packer ? `<div class="text-[10px] text-teal-700 font-semibold truncate">포장:${esc(r.packer)}</div>` : ""}
+          </td>
+          <td class="py-2.5 px-2 text-center" onclick="event.stopPropagation()">
+            <div class="flex flex-col items-center gap-1">
+              <button type="button" onclick="completePackingQuick('${r.id}')" class="w-full px-2 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-xs transition whitespace-nowrap">✓ 완료</button>
+              ${toNum(r.qtyStock) > 0 && !r.stockTransferred ? `<button type="button" onclick="toggleStockTransfer('${r.id}')" class="w-full px-1.5 py-0.5 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold whitespace-nowrap">☐ 이관</button>` : ""}
+            </div>
+          </td>
+        </tr>`;
+      }).join("");
+
+      const mobileEl = document.getElementById("packingMobileList");
+      mobileEl.innerHTML = filtered.map(r => {
+        const note = getPackingNoteSummary(r);
+        return `<div onclick="openDetailModal('${r.id}')" class="bg-white p-3.5 rounded-xl border ${r.status === "완료" ? "border-emerald-300" : "border-slate-200"} shadow-sm space-y-2 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              ${statusBadgeWithIssue(r)}
+              <span class="font-extrabold text-indigo-700 truncate">${esc(r.lotNo || "-")}</span>
+            </div>
+            <span class="text-[11px] font-bold ${r.completedDate ? "text-emerald-700" : "text-slate-400"} shrink-0">${r.completedDate ? `완료 ${r.completedDate}` : `작업 ${r.workDate}`}</span>
+          </div>
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold text-slate-900 text-sm">${esc(r.client || "(고객사 미기재)")}</span>
+              <span class="text-[11px] font-semibold text-slate-600">${esc(r.title)}</span>
+            </div>
+            <div class="text-slate-700 mt-0.5 break-words">${esc(r.productName || "-")} ${r.partNo ? `<span class="text-slate-500 font-mono">(${esc(r.partNo)})</span>` : ""}</div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-2 rounded-lg border border-slate-200/80">
+            ${renderPackingQtyCell(r)}
+            ${getPackingDocReadyBadges(r)}
+          </div>
+          ${note ? `<div class="text-[11px] text-amber-900 bg-amber-50/80 px-2.5 py-1.5 rounded-lg border border-amber-200 break-words">📝 ${esc(note)}</div>` : ""}
+          <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-100" onclick="event.stopPropagation()">
+            <span class="text-[11px] text-slate-500">검사: <strong class="text-slate-700">${esc(r.worker || "-")}</strong>${r.packer ? ` · 포장: ${esc(r.packer)}` : ""}</span>
+            <button type="button" onclick="completePackingQuick('${r.id}')" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition">✓ 포장 완료</button>
+          </div>
+        </div>`;
+      }).join("");
+    };
+
+    window.completePackingQuick = async function (recordId) {
+      const idx = records.findIndex(x => x.id === recordId);
+      if (idx < 0) return;
+      const cur = records[idx];
+      const defaultPacker = (cur.packer || "").trim() || (cur.worker && cur.worker !== "작업예정" ? cur.worker.trim() : "");
+      const input = prompt(`[${cur.client || "-"} / ${cur.lotNo || cur.title}]\n포장 완료 처리할까요?\n\n포장 담당자 이름을 입력(또는 확인)해 주세요:`, defaultPacker);
+      if (input === null) return;
+
+      const updated = {
+        ...cur,
+        packingStatus: "포장 완료",
+        packer: input.trim() || cur.packer || "",
+        updatedAt: Date.now()
+      };
+      records[idx] = updated;
+      renderAll();
+      try {
+        if (db) await setDoc(doc(db, "zenops_quality_records", recordId), updated);
+        else localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        showToast("포장 완료 처리되었습니다.");
+      } catch (err) {
+        alert("포장 상태 저장 오류: " + err.message);
+      }
+    };
+
+    window.copyPackingQueueList = async function () {
+      const filtered = getPackingPendingRecords(true);
+      if (filtered.length === 0) {
+        showToast("복사할 포장 예정 항목이 없습니다.");
+        return;
+      }
+      const totalDeliv = filtered.reduce((s, r) => s + toNum(r.qtyDelivered), 0);
+      const lines = [
+        `[ZENOPS 포장 예정 목록 - ${new Date().toISOString().slice(0, 10)}]`,
+        `총 ${filtered.length}건 / 납품 예정 합계 ${totalDeliv.toLocaleString()}ea`,
+        ``
+      ];
+      filtered.forEach((r, i) => {
+        const del = toNum(r.qtyDelivered);
+        const qtyStr = del > 0 ? `${del}ea` : "수량미입력";
+        const docs = [];
+        if (r.reportStatus === "성적서 미완료") docs.push("성적서미완료");
+        if (r.coatingDataStatus === "코팅데이터 대기") docs.push("코팅대기");
+        if (r.photoUpdateStatus === "사진 미완료") docs.push("사진미완료");
+        const docTag = docs.length > 0 ? ` [${docs.join(", ")}]` : "";
+        const note = (r.packingNote || "").trim() ? ` · 비고: ${r.packingNote.trim().replace(/\r?\n+/g, " ")}` : "";
+        lines.push(`${i + 1}. (${r.status}) ${r.client || "-"} | ${r.lotNo || "-"} | ${r.partNo || "-"} | ${qtyStr}${docTag}${note}`);
+      });
+      const text = lines.join("\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(`포장 예정 목록 ${filtered.length}건이 복사되었습니다.`);
+      } catch {
+        prompt("아래 내용을 복사(Ctrl+C)해 사용하세요:", text);
+      }
     };
 
     window.setDefectPeriod = function (mode) {
