@@ -144,7 +144,7 @@
           <select id="filterTitleType" onchange="onListFilterChange()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-700">
             <option value="">전체 업무 제목</option>
             <option value="생산 출고품">생산 출고품</option><option value="재고 출고품">재고 출고품</option><option value="조립 출고품">조립 출고품</option><option value="외주 출고품">외주 출고품</option>
-            <option value="수입검사">수입검사</option><option value="자이고 측정건">자이고 측정건</option><option value="분광기 측정건">분광기 측정건</option><option value="현미경 측정건">현미경 측정건</option><option value="제품 분석건">제품 분석건</option>
+            <option value="수입검사">수입검사</option><option value="자이고 측정건">자이고 측정건</option><option value="분광기 측정건">분광기 측정건</option><option value="현미경 측정건">현미경 측정건</option><option value="제품 분석건">제품 분석건</option><option value="사내 코팅">사내 코팅</option>
           </select>
           <select id="filterStatus" onchange="onListFilterChange()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-purple-700"><option value="">전체 진행상태</option><option value="진행 중">진행 중</option><option value="완료">완료</option><option value="보류">보류</option><option value="ISSUE_ALL">🚨 이슈 이력건 전체</option><option value="ISSUE_DONE">✅ 이슈 후 완료건</option></select>
           <select id="filterPacking" onchange="onListFilterChange()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-purple-700"><option value="">전체 포장·재고이관</option><option value="포장 완료">📦 포장 완료</option><option value="포장 미완료">⏳ 포장 미완료</option><option value="재고 이관대기">🔄 재고 이관대기</option><option value="재고 이관완료">✅ 재고 이관완료</option></select>
@@ -535,6 +535,21 @@
           </div>
         </div>
 
+        <div id="calendarPasteBox" class="bg-sky-50/90 border border-sky-200 rounded-xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-extrabold text-slate-900">📋 캘린더 일정 붙여넣기 자동 입력</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white text-blue-700 border border-sky-200">붙여넣기 즉시 반영</span>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="applyCalendarPasteText()" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold shadow-xs transition">자동 입력</button>
+              <button type="button" id="calPasteClearBtn" onclick="clearCalendarPasteBox()" class="hidden px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-600 text-[11px] font-bold transition">지우기</button>
+            </div>
+          </div>
+          <textarea id="fCalPasteInput" rows="2" onpaste="handleCalendarPasteEvent()" oninput="toggleCalPasteClearBtn()" placeholder="캘린더 일정 제목을 복사해 붙여넣으세요 (예: (출고대기)5656KFA 261627 코윈디에스티 - 25.4mmØ, ... MHR1U6W4 · 5ea)" class="w-full bg-white border border-sky-200 rounded-lg px-2.5 py-1.5 text-xs leading-snug text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600 resize-y"></textarea>
+          <div id="calPasteStatus" class="hidden text-[11px] font-semibold text-blue-800 bg-white/80 px-2.5 py-1.5 rounded-lg border border-sky-200/80 leading-relaxed"></div>
+        </div>
+
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div><label class="block text-xs font-bold text-slate-700 mb-1">작업일자 <span class="text-rose-600">*</span></label><input type="date" id="fWorkDate" required class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-purple-700 focus:outline-none" /></div>
           <div><label class="block text-xs font-bold text-emerald-700 mb-1">작업완료날짜</label><input type="date" id="fCompletedDate" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" /></div>
@@ -578,16 +593,17 @@
             <label class="block text-xs font-bold text-slate-700">업무 제목 <span class="text-rose-600">*</span></label>
             <span class="text-[11px] text-purple-700 font-semibold">복수 선택 가능 (재터치 시 해제) · 직접 입력 가능</span>
           </div>
-          <div class="grid grid-cols-3 gap-1.5" id="titleQuickBtnGroup">
-            <button type="button" data-title="생산 출고품" onclick="toggleQuickTitle('생산 출고품')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition">생산 출고품</button>
-            <button type="button" data-title="재고 출고품" onclick="toggleQuickTitle('재고 출고품')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition">재고 출고품</button>
-            <button type="button" data-title="조립 출고품" onclick="toggleQuickTitle('조립 출고품')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition">조립 출고품</button>
-            <button type="button" data-title="외주 출고품" onclick="toggleQuickTitle('외주 출고품')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition">외주 출고품</button>
-            <button type="button" data-title="수입검사" onclick="toggleQuickTitle('수입검사')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition">수입검사</button>
-            <button type="button" data-title="자이고 측정건" onclick="toggleQuickTitle('자이고 측정건')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition">자이고 측정건</button>
-            <button type="button" data-title="분광기 측정건" onclick="toggleQuickTitle('분광기 측정건')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition">분광기 측정건</button>
-            <button type="button" data-title="현미경 측정건" onclick="toggleQuickTitle('현미경 측정건')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition">현미경 측정건</button>
-            <button type="button" data-title="제품 분석건" onclick="toggleQuickTitle('제품 분석건')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition">제품 분석건</button>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5" id="titleQuickBtnGroup">
+            <button type="button" data-title="생산 출고품" onclick="toggleQuickTitle('생산 출고품')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition whitespace-nowrap">생산 출고품</button>
+            <button type="button" data-title="재고 출고품" onclick="toggleQuickTitle('재고 출고품')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition whitespace-nowrap">재고 출고품</button>
+            <button type="button" data-title="조립 출고품" onclick="toggleQuickTitle('조립 출고품')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition whitespace-nowrap">조립 출고품</button>
+            <button type="button" data-title="외주 출고품" onclick="toggleQuickTitle('외주 출고품')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition whitespace-nowrap">외주 출고품</button>
+            <button type="button" data-title="수입검사" onclick="toggleQuickTitle('수입검사')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition whitespace-nowrap">수입검사</button>
+            <button type="button" data-title="자이고 측정건" onclick="toggleQuickTitle('자이고 측정건')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition whitespace-nowrap">자이고 측정건</button>
+            <button type="button" data-title="분광기 측정건" onclick="toggleQuickTitle('분광기 측정건')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition whitespace-nowrap">분광기 측정건</button>
+            <button type="button" data-title="현미경 측정건" onclick="toggleQuickTitle('현미경 측정건')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition whitespace-nowrap">현미경 측정건</button>
+            <button type="button" data-title="제품 분석건" onclick="toggleQuickTitle('제품 분석건')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition whitespace-nowrap">제품 분석건</button>
+            <button type="button" data-title="사내 코팅" onclick="toggleQuickTitle('사내 코팅')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition whitespace-nowrap">사내 코팅</button>
           </div>
           <input type="text" id="fTitle" required oninput="syncTitleQuickButtons()" placeholder="위 버튼을 하나 또는 여러 개 누르거나 직접 입력하세요" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-700 focus:outline-none" />
         </div>
@@ -652,6 +668,15 @@
           </div>
         </div>
 
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">작업 및 검사 상세내용 <span class="text-[11px] font-normal text-slate-400">(선택 입력 · 자동 줄내림)</span></label><textarea id="fDescription" rows="2" placeholder="추가 작업 내용이나 측정 조건을 입력하세요. (Enter로 줄바꿈 가능)" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-700 focus:outline-none"></textarea></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">판정 결과</label><select id="fJudgment" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-purple-700 focus:outline-none"><option value="해당없음">해당없음</option><option value="합격">합격 (PASS)</option><option value="조건부합격">조건부합격</option><option value="불합격">불합격 (FAIL)</option></select></div>
+          <div class="sm:col-span-2"><label class="block text-xs font-bold text-slate-700 mb-1">검사 및 작업 결과 수치/요약 <span class="text-[11px] font-normal text-slate-400">(줄바꿈 가능)</span></label><textarea id="fResult" rows="2" placeholder="예: PV 0.082λ, RMS 0.014λ 기준 이내 양호" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-700 focus:outline-none"></textarea></div>
+        </div>
+
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">특이사항 / 공유 메모 <span class="text-[11px] font-normal text-slate-400">(줄바꿈 가능)</span></label><textarea id="fRemarks" rows="2" placeholder="예: Doe 코팅제품 외경 사이즈만 확인 면세정" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-700 focus:outline-none"></textarea></div>
+
         <div id="docCheckSection" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
           <div class="text-xs font-bold text-slate-700">서류 및 데이터 유무 체크 <span class="text-rose-600 font-extrabold">*</span> <span class="text-[11px] font-normal text-slate-500">(필수 선택)</span></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -673,15 +698,6 @@
             </div>
           </div>
         </div>
-
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">작업 및 검사 상세내용 <span class="text-[11px] font-normal text-slate-400">(선택 입력 · 자동 줄내림)</span></label><textarea id="fDescription" rows="2" placeholder="추가 작업 내용이나 측정 조건을 입력하세요. (Enter로 줄바꿈 가능)" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-700 focus:outline-none"></textarea></div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">판정 결과</label><select id="fJudgment" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-purple-700 focus:outline-none"><option value="해당없음">해당없음</option><option value="합격">합격 (PASS)</option><option value="조건부합격">조건부합격</option><option value="불합격">불합격 (FAIL)</option></select></div>
-          <div class="sm:col-span-2"><label class="block text-xs font-bold text-slate-700 mb-1">검사 및 작업 결과 수치/요약 <span class="text-[11px] font-normal text-slate-400">(줄바꿈 가능)</span></label><textarea id="fResult" rows="2" placeholder="예: PV 0.082λ, RMS 0.014λ 기준 이내 양호" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-700 focus:outline-none"></textarea></div>
-        </div>
-
-        <div><label class="block text-xs font-bold text-slate-700 mb-1">특이사항 / 공유 메모 <span class="text-[11px] font-normal text-slate-400">(줄바꿈 가능)</span></label><textarea id="fRemarks" rows="2" placeholder="예: Doe 코팅제품 외경 사이즈만 확인 면세정" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-700 focus:outline-none"></textarea></div>
 
         <div id="packingSection" class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200 space-y-3">
           <div class="flex items-center justify-between"><span class="text-xs font-bold text-teal-950">📦 출하 · 포장 완료 및 담당자 확인</span><span class="text-[11px] text-teal-700">포장 완료 시 출하 통계에 자동 반영</span></div>
@@ -1569,21 +1585,189 @@
     };
 
     function parseCalendarEventTitle(rawTitle) {
-      let text = String(rawTitle || "").trim(), prefixTag = "";
-      const tagMatch = text.match(/^\(([^)]+)\)\s*/);
-      if (tagMatch) { prefixTag = tagMatch[1]; text = text.slice(tagMatch[0].length).trim(); }
-      let qty = ""; const qtyMatch = text.match(/(\d+)\s*ea\s*$/i);
-      if (qtyMatch) { qty = Number(qtyMatch[1]); text = text.slice(0, qtyMatch.index).trim(); }
-      let leftPart = text, rightPart = ""; const dashIdx = text.indexOf(" - ");
-      if (dashIdx >= 0) { leftPart = text.slice(0, dashIdx).trim(); rightPart = text.slice(dashIdx + 3).trim(); }
-      let lotNo = "", client = ""; const leftTokens = leftPart.split(/\s+/);
-      if (leftTokens.length >= 3 && /^[A-Z0-9-]+$/i.test(leftTokens[0]) && /^[A-Z0-9-]+$/i.test(leftTokens[1])) { lotNo = `${leftTokens[0]} ${leftTokens[1]}`; client = leftTokens.slice(2).join(" "); }
-      else if (leftTokens.length >= 2 && /^[A-Z0-9-]+$/i.test(leftTokens[0])) { lotNo = leftTokens[0]; client = leftTokens.slice(1).join(" "); }
-      else client = leftPart;
-      let productName = rightPart, partNo = "";
-      if (rightPart) { const rTokens = rightPart.split(/\s+/), lastTok = rTokens[rTokens.length - 1]; if (rTokens.length >= 2 && /[0-9]/.test(lastTok) && /^[A-Z0-9-]+$/i.test(lastTok)) { partNo = lastTok; productName = rTokens.slice(0, -1).join(" "); } }
+      // 여러 줄 붙여넣기 시 구글 캘린더 메타정보(날짜/만든 사람/바쁨/이메일 등) 이전 제목 줄만 추출
+      const rawLines = String(rawTitle || "").replace(/\r/g, "").split("\n").map(l => l.trim()).filter(Boolean);
+      const titleLines = [];
+      for (const line of rawLines) {
+        if (
+          /^\d{4}\s*년\s*\d{1,2}\s*월/.test(line) ||
+          /^\d{1,2}\s*월\s*\d{1,2}\s*일/.test(line) ||
+          /^(?:만든\s*사람|주최자|참석자|위치|장소|알림|설명|메모|바쁨|한가함|공개|비공개|기본\s*공개|수정|생성|내\s*캘린더)\s*[:：]?/i.test(line) ||
+          /^[\w.+-]+@[\w-]+\.[\w.-]+$/.test(line) ||
+          /^https?:\/\//i.test(line)
+        ) {
+          if (titleLines.length > 0) break;
+          continue;
+        }
+        titleLines.push(line);
+      }
+
+      let text = titleLines.join(" ").replace(/\s+/g, " ").trim();
+      text = text.replace(/^[•●■▪□◆◇🔸🔹🔴🟠🟡🟢🔵🟣\*]+\s*/, "").trim();
+
+      // 앞쪽 괄호 태그 제거 (예: (출고대기), [출고완료], 공백 없이 붙은 (출고대기)5656KFA 포함)
+      const tags = [];
+      while (true) {
+        const tagMatch = text.match(/^[\(\[]\s*([^)\]]+?)\s*[\)\]]\s*/);
+        if (!tagMatch) break;
+        tags.push(tagMatch[1].trim());
+        text = text.slice(tagMatch[0].length).trim();
+      }
+      const prefixTag = tags.join(", ");
+
+      // 끝쪽 수량 및 앞 구분자(·, /, ,, - 등) 추출·제거 (예: " · 5ea", "·2ea", " / 10pcs")
+      let qty = "";
+      const qtyMatch = text.match(/(?:[·•・･.,\/|~\-]\s*|\s+)(\d+)\s*(?:ea|pcs?|개|set|조|매|장)\s*$/i);
+      if (qtyMatch) {
+        qty = Number(qtyMatch[1]);
+        text = text.slice(0, qtyMatch.index).trim();
+      }
+      text = text.replace(/[\s·•・･\/|,]+$/, "").trim();
+
+      // 관리번호·고객사(좌) / 제품명·품번(우) 분리
+      let leftPart = text, rightPart = "";
+      const spacedDash = text.match(/\s+[-–—]\s+/);
+      if (spacedDash) {
+        leftPart = text.slice(0, spacedDash.index).trim();
+        rightPart = text.slice(spacedDash.index + spacedDash[0].length).trim();
+      } else {
+        const korDash = text.match(/([가-힣\)])\s*[-–—]\s+/);
+        const korTightDash = text.match(/([가-힣\)])[-–—](\S)/);
+        const m = korDash || korTightDash;
+        if (m) {
+          const splitAt = m.index + m[1].length;
+          leftPart = text.slice(0, splitAt).trim();
+          rightPart = text.slice(splitAt).replace(/^\s*[-–—]\s*/, "").trim();
+        }
+      }
+
+      // 좌측: 1. 관리번호(PO+Lot) / 2. 고객사 분리
+      const isCodeTok = t => /^[A-Z0-9][A-Z0-9._\-\/]*$/i.test(t) && /\d/.test(t);
+      const splitCodeKor = t => {
+        const m = t.match(/^([A-Z0-9][A-Z0-9\-]{3,})([가-힣\(].*)$/i);
+        return (m && /\d/.test(m[1])) ? [m[1], m[2]] : null;
+      };
+      const leftTokens = leftPart.split(/\s+/).filter(Boolean);
+      let lotNo = "", client = "";
+      if (leftTokens.length >= 2 && isCodeTok(leftTokens[0]) && isCodeTok(leftTokens[1])) {
+        lotNo = `${leftTokens[0]} ${leftTokens[1]}`;
+        client = leftTokens.slice(2).join(" ");
+      } else if (leftTokens.length >= 2 && isCodeTok(leftTokens[0])) {
+        const stuck = splitCodeKor(leftTokens[1]);
+        if (stuck) {
+          lotNo = `${leftTokens[0]} ${stuck[0]}`;
+          client = [stuck[1], ...leftTokens.slice(2)].join(" ");
+        } else {
+          lotNo = leftTokens[0];
+          client = leftTokens.slice(1).join(" ");
+        }
+      } else if (leftTokens.length >= 1) {
+        const stuck = splitCodeKor(leftTokens[0]);
+        if (stuck) {
+          lotNo = stuck[0];
+          client = [stuck[1], ...leftTokens.slice(1)].join(" ");
+        } else {
+          client = leftPart;
+        }
+      }
+
+      // 우측: 4. 제품명 / 5. 품번 분리
+      let productName = rightPart.replace(/[\s·•・･\/|,]+$/, "").trim(), partNo = "";
+      if (productName) {
+        const isUnitOrSpecTok = t => (
+          /^\d+(?:\.\d+)?(?:mm|cm|m|um|µm|nm|%|°|deg|t|thk|ea|pcs?|w|mw|kw|hz|khz|mhz|lambda|λ|wave|mmØ|Ø)$/i.test(t) ||
+          /^\d+(?:\.\d+)?[-~]\d+(?:\.\d+)?(?:nm|mm|um|%|°)$/i.test(t) ||
+          /^\d+(?:\.\d+)?x\d+(?:\.\d+)?(?:mm)?$/i.test(t)
+        );
+        const rTokens = productName.split(/\s+/).filter(Boolean);
+        if (rTokens.length >= 2) {
+          const lastTok = rTokens[rTokens.length - 1].replace(/^[,·•・･\/]+|[,·•・･\/]+$/g, "");
+          if (
+            lastTok &&
+            /^[A-Z0-9][A-Z0-9._\-\/#]*$/i.test(lastTok) &&
+            /\d/.test(lastTok) &&
+            (/[A-Z]/i.test(lastTok) || /[-_.\/]/.test(lastTok)) &&
+            !isUnitOrSpecTok(lastTok)
+          ) {
+            partNo = lastTok;
+            productName = rTokens.slice(0, -1).join(" ").replace(/[\s·•・･,\/\-]+$/, "").trim();
+          }
+        }
+      }
       return { prefixTag, lotNo, client, productName, partNo, qty };
     }
+
+    function resetCalendarPasteUI() {
+      const inp = document.getElementById("fCalPasteInput");
+      const st = document.getElementById("calPasteStatus");
+      const clr = document.getElementById("calPasteClearBtn");
+      if (inp) inp.value = "";
+      if (st) { st.textContent = ""; st.classList.add("hidden"); }
+      if (clr) clr.classList.add("hidden");
+    }
+
+    window.toggleCalPasteClearBtn = function () {
+      const inp = document.getElementById("fCalPasteInput");
+      const clr = document.getElementById("calPasteClearBtn");
+      if (clr) clr.classList.toggle("hidden", !(inp && inp.value.trim()));
+    };
+
+    window.clearCalendarPasteBox = function () {
+      resetCalendarPasteUI();
+      document.getElementById("fCalPasteInput")?.focus();
+    };
+
+    window.handleCalendarPasteEvent = function () {
+      setTimeout(() => applyCalendarPasteText(true), 0);
+    };
+
+    window.applyCalendarPasteText = function (fromPaste = false) {
+      const raw = (document.getElementById("fCalPasteInput")?.value || "").trim();
+      toggleCalPasteClearBtn();
+      if (!raw) {
+        if (!fromPaste) showToast("붙여넣을 캘린더 일정 내용을 먼저 입력해 주세요.");
+        return;
+      }
+      const parsed = parseCalendarEventTitle(raw);
+      const filled = [];
+      if (parsed.lotNo) {
+        document.getElementById("fLotNo").value = parsed.lotNo;
+        filled.push(`관리번호: ${parsed.lotNo}`);
+      }
+      if (parsed.client) {
+        document.getElementById("fClient").value = parsed.client;
+        filled.push(`고객사: ${parsed.client}`);
+      }
+      if (parsed.productName) {
+        document.getElementById("fProductName").value = parsed.productName;
+        filled.push("품명");
+      }
+      if (parsed.partNo) {
+        document.getElementById("fPartNo").value = parsed.partNo;
+        filled.push(`품번: ${parsed.partNo}`);
+      }
+      if (parsed.qty !== "") {
+        document.getElementById("fQtyDelivered").value = parsed.qty;
+        filled.push(`납품수량: ${parsed.qty}ea`);
+      }
+
+      checkDuplicateLotNoLive();
+      updateLiveDefectPreview();
+
+      const st = document.getElementById("calPasteStatus");
+      if (filled.length > 0) {
+        if (st) {
+          st.textContent = `✅ 자동 입력 완료 — ${filled.join(" · ")}`;
+          st.className = "text-[11px] font-semibold text-blue-800 bg-white/80 px-2.5 py-1.5 rounded-lg border border-sky-200/80 leading-relaxed";
+        }
+        showToast("캘린더 일정 정보가 자동 입력되었습니다.");
+      } else {
+        if (st) {
+          st.textContent = "⚠️ 일정에서 관리번호·고객사·품명·품번을 찾지 못했습니다. 형식을 확인해 주세요.";
+          st.className = "text-[11px] font-semibold text-amber-800 bg-amber-50 px-2.5 py-1.5 rounded-lg border border-amber-200 leading-relaxed";
+        }
+      }
+    };
 
     window.createRecordFromCalendarEvent = async function (eventId) {
       const ev = calendarEvents.find(e => e.id === eventId); if (!ev) return;
@@ -1595,7 +1779,7 @@
       document.getElementById("fClient").value = parsed.client;
       document.getElementById("fProductName").value = parsed.productName;
       document.getElementById("fPartNo").value = parsed.partNo;
-      if (parsed.qty !== "") document.getElementById("fQtyWork").value = parsed.qty;
+      if (parsed.qty !== "") document.getElementById("fQtyDelivered").value = parsed.qty;
       document.getElementById("fRemarks").value = `[캘린더 일정: ${ev.calendar}${ev.date ? ` · ${ev.date}` : ""}] ${ev.title}${cleanDesc ? "\n" + cleanDesc : ""}`;
       updateLiveDefectPreview();
       showToast("당일 날짜 기준으로 캘린더 일정 정보가 입력되었습니다.");
@@ -1948,7 +2132,7 @@
       syncIssueBoxUI();
     };
 
-    const TITLE_PRESETS = ["생산 출고품", "재고 출고품", "조립 출고품", "외주 출고품", "수입검사", "자이고 측정건", "분광기 측정건", "현미경 측정건", "제품 분석건"];
+    const TITLE_PRESETS = ["생산 출고품", "재고 출고품", "조립 출고품", "외주 출고품", "수입검사", "자이고 측정건", "분광기 측정건", "현미경 측정건", "제품 분석건", "사내 코팅"];
     window.toggleQuickTitle = function (preset) {
       const input = document.getElementById("fTitle"), cur = input.value.trim();
       let tokens = cur ? cur.split(/\s*\+\s*/).map(s => s.trim()).filter(Boolean) : [];
@@ -1961,7 +2145,7 @@
       const val = document.getElementById("fTitle").value.trim(), tokens = val ? val.split(/\s*\+\s*/).map(s => s.trim()) : [];
       document.querySelectorAll("#titleQuickBtnGroup .title-quick-btn").forEach(btn => {
         const t = btn.getAttribute("data-title"), active = tokens.includes(t) || val.includes(t);
-        btn.className = active ? "title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-blue-600 bg-blue-600 text-white shadow-xs transition" : "title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition";
+        btn.className = active ? "title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-blue-600 bg-blue-600 text-white shadow-xs transition whitespace-nowrap" : "title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition whitespace-nowrap";
       });
     };
 
@@ -3085,7 +3269,7 @@
       document.getElementById("recordForm").reset(); tempPhotos = []; tempDocs = [];
       activeParentIdForRework = record ? (record.parentRecordId || "") : "";
       document.getElementById("reworkBanner").classList.add("hidden");
-      resetOrderScanUI();
+      resetOrderScanUI(); resetCalendarPasteUI();
 
       if (record) {
         document.getElementById("formModalTitle").textContent = record.parentRecordId ? "추가등록 업무 이력 수정" : "품질 업무 이력 수정";
