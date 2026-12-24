@@ -149,7 +149,45 @@
             <option value="수입검사">수입검사</option><option value="자이고 측정건">자이고 측정건</option><option value="분광기 측정건">분광기 측정건</option><option value="현미경 측정건">현미경 측정건</option><option value="제품 분석건">제품 분석건</option><option value="사내 코팅">사내 코팅</option>
           </select>
           <select id="filterStatus" onchange="onListFilterChange()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-purple-700"><option value="">전체 진행상태</option><option value="진행 중">진행 중</option><option value="완료">완료</option><option value="보류">보류</option><option value="ISSUE_ALL">🚨 이슈 이력건 전체</option><option value="ISSUE_DONE">✅ 이슈 후 완료건</option></select>
-          <select id="filterPacking" onchange="onListFilterChange()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-purple-700"><option value="">전체 포장·재고이관</option><option value="포장 완료">📦 포장 완료</option><option value="포장 미완료">⏳ 포장 미완료</option><option value="재고 이관대기">🔄 재고 이관대기</option><option value="재고 이관완료">✅ 재고 이관완료</option></select>
+          <div id="filterPackingWrap" class="relative" onclick="event.stopPropagation()">
+            <button type="button" id="filterPackingBtn" onclick="togglePackingFilterMenu(event)" aria-haspopup="true" aria-expanded="false" title="포장·재고이관 중복 체크 필터" class="w-full h-full min-h-[38px] flex items-center justify-between gap-1 text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white text-slate-800 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-purple-700 transition">
+              <span id="filterPackingLabel" class="truncate text-left">전체 포장·재고이관</span>
+              <span class="inline-flex items-center gap-1 shrink-0">
+                <span id="filterPackingCountBadge" class="hidden text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-blue-600 text-white leading-tight">0</span>
+                <svg id="filterPackingCaret" class="w-3.5 h-3.5 text-slate-500 transition-transform" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" /></svg>
+              </span>
+            </button>
+            <div id="filterPackingMenu" class="hidden absolute right-0 sm:left-0 sm:right-auto mt-1.5 w-56 bg-white border border-slate-200 rounded-xl shadow-xl z-30 p-2 space-y-1 text-xs">
+              <div class="px-2 pt-0.5 pb-1 text-[10px] font-extrabold text-slate-400 tracking-wide">포장 여부 (중복 선택)</div>
+              <label data-pack-row="포장 완료" class="pack-filter-row flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer select-none transition">
+                <input type="checkbox" data-pack-val="포장 완료" onchange="togglePackingFilter('포장 완료')" class="pack-filter-chk rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-3.5 h-3.5" />
+                <span class="font-semibold text-slate-700">📦 포장 완료</span>
+              </label>
+              <label data-pack-row="포장 미완료" class="pack-filter-row flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer select-none transition">
+                <input type="checkbox" data-pack-val="포장 미완료" onchange="togglePackingFilter('포장 미완료')" class="pack-filter-chk rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-3.5 h-3.5" />
+                <span class="font-semibold text-slate-700">⏳ 포장 미완료</span>
+              </label>
+              <label data-pack-row="해당없음" class="pack-filter-row flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer select-none transition">
+                <input type="checkbox" data-pack-val="해당없음" onchange="togglePackingFilter('해당없음')" class="pack-filter-chk rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-3.5 h-3.5" />
+                <span class="font-semibold text-slate-700">➖ 해당없음</span>
+              </label>
+              <div class="border-t border-slate-100 my-1"></div>
+              <div class="px-2 pt-0.5 pb-1 text-[10px] font-extrabold text-slate-400 tracking-wide">재고 이관 (중복 선택)</div>
+              <label data-pack-row="재고 이관대기" class="pack-filter-row flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer select-none transition">
+                <input type="checkbox" data-pack-val="재고 이관대기" onchange="togglePackingFilter('재고 이관대기')" class="pack-filter-chk rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-3.5 h-3.5" />
+                <span class="font-semibold text-slate-700">🔄 재고 이관대기</span>
+              </label>
+              <label data-pack-row="재고 이관완료" class="pack-filter-row flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer select-none transition">
+                <input type="checkbox" data-pack-val="재고 이관완료" onchange="togglePackingFilter('재고 이관완료')" class="pack-filter-chk rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-3.5 h-3.5" />
+                <span class="font-semibold text-slate-700">✅ 재고 이관완료</span>
+              </label>
+              <div class="border-t border-slate-100 pt-1.5 mt-1 flex items-center justify-between gap-1 px-1">
+                <button type="button" id="clearPackingFilterBtn" onclick="clearPackingFilters()" class="hidden px-2 py-1 rounded-md text-[11px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">✕ 선택 해제</button>
+                <span id="packingFilterHint" class="text-[10px] text-slate-400">포장·재고 교차 필터</span>
+                <button type="button" onclick="closePackingFilterMenu()" class="ml-auto px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">닫기</button>
+              </div>
+            </div>
+          </div>
           <select id="filterPhotoStatus" onchange="onListFilterChange()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-purple-700"><option value="">전체 사진여부</option><option value="사진 업데이트 완료">📷 사진 업데이트 완료</option><option value="사진 미완료">⏳ 사진 미완료</option><option value="해당없음">➖ 사진 해당없음</option></select>
           <input type="text" id="filterWorker" oninput="onListFilterChange()" placeholder="검사 / 포장 담당자" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-purple-700" />
           <select id="filterDateType" onchange="onListFilterChange()" class="text-xs sm:text-sm border border-emerald-300 bg-emerald-50/60 font-bold text-emerald-900 rounded-lg px-2 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600"><option value="completedDate">📅 완료일 기준</option><option value="workDate">🗓 작업일 기준</option></select>
@@ -1186,7 +1224,7 @@
             <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1">
               <div class="font-bold text-slate-900">7개 메뉴 탭 &amp; 상단 요약 카드</div>
               <ul class="space-y-1 text-slate-600 list-disc pl-4">
-                <li><strong>📋 업무 이력 조회:</strong> 통합검색, 성적서·코팅데이터 중복체크 필터, 업체명·날짜별 정렬, 페이지 이동</li>
+                <li><strong>📋 업무 이력 조회:</strong> 통합검색, 포장·재고이관·성적서·코팅데이터 중복체크 필터, 업체명·날짜별 정렬, 페이지 이동</li>
                 <li><strong>📦 포장 예정:</strong> 포장 미완료 업무건만 자동 취합 (고객사별 보기 · 서류 준비 확인 · 바로 포장 완료)</li>
                 <li><strong>📅 캘린더 일정:</strong> 구글 캘린더 출고·생산 일정 확인/수정 및 바로 등록</li>
                 <li><strong>📉 수량 · 불량률 집계:</strong> 기간별 수량 및 외주·공정별 불량률 자동 집계</li>
@@ -1424,7 +1462,7 @@
     let calendarEvents = [], calendarNames = [], selectedCalendarFilter = "ALL", calRangeMode = "ALL", selectedCalEvent = null;
     let calDisplayMode = "MONTH", calViewYear = new Date().getFullYear(), calViewMonth = new Date().getMonth(), calSelectedDate = new Date().toISOString().slice(0, 10);
     let expandedReworkParents = new Set(), activeParentIdForRework = "", statsBreakdownMode = "TITLE";
-    let selectedReportFilters = new Set(), selectedCoatingFilters = new Set();
+    let selectedReportFilters = new Set(), selectedCoatingFilters = new Set(), selectedPackingFilters = new Set();
     const SORT_CFG_KEY = "zenops_qc_sort_cfg", PAGE_SIZE_CFG_KEY = "zenops_qc_page_size";
     let listCurrentPage = 1;
     let listPageSize = (() => { const v = localStorage.getItem(PAGE_SIZE_CFG_KEY); return (v !== null && !isNaN(Number(v))) ? Number(v) : 20; })();
@@ -2051,7 +2089,7 @@
     window.resetLightboxZoom = () => setLightboxTransform(1, 0, 0);
 
     async function init() {
-      applySavedTheme(); syncListSortAndPageUI(); syncAiOcrSettingsUI(); setupMobileBackNavigation(); setupLightboxGestures(); checkPinLockOnLoad(); fetchGoogleCalendarEvents(false);
+      applySavedTheme(); syncListSortAndPageUI(); syncPackingFilterUI(); setupPackingFilterDropdownClose(); syncAiOcrSettingsUI(); setupMobileBackNavigation(); setupLightboxGestures(); checkPinLockOnLoad(); fetchGoogleCalendarEvents(false);
       try {
         const app = initializeApp(DEFAULT_FIREBASE_CONFIG); db = getFirestore(app); subscribeSharedPinConfig();
         onSnapshot(query(collection(db, "zenops_quality_records"), orderBy("workDate", "desc")), snap => { records = snap.docs.map(d => d.data()); renderAll(); }, () => fallbackToLocal());
@@ -2483,7 +2521,9 @@
     }
 
     function getFilteredRecords() {
-      const kw = document.getElementById("filterKeyword").value.trim().toLowerCase(), catFilter = document.getElementById("filterCategory").value, titleFilter = document.getElementById("filterTitleType").value, st = document.getElementById("filterStatus").value, pk = document.getElementById("filterPacking").value, photoSt = document.getElementById("filterPhotoStatus").value, wk = document.getElementById("filterWorker").value.trim().toLowerCase(), dateField = document.getElementById("filterDateType").value || "completedDate", dFrom = document.getElementById("filterDateFrom").value, dTo = document.getElementById("filterDateTo").value, todayStr = new Date().toISOString().slice(0, 10);
+      const kw = document.getElementById("filterKeyword").value.trim().toLowerCase(), catFilter = document.getElementById("filterCategory").value, titleFilter = document.getElementById("filterTitleType").value, st = document.getElementById("filterStatus").value, photoSt = document.getElementById("filterPhotoStatus").value, wk = document.getElementById("filterWorker").value.trim().toLowerCase(), dateField = document.getElementById("filterDateType").value || "completedDate", dFrom = document.getElementById("filterDateFrom").value, dTo = document.getElementById("filterDateTo").value, todayStr = new Date().toISOString().slice(0, 10);
+      const packFilterVals = [...selectedPackingFilters].filter(v => ["포장 완료", "포장 미완료", "해당없음"].includes(v));
+      const stockFilterVals = [...selectedPackingFilters].filter(v => ["재고 이관대기", "재고 이관완료"].includes(v));
       return records.filter(r => {
         if (r.parentRecordId && records.some(p => p.id === r.parentRecordId)) return false;
         if (quickFilterMode === "TODAY" && r.workDate !== todayStr) return false;
@@ -2494,9 +2534,14 @@
         if (st === "ISSUE_ALL") { if (!hasIssueHistory(r)) return false; }
         else if (st === "ISSUE_DONE") { if (!(hasIssueHistory(r) && r.status === "완료")) return false; }
         else if (st && r.status !== st) return false;
-        if (pk === "재고 이관대기") { if (!(toNum(r.qtyStock) > 0 && !r.stockTransferred)) return false; }
-        else if (pk === "재고 이관완료") { if (!(toNum(r.qtyStock) > 0 && r.stockTransferred)) return false; }
-        else if (pk && r.packingStatus !== pk) return false;
+        if (packFilterVals.length > 0 && !packFilterVals.includes(r.packingStatus || "해당없음")) return false;
+        if (stockFilterVals.length > 0) {
+          const stockMatch = stockFilterVals.some(sv =>
+            sv === "재고 이관대기" ? (toNum(r.qtyStock) > 0 && !r.stockTransferred) :
+            sv === "재고 이관완료" ? (toNum(r.qtyStock) > 0 && r.stockTransferred) : false
+          );
+          if (!stockMatch) return false;
+        }
         if (photoSt === "사진 업데이트 완료" && r.photoUpdateStatus !== "사진 업데이트 완료") return false;
         if (photoSt === "사진 미완료" && r.photoUpdateStatus !== "사진 미완료") return false;
         if (photoSt === "해당없음" && (r.photoUpdateStatus || "해당없음") !== "해당없음") return false;
@@ -2756,6 +2801,103 @@
       renderAll();
     };
 
+    const PACKING_FILTER_OPTIONS = [
+      { val: "포장 완료", label: "📦 포장 완료", compact: "포장 완료" },
+      { val: "포장 미완료", label: "⏳ 포장 미완료", compact: "포장 미완료" },
+      { val: "해당없음", label: "➖ 해당없음", compact: "해당없음" },
+      { val: "재고 이관대기", label: "🔄 재고 이관대기", compact: "이관대기" },
+      { val: "재고 이관완료", label: "✅ 재고 이관완료", compact: "이관완료" }
+    ];
+
+    function setupPackingFilterDropdownClose() {
+      document.addEventListener("click", e => {
+        const wrap = document.getElementById("filterPackingWrap");
+        if (wrap && !wrap.contains(e.target)) closePackingFilterMenu();
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") closePackingFilterMenu();
+      });
+    }
+
+    window.togglePackingFilterMenu = function (e) {
+      if (e) e.stopPropagation();
+      const menu = document.getElementById("filterPackingMenu");
+      const btn = document.getElementById("filterPackingBtn");
+      const caret = document.getElementById("filterPackingCaret");
+      if (!menu) return;
+      const willOpen = menu.classList.contains("hidden");
+      menu.classList.toggle("hidden", !willOpen);
+      if (btn) btn.setAttribute("aria-expanded", String(willOpen));
+      if (caret) caret.style.transform = willOpen ? "rotate(180deg)" : "";
+    };
+
+    window.closePackingFilterMenu = function () {
+      const menu = document.getElementById("filterPackingMenu");
+      const btn = document.getElementById("filterPackingBtn");
+      const caret = document.getElementById("filterPackingCaret");
+      if (menu && !menu.classList.contains("hidden")) menu.classList.add("hidden");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+      if (caret) caret.style.transform = "";
+    };
+
+    function syncPackingFilterUI() {
+      const btn = document.getElementById("filterPackingBtn");
+      const labelEl = document.getElementById("filterPackingLabel");
+      const badgeEl = document.getElementById("filterPackingCountBadge");
+      const clearBtn = document.getElementById("clearPackingFilterBtn");
+      const hintEl = document.getElementById("packingFilterHint");
+
+      document.querySelectorAll(".pack-filter-chk").forEach(chk => {
+        const v = chk.getAttribute("data-pack-val");
+        chk.checked = selectedPackingFilters.has(v);
+      });
+      document.querySelectorAll(".pack-filter-row").forEach(row => {
+        const v = row.getAttribute("data-pack-row");
+        const on = selectedPackingFilters.has(v);
+        row.className = on
+          ? "pack-filter-row flex items-center gap-2 px-2 py-1.5 rounded-lg bg-sky-50/90 hover:bg-sky-50/90 cursor-pointer select-none transition"
+          : "pack-filter-row flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer select-none transition";
+      });
+
+      const chosen = PACKING_FILTER_OPTIONS.filter(o => selectedPackingFilters.has(o.val));
+      const cnt = chosen.length;
+      if (cnt === 0) {
+        if (labelEl) labelEl.textContent = "전체 포장·재고이관";
+        if (badgeEl) badgeEl.classList.add("hidden");
+        if (btn) {
+          btn.title = "포장·재고이관 중복 체크 필터";
+          btn.className = "w-full h-full min-h-[38px] flex items-center justify-between gap-1 text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white text-slate-800 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-purple-700 transition";
+        }
+      } else {
+        if (labelEl) labelEl.textContent = cnt === 1 ? chosen[0].label : chosen.map(o => o.compact).join(" · ");
+        if (badgeEl) {
+          badgeEl.textContent = String(cnt);
+          badgeEl.classList.toggle("hidden", cnt < 2);
+        }
+        if (btn) {
+          btn.title = `선택됨: ${chosen.map(o => o.label).join(", ")}`;
+          btn.className = "w-full h-full min-h-[38px] flex items-center justify-between gap-1 text-xs sm:text-sm border border-blue-500 rounded-lg px-2.5 py-2 bg-sky-50/90 text-blue-800 font-bold hover:bg-sky-50/90 focus:outline-none focus:ring-2 focus:ring-purple-700 transition";
+        }
+      }
+      if (clearBtn) clearBtn.classList.toggle("hidden", cnt === 0);
+      if (hintEl) hintEl.classList.toggle("hidden", cnt > 0);
+    }
+
+    window.togglePackingFilter = function (val) {
+      if (selectedPackingFilters.has(val)) selectedPackingFilters.delete(val);
+      else selectedPackingFilters.add(val);
+      listCurrentPage = 1;
+      syncPackingFilterUI();
+      renderAll();
+    };
+
+    window.clearPackingFilters = function () {
+      selectedPackingFilters.clear();
+      listCurrentPage = 1;
+      syncPackingFilterUI();
+      renderAll();
+    };
+
     window.resetFilters = function () {
       quickFilterMode = "ALL";
       listCurrentPage = 1;
@@ -2763,11 +2905,14 @@
       listSortDir = "desc";
       saveListSortConfig();
       syncListSortAndPageUI();
-      ["filterKeyword", "filterCategory", "filterTitleType", "filterStatus", "filterPacking", "filterPhotoStatus", "filterWorker", "filterDateFrom", "filterDateTo"].forEach(id => document.getElementById(id).value = "");
+      ["filterKeyword", "filterCategory", "filterTitleType", "filterStatus", "filterPhotoStatus", "filterWorker", "filterDateFrom", "filterDateTo"].forEach(id => document.getElementById(id).value = "");
       document.getElementById("filterDateType").value = "completedDate";
       selectedReportFilters.clear();
       selectedCoatingFilters.clear();
+      selectedPackingFilters.clear();
       syncDocFilterButtons();
+      syncPackingFilterUI();
+      closePackingFilterMenu();
       quickFilter("ALL");
     };
 
@@ -3378,10 +3523,13 @@
       document.querySelectorAll(".kpi-card").forEach(el => { el.classList.remove("border-2", "border-purple-700"); el.classList.add("border", el.id === "kpi-PACK_DONE" ? "border-teal-200" : "border-slate-200"); });
       const allCard = document.getElementById("kpi-ALL");
       if (allCard) { allCard.classList.remove("border", "border-slate-200"); allCard.classList.add("border-2", "border-purple-700"); }
-      ["filterKeyword", "filterCategory", "filterTitleType", "filterPacking", "filterPhotoStatus", "filterWorker"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+      ["filterKeyword", "filterCategory", "filterTitleType", "filterPhotoStatus", "filterWorker"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
       selectedReportFilters.clear();
       selectedCoatingFilters.clear();
+      selectedPackingFilters.clear();
       syncDocFilterButtons();
+      syncPackingFilterUI();
+      closePackingFilterMenu();
       document.getElementById("filterStatus").value = issueDetailStatusFilter === "완료" ? "ISSUE_DONE" : issueDetailStatusFilter === "보류" ? "보류" : "ISSUE_ALL";
       document.getElementById("filterDateType").value = "workDate";
       if (issueSelectedYear && issueSelectedYear !== "ALL") {
