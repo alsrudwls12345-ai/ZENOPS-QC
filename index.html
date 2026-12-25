@@ -381,7 +381,7 @@
         <div class="flex items-baseline gap-2 min-w-0">
           <span class="font-extrabold tracking-wide text-[15px] sm:text-base leading-none whitespace-nowrap">ZENOPS</span>
           <span class="hidden sm:inline text-xs text-white/85 font-medium whitespace-nowrap">품질팀</span>
-          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v40</span>
+          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v42</span>
         </div>
         <div class="flex lg:hidden items-center gap-1.5 shrink-0">
           <button onclick="lockScreenNow()" id="headerLockBtnMobile" class="hidden items-center justify-center px-2 py-1 rounded-[3px] border border-white/30 bg-white/10 hover:bg-white/20 text-xs text-white transition shrink-0" title="화면 잠금">🔒</button>
@@ -422,7 +422,7 @@
 
     <!-- 진행 단계별 연결 KPI 스트립 + 영업납기 우선순위 바 -->
     <section class="space-y-2">
-      <div class="kpi-strip grid grid-cols-4 lg:grid-cols-7">
+      <div class="kpi-strip grid grid-cols-4 lg:grid-cols-8">
         <button onclick="quickFilter('ALL')" id="kpi-ALL" style="--kpi-accent:#1f5a92" class="kpi-card kpi-cell is-active px-2.5 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-0.5 lg:gap-1 min-w-0">
           <div class="flex items-center justify-between lg:justify-start gap-1.5 min-w-0">
             <span class="text-[11px] font-bold text-slate-800 truncate">전체 업무</span>
@@ -448,9 +448,13 @@
         </button>
         <button onclick="quickFilter('완료')" id="kpi-완료" style="--kpi-accent:#2c8a56" class="kpi-card kpi-cell px-2.5 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-0.5 lg:gap-1 min-w-0">
           <span class="text-[11px] font-bold text-slate-700 truncate">완료</span>
-          <div id="statStageDone" class="kpi-num text-[17px] lg:text-[18px] font-extrabold text-slate-900 leading-none">0</div>
+          <div class="flex items-center gap-1.5"><span id="statStageDone" class="kpi-num text-[17px] lg:text-[18px] font-extrabold text-slate-900 leading-none">0</span><span class="hidden lg:inline kpi-arrow">›</span></div>
         </button>
-        <button onclick="quickFilter('보류')" id="kpi-보류" style="--kpi-accent:#b42313" class="kpi-card kpi-cell col-span-2 lg:col-span-1 px-2.5 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-0.5 lg:gap-1 min-w-0">
+        <button onclick="quickFilter('사진정리')" id="kpi-사진정리" title="완료됐지만 사진이 남은 업무 (재입고 포함)" style="--kpi-accent:#0e7c86" class="kpi-card kpi-cell px-2.5 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-0.5 lg:gap-1 min-w-0">
+          <span class="text-[11px] font-bold text-slate-700 truncate">사진정리</span>
+          <div id="statPhotoTodo" class="kpi-num text-[17px] lg:text-[18px] font-extrabold text-slate-900 leading-none">0</div>
+        </button>
+        <button onclick="quickFilter('보류')" id="kpi-보류" style="--kpi-accent:#b42313" class="kpi-card kpi-cell px-2.5 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-0.5 lg:gap-1 min-w-0">
           <div class="flex items-center justify-between lg:justify-start gap-1.5 min-w-0 w-full lg:w-auto">
             <span class="text-[11px] font-bold text-slate-700 truncate">보류</span>
             <span id="statIssueCumChip" class="text-[10px] font-medium text-slate-500 whitespace-nowrap">이력 0</span>
@@ -478,6 +482,16 @@
     </section>
 
     <section id="view-list" class="space-y-2.5 animate-fade">
+      <!-- 사진정리 보기: 완료됐지만 사진이 남은 업무를 종류별로 -->
+      <div id="photoTodoBar" class="hidden due-bar px-2.5 py-1.5 flex flex-wrap items-center gap-1.5 text-xs">
+        <span class="text-[11px] font-bold text-slate-700 shrink-0 mr-0.5">사진정리:</span>
+        <button type="button" onclick="setPhotoType('ALL')" data-photo-type="ALL" class="due-pill-btn">전체 <span class="font-bold">0</span></button>
+        <button type="button" onclick="setPhotoType('SHIP')" data-photo-type="SHIP" class="due-pill-btn">납품 <span class="font-bold">0</span></button>
+        <button type="button" onclick="setPhotoType('INCOMING')" data-photo-type="INCOMING" class="due-pill-btn">수입검사 <span class="font-bold">0</span></button>
+        <button type="button" onclick="setPhotoType('MEASURE')" data-photo-type="MEASURE" class="due-pill-btn">측정·분석 <span class="font-bold">0</span></button>
+        <button type="button" onclick="setPhotoType('ETC')" data-photo-type="ETC" class="due-pill-btn">기타 <span class="font-bold">0</span></button>
+        <span class="text-[11px] text-slate-500 sm:ml-1">목록의 사진 칸을 눌러 완료로 바꾸면 여기서 빠집니다.</span>
+      </div>
       <div class="bg-white py-1 space-y-2">
         <div class="flex flex-col sm:flex-row gap-1.5">
           <div class="relative flex-1"><input type="text" id="filterKeyword" oninput="onListFilterChange()" placeholder="관리번호, 고객사/외주업체, 제품명, 품번, 세부품목, 담당자 통합검색..." class="dense-input w-full" /></div>
@@ -1297,7 +1311,7 @@
 
         <div id="qtySection" class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-purple-950">📦 수량 현황 <span class="text-rose-600 font-extrabold">*</span> <span class="text-[11px] font-normal text-purple-800">(최소 1개 이상 입력 필수)</span></span>
+            <span class="text-xs font-bold text-purple-950">📦 수량 현황 <span class="text-rose-600 font-extrabold">*</span> <span class="text-[11px] font-normal text-purple-800">(최소 1개 이상 입력 · 작업예정은 비워도 됨)</span></span>
             <span id="liveDefectPreview" class="text-[11px] font-bold text-rose-600"></span>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -1351,7 +1365,7 @@
         <div><label class="block text-xs font-bold text-slate-700 mb-1">특이사항 / 공유 메모 <span class="text-[11px] font-normal text-slate-400">(줄바꿈 가능)</span></label><textarea id="fRemarks" rows="2" placeholder="예: Doe 코팅제품 외경 사이즈만 확인 면세정" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-700 focus:outline-none"></textarea></div>
 
         <div id="docCheckSection" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
-          <div class="text-xs font-bold text-slate-700">서류 및 데이터 유무 체크 <span class="text-[11px] font-normal text-slate-500">(완료·없음만 누르세요 · 안 누르면 미완료)</span></div>
+          <div class="text-xs font-bold text-slate-700">서류 및 데이터 유무 체크 <span class="text-[11px] font-normal text-slate-500">(업무 제목에 맞춰 자동 선택 · 다른 것만 누르세요)</span></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <span class="block text-[11px] font-bold text-slate-600 mb-1.5">📄 성적서 유무</span>
@@ -1376,7 +1390,7 @@
           <div class="flex items-center justify-between"><span class="text-xs font-bold text-teal-950">📦 출하 · 포장 완료 및 담당자 확인</span><span class="text-[11px] text-teal-700">포장 완료 시 출하 통계에 자동 반영</span></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <span class="block text-[11px] font-bold text-slate-600 mb-1.5">포장 여부 <span class="font-normal text-slate-400">(안 누르면 미완료)</span></span>
+              <span class="block text-[11px] font-bold text-slate-600 mb-1.5">포장 여부 <span class="font-normal text-slate-400">(제목에 맞춰 자동 선택)</span></span>
               <div class="grid grid-cols-3 gap-1.5" id="packingBtnGroup">
                 <button type="button" data-val="포장 완료" onclick="selectPackingStatus('포장 완료')" class="pack-check-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">포장 완료</button>
                 <button type="button" data-val="포장 미완료" onclick="selectPackingStatus('포장 미완료')" class="pack-check-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">미완료</button>
@@ -1401,7 +1415,7 @@
             <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">📎 성적서 / Zygo 데이터 / 도면 파일</label><input type="file" id="fDocInput" multiple onchange="handleDocSelect(event)" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-700 file:text-white hover:file:bg-slate-800 cursor-pointer" /></div>
           </div>
           <div class="bg-white p-3 rounded-xl border border-purple-200/80 space-y-1.5">
-            <span class="block text-[11px] font-bold text-slate-700">📷 사진 여부 확인 <span class="font-normal text-slate-400">(안 누르면 미완료 · 단계에는 영향 없음)</span></span>
+            <span class="block text-[11px] font-bold text-slate-700">📷 사진 여부 확인 <span class="font-normal text-slate-400">(제목에 맞춰 자동 선택 · 단계에는 영향 없음)</span></span>
             <div class="grid grid-cols-3 gap-1.5" id="photoStatusBtnGroup">
               <button type="button" data-val="사진 업데이트 완료" onclick="selectPhotoUpdateStatus('사진 업데이트 완료')" class="photo-check-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">✅ 사진 업데이트 완료</button>
               <button type="button" data-val="사진 미완료" onclick="selectPhotoUpdateStatus('사진 미완료')" class="photo-check-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">⏳ 사진 미완료</button>
@@ -1775,8 +1789,8 @@
           <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2 text-xs">
             <div><strong class="text-slate-900">① 3가지 시작 방법:</strong> 우측 상단 <strong>[＋ 업무 등록]</strong> 직접 입력, <strong>[📅 캘린더 일정]</strong>에서 일정별 <strong>[＋ 업무 등록]</strong> 클릭, 또는 등록창 상단 <strong>[📷 의뢰서 촬영/업로드]</strong>로 AI 자동 입력</div>
             <div><strong class="text-slate-900">② 기본 정보 입력(*필수):</strong> 작업일자·진행상태(완료 시 완료일 자동 입력), 담당자(미정 시 우측 <strong>[🗓️ 작업예정]</strong> 버튼), 업무 제목(프리셋 복수 선택 또는 직접 입력)</div>
-            <div><strong class="text-slate-900">③ 수량 현황(*4개 중 최소 1개 필수):</strong> <strong>작업수량 · 납품수량 · 재고수량 · 불량수량</strong> 입력. 잔여 재고를 생산관리로 인계했다면 <strong>재고이관</strong> 체크. 세부 품목(#1~#10) 구분 시 하단 세부 표 입력 후 <strong>[↑ 합계 자동반영]</strong> 활용</div>
-            <div><strong class="text-slate-900">④ 서류·포장·사진 체크:</strong> 성적서·코팅데이터·포장·사진은 기본값이 미완료(대기)로 선택되며, 완료·없음 항목만 눌러 저장하면 진행단계가 자동 이동합니다. (사진은 단계에 영향 없음)</div>
+            <div><strong class="text-slate-900">③ 수량 현황(*4개 중 최소 1개 필수 · 작업예정은 비워도 됨):</strong> <strong>작업수량 · 납품수량 · 재고수량 · 불량수량</strong> 입력. 잔여 재고를 생산관리로 인계했다면 <strong>재고이관</strong> 체크. 세부 품목(#1~#10) 구분 시 하단 세부 표 입력 후 <strong>[↑ 합계 자동반영]</strong> 활용</div>
+            <div><strong class="text-slate-900">④ 서류·포장·사진 체크:</strong> 업무 제목에 맞춰 자동 선택되므로 다른 항목만 눌러 저장하면 진행단계가 자동 이동합니다. (사진은 단계에 영향 없음)</div>
             <div class="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-amber-900"><strong>📌 사진 업데이트 수동 체크 규칙:</strong> 현장 사진을 올려도 <strong>[✅ 사진 업데이트 완료]</strong>가 자동으로 선택되지 않습니다. 작업과 사진 정리가 모두 끝난 뒤 작업자가 직접 수동 체크해 주세요.</div>
           </div>
         </div>
@@ -1801,7 +1815,7 @@
           <h4 class="text-sm font-extrabold text-slate-900 border-l-4 border-blue-600 pl-2.5">4. 이슈(보류) 관리 및 운영 주의사항</h4>
           <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1.5 text-xs">
             <div><strong class="text-rose-700">🚨 이슈 이력 자동 기록:</strong> 진행상태를 <strong>[보류]</strong>로 변경하면 이슈 발생 이력·발생일이 자동 체크되며, 추후 <strong>[완료]</strong>로 바꿔도 이력이 유지되어 <strong>[🚨 이슈건 집계]</strong> 탭에 월별·연도별로 누적 집계됩니다. (보류 없이 직접 체크 및 사유 입력도 가능)</div>
-            <div><strong class="text-blue-700">진행단계 자동 이동:</strong> 등록할 때 성적서·코팅데이터·포장·사진을 누르지 않으면 <strong>미완료</strong>로 저장됩니다. 서류가 남으면 <strong>서류대기</strong>, 포장이 남으면 <strong>포장대기</strong>, 남은 것이 없으면 <strong>완료</strong>로 자동 이동합니다. 검사가 아직 안 끝난 건은 단계를 <strong>진행중</strong>으로 직접 고르세요.</div>
+            <div><strong class="text-blue-700">진행단계 자동 이동:</strong> 업무 제목을 고르면 성적서·코팅데이터·포장·사진이 자동 선택됩니다. (출고품·사내 코팅: 모두 미완료 / 수입검사: 성적서 완료·포장 해당없음 / 측정·분석: 없음·해당없음) 다른 것만 누르세요. 서류가 남으면 <strong>서류대기</strong>, 포장이 남으면 <strong>포장대기</strong>, 남은 것이 없으면 <strong>완료</strong>로 자동 이동합니다. 완료됐지만 사진이 남은 건은 상단 <strong>사진정리</strong> 칸에 모입니다.</div>
             <div><strong class="text-blue-700">🔄 동시 수정 충돌 방지 &amp; 작업자 이름:</strong> 두 명이 같은 건을 동시에 열어 수정하면 저장 시 충돌 비교 창이 열려 자동 병합·선택 저장할 수 있습니다. 상단 <strong>[👤 이름 설정]</strong>에 본인 이름을 1회 등록해 두면 모든 변경 이력에 자동 기록됩니다.</div>
             <div><strong class="text-slate-900">📅 날짜 기준 (한국시간 KST):</strong> 모든 자동 날짜(작업일·완료일·오늘의 업무)는 오전 9시 이전에도 한국시간(UTC+9) 기준으로 정확히 계산됩니다. 메인 목록 날짜 필터 기본값은 <strong>[📅 완료일 기준]</strong>입니다.</div>
             <div><strong class="text-slate-900">📎 첨부파일 용량 기준:</strong> 현장 사진은 자동 압축되어 다중 분할 저장되며, 성적서·도면·데이터 파일은 <strong>단일 700KB 이하</strong>일 때 원본 파일이 분할 저장됩니다. (초과 시 파일명만 기록)</div>
@@ -2165,6 +2179,62 @@
       if (r.packingStatus === "포장 미완료") return "포장대기";
       return "완료";
     }
+    // ===== 업무 제목별 기본값 (등록창에서 제목을 고르면 서류·포장·사진이 자동 선택됨) =====
+    const DOC_FIELD_IDS = ["fReportStatus", "fCoatingDataStatus", "fPackingStatus", "fPhotoUpdateStatus"];
+    const TITLE_TYPE_DEFAULTS = {
+      SHIP:     { fReportStatus: "성적서 미완료", fCoatingDataStatus: "코팅데이터 대기", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" }, // 생산·재고·조립·외주 출고품
+      COATING:  { fReportStatus: "성적서 미완료", fCoatingDataStatus: "코팅데이터 대기", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" }, // 사내 코팅
+      INCOMING: { fReportStatus: "성적서 완료",   fCoatingDataStatus: "코팅데이터 대기", fPackingStatus: "해당없음",    fPhotoUpdateStatus: "사진 미완료" }, // 수입검사
+      MEASURE:  { fReportStatus: "성적서 없음",   fCoatingDataStatus: "코팅데이터 없음", fPackingStatus: "해당없음",    fPhotoUpdateStatus: "해당없음" }     // 측정건·분석건
+    };
+    // 제목을 여러 개 고르면 할 일이 더 남는 쪽(앞쪽 값)을 따름
+    const DOC_VALUE_PRIORITY = {
+      fReportStatus: ["성적서 미완료", "성적서 완료", "성적서 없음"], fCoatingDataStatus: ["코팅데이터 대기", "코팅데이터 있음", "코팅데이터 없음"],
+      fPackingStatus: ["포장 미완료", "포장 완료", "해당없음"], fPhotoUpdateStatus: ["사진 미완료", "사진 업데이트 완료", "해당없음"]
+    };
+    function getTitleTypes(title) {
+      const t = String(title || ""), out = [];
+      if (t.includes("출고품")) out.push("SHIP");
+      if (t.includes("수입검사")) out.push("INCOMING");
+      if (["자이고 측정건", "분광기 측정건", "현미경 측정건", "제품 분석건"].some(x => t.includes(x))) out.push("MEASURE");
+      if (t.includes("사내 코팅")) out.push("COATING");
+      return out;
+    }
+    function getTitleDefaults(title, planned) {
+      const types = getTitleTypes(title);
+      if (types.length === 0) return { ...PENDING_DEFAULTS };
+      const out = {};
+      DOC_FIELD_IDS.forEach(id => { const vals = types.map(t => TITLE_TYPE_DEFAULTS[t][id]); out[id] = DOC_VALUE_PRIORITY[id].find(v => vals.includes(v)); });
+      if (planned && out.fReportStatus === "성적서 완료") out.fReportStatus = "성적서 미완료"; // 아직 검사 전이면 성적서도 미완료
+      return out;
+    }
+    const FIELD_TO_DOC_ID = { reportStatus: "fReportStatus", coatingDataStatus: "fCoatingDataStatus", packingStatus: "fPackingStatus", photoUpdateStatus: "fPhotoUpdateStatus" };
+    const DOC_ID_TO_FIELD = { fReportStatus: "reportStatus", fCoatingDataStatus: "coatingDataStatus", fPackingStatus: "packingStatus", fPhotoUpdateStatus: "photoUpdateStatus" };
+    function markDocTouched(base, updated, field) {
+      const docId = FIELD_TO_DOC_ID[field];
+      if (!docId || (updated.worker || "").trim() !== "작업예정") return;
+      const set = new Set(Array.isArray(base.docTouched) ? base.docTouched : []);
+      if (!Array.isArray(base.docTouched)) {
+        const d = getTitleDefaults(base.title, true);
+        DOC_FIELD_IDS.forEach(id => {
+          const raw = base[DOC_ID_TO_FIELD[id]];
+          const v = ((id === "fReportStatus" || id === "fCoatingDataStatus") && raw === "해당없음") ? "" : (raw || "");
+          if (v && v !== d[id] && v !== PENDING_DEFAULTS[id]) set.add(id);
+        });
+      }
+      set.add(docId);
+      updated.docTouched = [...set];
+    }
+
+    // ===== 사진정리: 업무는 완료됐지만 사진이 남은 건 (포장 완료된 납품건 + 포장 해당없음인 수입검사 등) =====
+    const PHOTO_MODE = "사진정리";
+    let photoTypeFilter = "ALL";
+    function isPhotoTodo(r) { return isCompletedStatus(r.status) && r.photoUpdateStatus === "사진 미완료"; }
+    function getPhotoType(r) {
+      const t = getTitleTypes(r.title);
+      return t.includes("SHIP") ? "SHIP" : t.includes("INCOMING") ? "INCOMING" : t.includes("MEASURE") ? "MEASURE" : "ETC";
+    }
+
     // 이미 등록된 업무에서 서류·포장 항목 하나(field)가 바뀌었을 때의 다음 단계
     function nextStageAfterField(rec, field) {
       const cur = normalizeStatus(rec.status);
@@ -3399,6 +3469,20 @@
           }
         }
         if (ctx.mineSubChanged) finalPayload.subItems = ctx.mineRec.subItems;
+        if ((finalPayload.worker || "").trim() === "작업예정") {
+          const mergedTouched = new Set(Array.isArray(ctx.serverRec.docTouched) ? ctx.serverRec.docTouched : []);
+          const mineTouched = new Set(Array.isArray(ctx.mineRec.docTouched) ? ctx.mineRec.docTouched : []);
+          ctx.rows.forEach(row => {
+            const docId = FIELD_TO_DOC_ID[row.key];
+            if (!docId) return;
+            const el = document.querySelector(`input[name="cf_${row.key}"]:checked`) || document.querySelector(`input[name="cf_${row.key}"][type="hidden"]`);
+            const pick = el ? el.value : (row.isConflict ? "mine" : (row.serverChanged ? "server" : "mine"));
+            if (pick === "mine") { if (mineTouched.has(docId)) mergedTouched.add(docId); else mergedTouched.delete(docId); }
+          });
+          if (Array.isArray(ctx.serverRec.docTouched) || Array.isArray(ctx.mineRec.docTouched)) finalPayload.docTouched = [...mergedTouched];
+        } else {
+          delete finalPayload.docTouched;
+        }
         finalPayload.updatedAt = Date.now();
         finalPayload.updatedBy = actor;
         finalPayload.version = Math.max(ctx.serverRec.version || 0, ctx.mineRec.version || 0) + 1;
@@ -3590,6 +3674,38 @@
 
     // 등록창의 단계: 새 업무는 자동(auto), 단계를 직접 고르면 manual, 기존 업무 수정은 서류·포장을 바꿀 때만 이동(edit)
     let formStageMode = "auto", formPrevWorker = "";
+    // 제목별 기본값: 새 업무와 '작업예정' 업무에만 적용하고, 직접 누른 항목(formDocTouched)은 덮어쓰지 않음
+    let formPresetOn = false, formDocTouched = new Set();
+    const isFormPlanned = () => document.getElementById("fWorker").value.trim() === "작업예정";
+    function setDocFieldValue(id, v) {
+      document.getElementById(id).value = v;
+      if (id === "fReportStatus") updateDocCheckButtons("reportBtnGroup", v);
+      else if (id === "fCoatingDataStatus") updateDocCheckButtons("coatingBtnGroup", v);
+      else if (id === "fPackingStatus") updatePackingButtons(v);
+      else updatePhotoStatusButtons(v);
+    }
+    function applyTitleDefaults() {
+      if (!formPresetOn) return;
+      const d = getTitleDefaults(document.getElementById("fTitle").value, isFormPlanned()), changed = [];
+      DOC_FIELD_IDS.forEach(id => {
+        if (formDocTouched.has(id) || document.getElementById(id).value === d[id]) return;
+        setDocFieldValue(id, d[id]); changed.push(id);
+      });
+      if (changed.length === 0) return;
+      const key = { fReportStatus: "reportStatus", fCoatingDataStatus: "coatingDataStatus", fPackingStatus: "packingStatus" };
+      if (formStageMode === "edit") changed.forEach(id => { if (key[id]) syncFormStage(key[id]); });
+      else syncFormStage();
+      renderFormStagePreview();
+    }
+    // 버튼을 눌렀을 때의 값: 자동 선택된 값을 누르면 그대로 확정, 직접 고른 값을 다시 누르면 기본값으로 되돌림
+    function pickDocValue(id, val) {
+      const cur = document.getElementById(id).value;
+      if (cur !== val) { formDocTouched.add(id); return val; }
+      if (!formPresetOn) return PENDING_DEFAULTS[id];
+      if (!formDocTouched.has(id)) { formDocTouched.add(id); return val; }
+      formDocTouched.delete(id);
+      return getTitleDefaults(document.getElementById("fTitle").value, isFormPlanned())[id];
+    }
     function readFormStageRec() {
       const g = id => document.getElementById(id).value.trim();
       return { status: g("fStatus"), worker: g("fWorker"), reportStatus: g("fReportStatus"), coatingDataStatus: g("fCoatingDataStatus"), packingStatus: g("fPackingStatus") };
@@ -3606,7 +3722,7 @@
         const rec = readFormStageRec();
         if (rec.worker === "작업예정" && rec.status !== "보류") setFormStageValue("작업예정");
         else if (rec.worker && rec.worker !== "작업예정" && rec.status === "작업예정" && (formPrevWorker === "작업예정" || (editingBaseRecord?.worker || "").trim() === "작업예정")) setFormStageValue(computeAutoStage(rec));
-        formPrevWorker = rec.worker;
+        if (rec.worker) formPrevWorker = rec.worker;
       }
       else if (formStageMode === "edit" && field) setFormStageValue(nextStageAfterField(readFormStageRec(), field));
       renderFormStagePreview();
@@ -3651,10 +3767,11 @@
         const t = btn.getAttribute("data-title"), active = tokens.includes(t) || val.includes(t);
         btn.className = active ? "title-quick-btn px-2.5 py-1.5 rounded-[3px] text-xs font-bold border border-[#1f5a92] bg-[#1f5a92] text-white transition whitespace-nowrap" : "title-quick-btn px-2.5 py-1.5 rounded-[3px] text-xs font-semibold border border-[#cbd5e1] bg-white text-slate-800 hover:bg-slate-50 transition whitespace-nowrap";
       });
+      applyTitleDefaults();
     };
 
     window.selectPackingStatus = val => {
-      const next = document.getElementById("fPackingStatus").value === val ? PENDING_DEFAULTS.fPackingStatus : val;
+      const next = pickDocValue("fPackingStatus", val);
       document.getElementById("fPackingStatus").value = next;
       updatePackingButtons(next); syncFormStage("packingStatus");
     };
@@ -3667,7 +3784,7 @@
     }
 
     window.selectPhotoUpdateStatus = val => {
-      const next = document.getElementById("fPhotoUpdateStatus").value === val ? PENDING_DEFAULTS.fPhotoUpdateStatus : val;
+      const next = pickDocValue("fPhotoUpdateStatus", val);
       document.getElementById("fPhotoUpdateStatus").value = next;
       updatePhotoStatusButtons(next); renderFormStagePreview();
     };
@@ -3697,6 +3814,9 @@
       btn.className = isPlanned
         ? "inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] text-[11px] font-bold border border-[#1f5a92] bg-[#1f5a92] text-white transition"
         : "inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] text-[11px] font-semibold border border-[#cbd5e1] bg-white text-slate-700 hover:bg-slate-50 transition";
+      const wVal = (document.getElementById("fWorker")?.value || "").trim();
+      const waitingWorkerName = formStageMode === "edit" && !wVal && (formPrevWorker === "작업예정" || (editingBaseRecord?.worker || "").trim() === "작업예정");
+      if (!waitingWorkerName) applyTitleDefaults();
       syncFormStage("worker");
     };
 
@@ -3755,7 +3875,7 @@
 
     window.selectDocCheck = function (type, val) {
       const id = type === "report" ? "fReportStatus" : "fCoatingDataStatus", gid = type === "report" ? "reportBtnGroup" : "coatingBtnGroup";
-      const next = document.getElementById(id).value === val ? PENDING_DEFAULTS[id] : val;
+      const next = pickDocValue(id, val);
       document.getElementById(id).value = next; updateDocCheckButtons(gid, next);
       syncFormStage(type === "report" ? "reportStatus" : "coatingDataStatus");
     };
@@ -3909,8 +4029,10 @@
       const packFilterVals = [...selectedPackingFilters].filter(v => ["포장 완료", "포장 미완료", "해당없음"].includes(v));
       const stockFilterVals = [...selectedPackingFilters].filter(v => ["재고 이관대기", "재고 이관완료"].includes(v));
       return records.filter(r => {
-        if (r.parentRecordId && records.some(p => p.id === r.parentRecordId)) return false;
+        // 사진정리에서는 재입고로 추가등록한 건도 따로 보여줌
+        if (quickFilterMode !== PHOTO_MODE && r.parentRecordId && records.some(p => p.id === r.parentRecordId)) return false;
         const normSt = normalizeStatus(r.status);
+        if (quickFilterMode === PHOTO_MODE && (!isPhotoTodo(r) || (photoTypeFilter !== "ALL" && getPhotoType(r) !== photoTypeFilter))) return false;
         if (quickFilterMode === "TODAY" && r.workDate !== todayStr) return false;
         if (STAGE_META[quickFilterMode] && normSt !== quickFilterMode) return false;
         if (quickFilterMode === "PACK_DONE" && r.packingStatus !== "포장 완료") return false;
@@ -4181,11 +4303,30 @@
 
     window.quickFilter = function (mode) {
       quickFilterMode = (mode === "ALL" || quickFilterMode !== mode) ? mode : "ALL";
+      photoTypeFilter = "ALL";
       listCurrentPage = 1;
       syncQuickAndDueUI();
       if (currentTab !== "list") switchTab("list");
       renderAll();
     };
+
+    window.setPhotoType = function (type) {
+      photoTypeFilter = type;
+      listCurrentPage = 1;
+      renderAll();
+    };
+    function syncPhotoTodoUI() {
+      const todo = records.filter(isPhotoTodo), cnt = { ALL: todo.length, SHIP: 0, INCOMING: 0, MEASURE: 0, ETC: 0 };
+      todo.forEach(r => { cnt[getPhotoType(r)] += 1; });
+      document.getElementById("statPhotoTodo").textContent = cnt.ALL;
+      document.getElementById("photoTodoBar").classList.toggle("hidden", quickFilterMode !== PHOTO_MODE);
+      document.querySelectorAll("#photoTodoBar [data-photo-type]").forEach(b => {
+        const k = b.dataset.photoType;
+        b.querySelector("span").textContent = cnt[k];
+        b.classList.toggle("is-active", k === photoTypeFilter);
+        b.classList.toggle("hidden", ["MEASURE", "ETC"].includes(k) && cnt[k] === 0 && photoTypeFilter !== k);
+      });
+    }
 
     window.setDueFilter = function (mode) {
       dueFilterMode = (mode === "ALL" || dueFilterMode !== mode) ? mode : "ALL";
@@ -4379,6 +4520,7 @@
       document.getElementById("statStagePack").textContent = stageCounts["포장대기"];
       document.getElementById("statStageDone").textContent = stageCounts["완료"];
       document.getElementById("statHold").textContent = stageCounts["보류"];
+      syncPhotoTodoUI();
       document.getElementById("dueCntOverdue").textContent = dueCounts.OVERDUE;
       document.getElementById("dueCntToday").textContent = dueCounts.TODAY;
       document.getElementById("dueCntSoon").textContent = dueCounts.SOON;
@@ -4428,7 +4570,7 @@
           const childKindLabel = isIncomingTitle ? "재입고" : "추가등록";
 
           const actionBtns = (isIncomingTitle || children.length > 0) ? `<div class="flex flex-wrap items-center gap-1 mt-1" onclick="event.stopPropagation()">
-            ${isIncomingTitle ? `<button type="button" onclick="openReworkModal('${r.id}')" class="text-[10.5px] font-semibold px-2 py-0.5 rounded-[2px] bg-white text-slate-700 border border-[#cbd5e1] hover:bg-slate-100 transition">+ 재입고 추가등록</button>` : ""}
+            ${isIncomingTitle && !(quickFilterMode === PHOTO_MODE && r.parentRecordId) ? `<button type="button" onclick="openReworkModal('${r.id}')" class="text-[10.5px] font-semibold px-2 py-0.5 rounded-[2px] bg-white text-slate-700 border border-[#cbd5e1] hover:bg-slate-100 transition">+ 재입고 추가등록</button>` : ""}
             ${children.length > 0 ? `<button type="button" onclick="toggleReworkExpand('${r.id}')" class="text-[10.5px] font-semibold px-2 py-0.5 rounded-[2px] bg-[#edf1f5] text-[#1f5a92] border border-[#cbd5e1] hover:bg-[#dfeaf5] transition">${childKindLabel} 내역 ${children.length}건 ${isExp ? "▴" : "▾"}</button>` : ""}
           </div>` : "";
 
@@ -4485,7 +4627,7 @@
           const baseStock = toNum(r.qtyStock), childStock = children.reduce((s, c) => s + toNum(c.qtyStock), 0);
 
           const mActionBtns = (isIncomingTitle || children.length > 0) ? `<div class="flex flex-wrap items-center gap-1.5 pt-1" onclick="event.stopPropagation()">
-            ${isIncomingTitle ? `<button type="button" onclick="openReworkModal('${r.id}')" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">+ 재입고 추가등록</button>` : ""}
+            ${isIncomingTitle && !(quickFilterMode === PHOTO_MODE && r.parentRecordId) ? `<button type="button" onclick="openReworkModal('${r.id}')" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">+ 재입고 추가등록</button>` : ""}
             ${children.length > 0 ? `<button type="button" onclick="toggleReworkExpand('${r.id}')" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">📂 ${childKindLabel} 내역 ${children.length}건 ${isExp ? "접기 ▴" : "보기 ▾"}</button>` : ""}
           </div>` : "";
 
@@ -4671,6 +4813,7 @@
         }
         let stageMsg = "";
         if (field !== "status") {
+          markDocTouched(base, updated, field);
           const sc = applyStageTo(updated, nextStageAfterField(updated, field));
           if (sc.length) { changes.push(...sc); stageMsg = ` · 단계: ${sc[0].before} → ${sc[0].after}`; }
         }
@@ -5063,6 +5206,7 @@
           updatedBy: actor,
           version: (base.version || 0) + 1
         };
+        markDocTouched(base, updated, "packingStatus");
         const stageCh = applyStageTo(updated, nextStageAfterField(updated, "packingStatus"));
         records[idx] = updated;
         if (db) await setDoc(doc(db, "zenops_quality_records", recordId), updated);
@@ -5075,7 +5219,7 @@
           actionLabel: "포장 완료",
           actor,
           record: updated,
-          summary: `포장 예정 탭에서 빠른 포장 완료 처리`,
+          summary: `포장 예정 탭에서 빠른 포장 완료 처리${stageCh.length ? ` · 단계: ${stageCh[0].before} → ${stageCh[0].after}` : ""}`,
           changes: ch
         });
         showToast(`포장 완료 처리되었습니다.${stageCh.length ? ` · 단계: ${stageCh[0].before} → ${stageCh[0].after}` : ""}`);
@@ -5703,6 +5847,16 @@
       delete document.getElementById("fCompletedDate").dataset.auto;
       if (record?.completedDateAuto && record.completedDate) document.getElementById("fCompletedDate").dataset.auto = record.completedDate;
       formStageMode = record ? "edit" : "auto";
+      const recPlanned = Boolean(record) && (record.worker || "").trim() === "작업예정" && normalizeStatus(record.status) === "작업예정";
+      formPresetOn = !record || recPlanned;
+      formDocTouched = new Set();
+      if (recPlanned) {
+        if (Array.isArray(record.docTouched)) formDocTouched = new Set(record.docTouched);
+        else { // 예전에 등록한 작업예정: 기본값이나 미완료가 아닌 값은 직접 고른 것으로 봄
+          const d = getTitleDefaults(record.title, true);
+          DOC_FIELD_IDS.forEach(id => { const v = document.getElementById(id).value; if (v && v !== d[id] && v !== PENDING_DEFAULTS[id]) formDocTouched.add(id); });
+        }
+      }
       formPrevWorker = record ? (record.worker || "").trim() : "";
       checkDuplicateLotNoLive(); syncIssueBoxUI(); syncWorkerPlannedBtn(); syncTitleQuickButtons(); updateLiveDefectPreview(); updateDocCheckButtons("reportBtnGroup", document.getElementById("fReportStatus").value); updateDocCheckButtons("coatingBtnGroup", document.getElementById("fCoatingDataStatus").value); updatePackingButtons(document.getElementById("fPackingStatus").value); updatePhotoStatusButtons(document.getElementById("fPhotoUpdateStatus").value); renderAttachmentsPreview();
       document.getElementById("formModal").classList.remove("hidden"); pushModalHistory("formModal");
@@ -5773,7 +5927,7 @@
         const { sumW, sumS, sumD, sumDl } = recalcSubItemsSummary();
         qtyWork = sumW; qtyStock = sumS; qtyDefect = sumD; qtyDelivered = sumDl;
       }
-      if (![qtyWork, qtyDelivered, qtyStock, qtyDefect].some(v => v !== "")) { alert("필수 항목 안내: [수량 현황] 항목 중 최소 1개 이상 숫자를 입력해 주세요."); document.getElementById("qtySection").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+      if (!isFormPlanned() && ![qtyWork, qtyDelivered, qtyStock, qtyDefect].some(v => v !== "")) { alert("필수 항목 안내: [수량 현황] 항목 중 최소 1개 이상 숫자를 입력해 주세요.\n(담당자가 '작업예정'이면 수량 없이 저장할 수 있습니다.)"); document.getElementById("qtySection").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
       const reportStatus = document.getElementById("fReportStatus").value.trim(), coatingDataStatus = document.getElementById("fCoatingDataStatus").value.trim();
       const packingStatus = document.getElementById("fPackingStatus").value.trim(), photoUpdateStatus = document.getElementById("fPhotoUpdateStatus").value.trim();
       syncFormStage();
@@ -5829,6 +5983,7 @@
       const stockAt = stockChk ? ((existingLocal?.stockTransferredAt) || getTodayKst()) : "";
 
       const payload = { id, parentRecordId, workDate: document.getElementById("fWorkDate").value, salesDueDate: salesDueDateVal, completedDate: completedDateVal, completedDateAuto: Boolean(completedDateVal && document.getElementById("fCompletedDate").dataset.auto === completedDateVal), workNo: document.getElementById("fWorkNo").value, status: statusVal, hadIssue: hadIssueVal, issueDate: hadIssueVal ? issueDateVal : "", issueReason: hadIssueVal ? issueReasonVal : "", category: document.getElementById("fCategory").value, worker: document.getElementById("fWorker").value.trim(), title: document.getElementById("fTitle").value.trim(), lotNo: document.getElementById("fLotNo").value.trim(), client: document.getElementById("fClient").value.trim(), vendor: document.getElementById("fVendor").value.trim(), productName: document.getElementById("fProductName").value.trim(), partNo: document.getElementById("fPartNo").value.trim(), qtyWork, qtyWorkDone, qtyIncoming, qtyDelivered, qtyStock, qtyDefect, subItems, reportStatus, coatingDataStatus, description: document.getElementById("fDescription").value.trim(), judgment: document.getElementById("fJudgment").value, result: document.getElementById("fResult").value.trim(), remarks: document.getElementById("fRemarks").value.trim(), stockTransferred: stockChk, stockTransferredAt: stockAt, certificateData: existingLocal?.certificateData || null, packingStatus, packer: document.getElementById("fPacker").value.trim(), packingNote: document.getElementById("fPackingNote").value.trim(), photoUpdateStatus, photos: [], photoCount: tempPhotos.length, photoBytes: tempPhotos.reduce((a, s) => a + getByteLength(s), 0), docBytes: totalDocBytes, files: docMetaList, createdAt: existingLocal?.createdAt || nowMs, createdBy: existingLocal?.createdBy || actor, updatedAt: nowMs, updatedBy: actor, version: (existingLocal?.version || 0) + 1 };
+      if (formPresetOn && payload.worker === "작업예정") payload.docTouched = [...formDocTouched];
 
       try {
         if (editId && db) {
@@ -7315,6 +7470,7 @@
           updatedBy: actor,
           version: (base.version || 0) + 1
         };
+        if (updated.reportStatus !== base.reportStatus) markDocTouched(base, updated, "reportStatus");
         const stageCh = updated.reportStatus !== base.reportStatus ? applyStageTo(updated, nextStageAfterField(updated, "reportStatus")) : [];
         records[idx] = updated;
         if (db) await setDoc(doc(db, "zenops_quality_records", recId), updated);
@@ -7602,6 +7758,7 @@
           updatedBy: actor,
           version: (base.version || 0) + 1
         };
+        if (updated.reportStatus !== base.reportStatus) markDocTouched(base, updated, "reportStatus");
         const stageCh = updated.reportStatus !== base.reportStatus ? applyStageTo(updated, nextStageAfterField(updated, "reportStatus")) : [];
         records[idx] = updated;
         if (db) await setDoc(doc(db, "zenops_quality_records", recordId), updated);
