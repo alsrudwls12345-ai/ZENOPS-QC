@@ -153,7 +153,7 @@
           <div class="min-w-0">
             <div class="flex items-center gap-1.5 sm:gap-2">
               <span class="font-extrabold tracking-wider text-base sm:text-lg leading-tight whitespace-nowrap">ZENOPS</span>
-              <span class="text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded bg-purple-800/80 text-purple-200 font-semibold whitespace-nowrap shrink-0">품질팀</span><span class="text-[9.5px] font-mono text-slate-400 font-semibold shrink-0">v36</span>
+              <span class="text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded bg-purple-800/80 text-purple-200 font-semibold whitespace-nowrap shrink-0">품질팀</span><span class="text-[9.5px] font-mono text-slate-400 font-semibold shrink-0">v37</span>
             </div>
             <p class="hidden sm:block text-[11px] text-slate-400 truncate">광학 품질팀 통합 업무 이력관리 시스템</p>
           </div>
@@ -186,7 +186,7 @@
 
   <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
     <section class="space-y-2.5">
-      <!-- 1줄: 진행 단계별 현황 (전체 · 작업예정 → 진행중 → 서류대기 → 포장대기 → 출하완료 · 보류) -->
+      <!-- 1줄: 진행 단계별 현황 (전체 · 작업예정 → 진행중 → 서류대기 → 포장대기 → 완료 · 보류) -->
       <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
         <button onclick="quickFilter('ALL')" id="kpi-ALL" class="kpi-card text-left bg-white p-3 rounded-xl border-2 border-purple-700 shadow-sm transition hover:shadow">
           <div class="flex items-center justify-between gap-1"><span class="text-[11px] sm:text-xs font-bold text-slate-600">전체 업무</span><span id="statTodayMini" class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700">오늘 0</span></div>
@@ -208,8 +208,8 @@
           <div class="flex items-center justify-between gap-1"><span class="text-[11px] sm:text-xs font-bold text-sky-800">📦 포장대기</span><span class="hidden lg:inline text-[11px] text-slate-300 font-bold">4 →</span></div>
           <div id="statStagePack" class="text-2xl font-extrabold text-blue-700 mt-1 leading-none">0</div>
         </button>
-        <button onclick="quickFilter('출하완료')" id="kpi-출하완료" class="kpi-card text-left bg-emerald-50/70 p-3 rounded-xl border border-emerald-200 shadow-sm transition hover:shadow">
-          <div class="flex items-center justify-between gap-1"><span class="text-[11px] sm:text-xs font-bold text-emerald-700">✅ 출하완료</span><span class="hidden lg:inline text-[11px] text-emerald-400 font-bold">5</span></div>
+        <button onclick="quickFilter('완료')" id="kpi-완료" class="kpi-card text-left bg-emerald-50/70 p-3 rounded-xl border border-emerald-200 shadow-sm transition hover:shadow">
+          <div class="flex items-center justify-between gap-1"><span class="text-[11px] sm:text-xs font-bold text-emerald-700">✅ 완료</span><span class="hidden lg:inline text-[11px] text-emerald-400 font-bold">5</span></div>
           <div id="statStageDone" class="text-2xl font-extrabold text-emerald-700 mt-1 leading-none">0</div>
         </button>
         <button onclick="quickFilter('보류')" id="kpi-보류" class="kpi-card col-span-2 sm:col-span-2 lg:col-span-1 text-left bg-white p-3 rounded-xl border border-rose-200 shadow-sm transition hover:shadow">
@@ -231,7 +231,7 @@
         </div>
         <div class="flex items-center gap-1.5 shrink-0 ml-auto">
           <button type="button" onclick="quickFilter('TODAY')" id="kpi-TODAY" class="kpi-card px-2.5 py-1 rounded-lg border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/70 text-[11px] font-bold text-indigo-700 transition whitespace-nowrap">📅 오늘 작업 <span id="statToday">0</span></button>
-          <button type="button" onclick="toggleGroupByDue()" id="groupByDueBtn" title="목록을 지연 → 오늘 → 임박 → 여유 → 납기 미정 → 출하완료 그룹으로 분리 표시" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-[11px] font-bold text-slate-700 transition whitespace-nowrap">🗂 납기별 그룹 보기</button>
+          <button type="button" onclick="toggleGroupByDue()" id="groupByDueBtn" title="목록을 지연 → 오늘 → 임박 → 여유 → 납기 미정 → 완료 그룹으로 분리 표시" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-[11px] font-bold text-slate-700 transition whitespace-nowrap">🗂 납기별 그룹 보기</button>
         </div>
       </div>
     </section>
@@ -270,7 +270,7 @@
             <option value="생산 출고품">생산 출고품</option><option value="재고 출고품">재고 출고품</option><option value="조립 출고품">조립 출고품</option><option value="외주 출고품">외주 출고품</option>
             <option value="수입검사">수입검사</option><option value="자이고 측정건">자이고 측정건</option><option value="분광기 측정건">분광기 측정건</option><option value="현미경 측정건">현미경 측정건</option><option value="제품 분석건">제품 분석건</option><option value="사내 코팅">사내 코팅</option>
           </select>
-          <select id="filterStatus" onchange="onListFilterChange()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-purple-700"><option value="">전체 진행단계</option><option value="작업예정">🗓 작업예정</option><option value="진행중">⚙ 진행중</option><option value="서류대기">📄 서류대기</option><option value="포장대기">📦 포장대기</option><option value="출하완료">✅ 출하완료</option><option value="보류">🚨 보류</option><option value="ACTIVE_ONLY">⏳ 미출하 전체</option><option value="ISSUE_ALL">🚨 이슈 이력건 전체</option><option value="ISSUE_DONE">✅ 이슈 후 완료건</option></select>
+          <select id="filterStatus" onchange="onListFilterChange()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-purple-700"><option value="">전체 진행단계</option><option value="작업예정">🗓 작업예정</option><option value="진행중">⚙ 진행중</option><option value="서류대기">📄 서류대기</option><option value="포장대기">📦 포장대기</option><option value="완료">✅ 완료</option><option value="보류">🚨 보류</option><option value="ACTIVE_ONLY">⏳ 미완료 전체</option><option value="ISSUE_ALL">🚨 이슈 이력건 전체</option><option value="ISSUE_DONE">✅ 이슈 후 완료건</option></select>
           <div id="filterPackingWrap" class="relative" onclick="event.stopPropagation()">
             <button type="button" id="filterPackingBtn" onclick="togglePackingFilterMenu(event)" aria-haspopup="true" aria-expanded="false" title="포장·재고이관 중복 체크 필터" class="w-full h-full min-h-[38px] flex items-center justify-between gap-1 text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white text-slate-800 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-purple-700 transition">
               <span id="filterPackingLabel" class="truncate text-left">전체 포장·재고이관</span>
@@ -909,7 +909,7 @@
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div><label class="block text-xs font-bold text-slate-700 mb-1">업무 고유번호</label><input type="text" id="fWorkNo" readonly class="w-full bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-500 font-mono text-xs" /></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">진행단계 <span class="text-rose-600">*</span></label><select id="fStatus" required onchange="handleStatusChange(this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-semibold text-xs sm:text-sm focus:ring-2 focus:ring-purple-700 focus:outline-none"><option value="작업예정">🗓 작업예정</option><option value="진행중">⚙ 진행중</option><option value="서류대기">📄 서류대기</option><option value="포장대기">📦 포장대기</option><option value="출하완료">✅ 출하완료</option><option value="보류">🚨 보류</option></select></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">진행단계 <span class="text-rose-600">*</span></label><select id="fStatus" required onchange="handleStatusChange(this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-semibold text-xs sm:text-sm focus:ring-2 focus:ring-purple-700 focus:outline-none"><option value="작업예정">🗓 작업예정</option><option value="진행중">⚙ 진행중</option><option value="서류대기">📄 서류대기</option><option value="포장대기">📦 포장대기</option><option value="완료">✅ 완료</option><option value="보류">🚨 보류</option></select></div>
         </div>
 
         <div id="issueTrackBox" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 transition">
@@ -1790,23 +1790,23 @@
     let dueFilterMode = "ALL", groupByDueMode = localStorage.getItem("zenops_qc_group_due") === "true";
     const inFlightQuickUpdates = new Set();
 
-    const STAGE_LIST = ["작업예정", "진행중", "서류대기", "포장대기", "출하완료", "보류"];
+    const STAGE_LIST = ["작업예정", "진행중", "서류대기", "포장대기", "완료", "보류"];
     const STAGE_META = {
       "작업예정": { icon: "🗓", badge: "bg-slate-100 text-slate-700 border border-slate-300", order: "1" },
       "진행중":   { icon: "⚙",  badge: "bg-amber-100 text-amber-800 border border-amber-200", order: "2" },
       "서류대기": { icon: "📄", badge: "bg-violet-100 text-violet-800 border border-violet-200", order: "3" },
       "포장대기": { icon: "📦", badge: "bg-sky-100 text-sky-800 border border-sky-200", order: "4" },
-      "출하완료": { icon: "✅", badge: "bg-emerald-100 text-emerald-800 border border-emerald-200", order: "5" },
+      "완료":     { icon: "✅", badge: "bg-emerald-100 text-emerald-800 border border-emerald-200", order: "5" },
       "보류":     { icon: "🚨", badge: "bg-rose-100 text-rose-800 border border-rose-200", order: "6" }
     };
     function normalizeStatus(st) {
       const s = String(st || "").trim();
       if (s === "진행 중" || s === "진행중") return "진행중";
-      if (s === "완료" || s === "출하완료") return "출하완료";
+      if (s === "완료" || s === "출하완료") return "완료";
       if (STAGE_META[s]) return s;
       return "진행중";
     }
-    function isCompletedStatus(st) { return normalizeStatus(st) === "출하완료"; }
+    function isCompletedStatus(st) { return normalizeStatus(st) === "완료"; }
     function isHoldStatus(st) { return normalizeStatus(st) === "보류"; }
 
     function parseFlexibleYmd(raw) {
@@ -1842,7 +1842,7 @@
       SOON:    { rank: 2, label: "🟡 납기 임박 (3일 이내)", rowCls: "bg-amber-50/90 text-amber-800 border-amber-200", pillCls: "bg-amber-100 text-amber-800 border border-amber-300 font-bold" },
       SAFE:    { rank: 3, label: "🟢 납기 여유 (4일 이상)", rowCls: "bg-emerald-50/70 text-emerald-800 border-emerald-200", pillCls: "bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold" },
       NONE:    { rank: 4, label: "⚪ 영업납기 미정 (별도 분리)", rowCls: "bg-slate-100 text-slate-700 border-slate-200", pillCls: "bg-slate-100 text-slate-500 border border-slate-200 font-medium" },
-      DONE:    { rank: 5, label: "✅ 출하완료", rowCls: "bg-slate-50 text-slate-500 border-slate-200", pillCls: "bg-slate-50 text-slate-400 border border-slate-200 font-medium" }
+      DONE:    { rank: 5, label: "✅ 완료", rowCls: "bg-slate-50 text-slate-500 border-slate-200", pillCls: "bg-slate-50 text-slate-400 border border-slate-200 font-medium" }
     };
     function getSalesDueInfo(r) {
       if (!r) return { key: "NONE", diff: null, label: "납기 미정", shortDate: "" };
@@ -3518,9 +3518,9 @@
         }
         if (catFilter && normalizeCategory(r.category) !== catFilter) return false;
         if (titleFilter && !(r.title || "").includes(titleFilter)) return false;
-        if (st === "ACTIVE_ONLY") { if (normSt === "출하완료") return false; }
+        if (st === "ACTIVE_ONLY") { if (normSt === "완료") return false; }
         else if (st === "ISSUE_ALL") { if (!hasIssueHistory(r)) return false; }
-        else if (st === "ISSUE_DONE") { if (!(hasIssueHistory(r) && normSt === "출하완료")) return false; }
+        else if (st === "ISSUE_DONE") { if (!(hasIssueHistory(r) && normSt === "완료")) return false; }
         else if (st && normSt !== normalizeStatus(st)) return false;
         if (packFilterVals.length > 0 && !packFilterVals.includes(r.packingStatus || "해당없음")) return false;
         if (stockFilterVals.length > 0) {
@@ -3771,7 +3771,7 @@
         if (id === "kpi-진행중") return "border-amber-200";
         if (id === "kpi-서류대기") return "border-violet-200";
         if (id === "kpi-포장대기") return "border-sky-200";
-        if (id === "kpi-출하완료") return "border-emerald-200";
+        if (id === "kpi-완료") return "border-emerald-200";
         if (id === "kpi-보류") return "border-rose-200";
         if (id === "kpi-TODAY") return "border-indigo-200";
         return "border-slate-200";
@@ -3996,7 +3996,7 @@
       updateStorageUI();
       const todayStr = getTodayKst();
       const todayWorkCnt = records.filter(r => r.workDate === todayStr).length;
-      const stageCounts = { "작업예정": 0, "진행중": 0, "서류대기": 0, "포장대기": 0, "출하완료": 0, "보류": 0 };
+      const stageCounts = { "작업예정": 0, "진행중": 0, "서류대기": 0, "포장대기": 0, "완료": 0, "보류": 0 };
       const dueCounts = { OVERDUE: 0, TODAY: 0, SOON: 0, SAFE: 0, NONE: 0 };
       const allRecIds = new Set(records.map(r => r.id));
       records.forEach(r => {
@@ -4015,7 +4015,7 @@
       document.getElementById("statStageProgress").textContent = stageCounts["진행중"];
       document.getElementById("statStageDoc").textContent = stageCounts["서류대기"];
       document.getElementById("statStagePack").textContent = stageCounts["포장대기"];
-      document.getElementById("statStageDone").textContent = stageCounts["출하완료"];
+      document.getElementById("statStageDone").textContent = stageCounts["완료"];
       document.getElementById("statHold").textContent = stageCounts["보류"];
       document.getElementById("dueCntOverdue").textContent = dueCounts.OVERDUE;
       document.getElementById("dueCntToday").textContent = dueCounts.TODAY;
@@ -4454,7 +4454,7 @@
 
       return allPending.filter(r => {
         const ns = normalizeStatus(r.status);
-        if (packingStatusFilter === "완료" && !["포장대기", "출하완료"].includes(ns)) return false;
+        if (packingStatusFilter === "완료" && !["포장대기", "완료"].includes(ns)) return false;
         if (packingStatusFilter === "진행 중" && !["작업예정", "진행중", "서류대기"].includes(ns)) return false;
         if (packingStatusFilter === "보류" && ns !== "보류") return false;
         if (onlyDeliv && toNum(r.qtyDelivered) <= 0) return false;
@@ -4468,7 +4468,7 @@
         const dbDate = (b.completedDate || b.workDate || "");
         if (packingSortMode === "dueAsc") return compareByDuePriority(a, b);
         if (packingSortMode === "readyFirst") {
-          const rankFn = st => ["포장대기", "출하완료"].includes(normalizeStatus(st)) ? 0 : (normalizeStatus(st) === "보류" ? 2 : 1);
+          const rankFn = st => ["포장대기", "완료"].includes(normalizeStatus(st)) ? 0 : (normalizeStatus(st) === "보류" ? 2 : 1);
           const ra = rankFn(a.status), rb = rankFn(b.status);
           if (ra !== rb) return ra - rb;
           return dbDate.localeCompare(da) || (b.updatedAt || 0) - (a.updatedAt || 0);
@@ -4495,7 +4495,7 @@
 
     window.renderPackingQueue = function () {
       const allPending = getPackingPendingRecords(false);
-      const doneCnt = allPending.filter(r => ["포장대기", "출하완료"].includes(normalizeStatus(r.status))).length;
+      const doneCnt = allPending.filter(r => ["포장대기", "완료"].includes(normalizeStatus(r.status))).length;
       const progCnt = allPending.filter(r => ["작업예정", "진행중", "서류대기"].includes(normalizeStatus(r.status))).length;
       const holdCnt = allPending.filter(r => isHoldStatus(r.status)).length;
       const totalDelivQty = allPending.reduce((s, r) => s + toNum(r.qtyDelivered), 0);
@@ -4543,7 +4543,7 @@
         clientView.innerHTML = sortedKeys.map(clientName => {
           const items = groups[clientName];
           const grpDeliv = items.reduce((s, r) => s + toNum(r.qtyDelivered), 0);
-          const grpDone = items.filter(r => ["포장대기", "출하완료"].includes(normalizeStatus(r.status))).length;
+          const grpDone = items.filter(r => ["포장대기", "완료"].includes(normalizeStatus(r.status))).length;
           return `<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
             <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
@@ -4588,7 +4588,7 @@
       const tbody = document.getElementById("packingDesktopBody");
       tbody.innerHTML = filtered.map(r => {
         const note = getPackingNoteSummary(r);
-        const isReady = ["포장대기", "출하완료"].includes(normalizeStatus(r.status));
+        const isReady = ["포장대기", "완료"].includes(normalizeStatus(r.status));
         return `<tr onclick="openDetailModal('${r.id}')" class="hover:bg-purple-50/50 cursor-pointer transition align-middle ${isReady ? "bg-emerald-50/20" : ""}">
           <td class="py-2.5 px-2.5">
             <div class="flex flex-wrap items-center gap-1">${statusBadgeWithIssue(r)}</div>
@@ -4629,7 +4629,7 @@
       const mobileEl = document.getElementById("packingMobileList");
       mobileEl.innerHTML = filtered.map(r => {
         const note = getPackingNoteSummary(r);
-        return `<div onclick="openDetailModal('${r.id}')" class="bg-white p-3.5 rounded-xl border ${["포장대기", "출하완료"].includes(normalizeStatus(r.status)) ? "border-emerald-300" : "border-slate-200"} shadow-sm space-y-2 text-xs">
+        return `<div onclick="openDetailModal('${r.id}')" class="bg-white p-3.5 rounded-xl border ${["포장대기", "완료"].includes(normalizeStatus(r.status)) ? "border-emerald-300" : "border-slate-200"} shadow-sm space-y-2 text-xs">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 min-w-0">
               ${statusBadgeWithIssue(r)}
