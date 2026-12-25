@@ -5,44 +5,193 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#1f5a92" />
   <title>ZENOPS | 품질팀 통합 업무 이력관리 시스템</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://d3js.org/d3.v7.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
-    body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #f8fafc; color: #0f172a; -webkit-tap-highlight-color: transparent; overscroll-behavior-x: none; overflow-x: clip; transition: background-color 0.2s, color 0.2s; }
-    header { background: linear-gradient(90deg, #1e293b 0%, #243347 100%); border-bottom: 1px solid #334155; }
+    body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #ffffff; color: #1e293b; -webkit-tap-highlight-color: transparent; overscroll-behavior-x: none; overflow-x: clip; transition: background-color 0.2s, color 0.2s; font-size: 13px; }
+    header { background-color: #1f5a92; border-bottom: 1px solid #174672; }
     .scrollbar-hide::-webkit-scrollbar { display: none; }
     .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
-    .modal-backdrop { background-color: rgba(15, 23, 42, 0.58); backdrop-filter: blur(2px); }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-    .animate-fade { animation: fadeIn 0.2s ease-out forwards; }
+    .modal-backdrop { background-color: rgba(15, 23, 42, 0.52); backdrop-filter: blur(1.5px); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade { animation: fadeIn 0.16s ease-out forwards; }
 
-    /* Option B 기본 톤: 절제된 블루·네이비 포인트 */
-    .bg-purple-700, .bg-purple-800 { background-color: #2563eb !important; }
-    .hover\:bg-purple-600:hover, .hover\:bg-purple-800:hover { background-color: #1d4ed8 !important; }
-    .text-purple-800, .text-purple-700, .text-purple-900, .text-purple-950 { color: #1e3a5f !important; }
-    .text-purple-600, .text-purple-300, .text-purple-200 { color: #93c5fd !important; }
+    /* 기본 포인트 컬러 (촘촘한 표: #1f5a92) */
+    .bg-purple-700, .bg-purple-800 { background-color: #1f5a92 !important; }
+    .hover\:bg-purple-600:hover, .hover\:bg-purple-800:hover { background-color: #164673 !important; }
+    .text-purple-800, .text-purple-700, .text-purple-900, .text-purple-950 { color: #1f5a92 !important; }
+    .text-purple-600, .text-purple-300, .text-purple-200 { color: #2b7cc0 !important; }
     .border-purple-700, .border-purple-400, .border-purple-300, .border-purple-200 { border-color: #cbd5e1 !important; }
-    .bg-purple-50, .bg-purple-50\/70, .bg-purple-50\/60, .bg-purple-100 { background-color: #f8fafc !important; }
-    .hover\:bg-purple-50:hover, .hover\:bg-purple-50\/50:hover, .hover\:bg-purple-50\/40:hover, .hover\:bg-purple-50\/60:hover, .hover\:bg-purple-100:hover { background-color: #f1f5f9 !important; }
-    .focus\:ring-purple-700:focus, .focus\:ring-purple-600:focus { --tw-ring-color: #2563eb !important; }
-    .focus\:border-purple-700:focus, .focus\:border-purple-600:focus { border-color: #2563eb !important; }
+    .bg-purple-50, .bg-purple-50\/70, .bg-purple-50\/60, .bg-purple-100 { background-color: #edf1f5 !important; }
+    .hover\:bg-purple-50:hover, .hover\:bg-purple-50\/50:hover, .hover\:bg-purple-50\/40:hover, .hover\:bg-purple-50\/60:hover, .hover\:bg-purple-100:hover { background-color: #edf4fb !important; }
+    .focus\:ring-purple-700:focus, .focus\:ring-purple-600:focus { --tw-ring-color: #1f5a92 !important; }
+    .focus\:border-purple-700:focus, .focus\:border-purple-600:focus { border-color: #1f5a92 !important; }
 
-    /* 서브 테마 1: 제놉스 그룹웨어 스틸 블루 */
+    /* 촘촘한 표 (기본) 전용 레이아웃·헤더·탭·KPI·테이블·모달 */
+    .hdr-link-btn { color: rgba(255, 255, 255, 0.92); background: transparent; border: 1px solid transparent; border-radius: 3px; font-size: 12px; font-weight: 500; padding: 4px 8px; transition: background-color 0.15s; white-space: nowrap; }
+    .hdr-link-btn:hover { background-color: rgba(255, 255, 255, 0.12); color: #ffffff; }
+    .hdr-outline-btn { color: #ffffff; background-color: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.38); border-radius: 3px; font-size: 12px; font-weight: 600; padding: 4px 10px; transition: background-color 0.15s; white-space: nowrap; }
+    .hdr-outline-btn:hover { background-color: rgba(255, 255, 255, 0.16); }
+    .hdr-primary-btn { color: #1e293b; background-color: #ffffff; border: 1px solid #ffffff; border-radius: 3px; font-size: 12px; font-weight: 700; padding: 4px 12px; transition: background-color 0.15s; white-space: nowrap; }
+    .hdr-primary-btn:hover { background-color: #edf1f5; }
+
+    /* 메인 상단 밑줄 탭 */
+    .dense-nav { background-color: #ffffff; border-bottom: 1px solid #d9dde2; }
+    .dense-tab { position: relative; color: #475569; font-weight: 600; font-size: 11px; padding: 8px 4px; border-bottom: 2px solid transparent; transition: color 0.15s, border-color 0.15s, background-color 0.15s; }
+    .dense-tab:hover { color: #0f172a; background-color: #f8fafb; }
+    .dense-tab.is-active { color: #0f172a; font-weight: 800; border-bottom-color: #1f5a92; }
+    .dense-tab-cnt { color: #1f5a92; font-weight: 800; font-size: 10.5px; }
+    @media (min-width: 768px) { .dense-tab { font-size: 12.5px; padding: 9px 10px; } .dense-tab-cnt { font-size: 11.5px; } }
+
+    /* 연결형 KPI 단계 스트립 */
+    .kpi-strip { border: 1px solid #cbd5e1; border-radius: 3px; background-color: #ffffff; overflow: hidden; }
+    .kpi-cell { position: relative; background-color: #ffffff; border-top: 3px solid var(--kpi-accent, #cbd5e1); border-right: 1px solid #e2e8f0; border-bottom: 1px solid #e2e8f0; transition: background-color 0.15s; text-align: left; }
+    .kpi-cell:hover { background-color: #f4f7fa; }
+    .kpi-cell.is-active { background-color: #dfeaf5 !important; }
+    @media (min-width: 1024px) {
+      .kpi-cell { border-bottom: none; }
+      .kpi-cell:last-child { border-right: none; }
+    }
+    .kpi-num { font-variant-numeric: tabular-nums; }
+    .kpi-arrow { color: #64748b; font-size: 12px; font-weight: 700; line-height: 1; }
+
+    /* 영업납기 우선순위 바 */
+    .due-bar { background-color: #ffffff; border: 1px solid #d9dde2; border-radius: 3px; }
+    .due-pill-btn { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 3px; font-size: 11.5px; font-weight: 600; border: 1px solid #cbd5e1; background-color: #ffffff; color: #334155; transition: background-color 0.15s, border-color 0.15s; white-space: nowrap; }
+    .due-pill-btn:hover { background-color: #f1f5f9; }
+    .due-pill-btn.is-active { background-color: #dfeaf5; border-color: #1f5a92; color: #1f5a92; font-weight: 800; }
+    .due-dot { width: 7px; height: 7px; border-radius: 9999px; display: inline-block; flex-shrink: 0; }
+
+    /* 촘촘한 필터 입력/버튼 */
+    .dense-input { height: 32px; font-size: 12px; border: 1px solid #cbd5e1; border-radius: 3px; background-color: #ffffff; color: #1e293b; padding: 0 8px; }
+    .dense-input:focus { outline: none; border-color: #1f5a92; box-shadow: 0 0 0 1px #1f5a92; }
+    .dense-chip-filter { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 2px; font-size: 11px; font-weight: 600; border: 1px solid #cbd5e1; background-color: #ffffff; color: #334155; transition: background-color 0.12s; }
+    .dense-chip-filter:hover { background-color: #f1f5f9; }
+    .dense-chip-filter.is-on { background-color: #1f5a92; border-color: #1f5a92; color: #ffffff; font-weight: 700; }
+
+    /* 촘촘한 데이터 표 */
+    .dense-table-wrap { border: 1px solid #cbd5e1; border-radius: 2px; background-color: #ffffff; overflow: hidden; }
+    .dense-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .dense-table thead tr { background-color: #edf1f5; border-bottom: 1px solid #cbd5e1; }
+    .dense-table thead th { padding: 7px 8px; font-size: 11.5px; font-weight: 700; color: #1e293b; border-right: 1px solid #dce2e8; text-align: left; }
+    .dense-table thead th:last-child { border-right: none; }
+    .dense-table tbody td { padding: 7px 8px; font-size: 11.5px; border-bottom: 1px solid #e2e6ea; border-right: 1px solid #eef1f4; vertical-align: top; line-height: 1.38; }
+    .dense-table tbody td:last-child { border-right: none; }
+    .dense-table tbody tr.dense-row-even { background-color: #f8fafb; }
+    .dense-table tbody tr.dense-row-odd { background-color: #ffffff; }
+    .dense-table tbody tr.dense-row:hover { background-color: #edf4fb; }
+
+    /* 서류 · 포장 · 사진 정갈한 2x2 상태 그리드 */
+    .doc-chip { display: inline-flex; align-items: center; justify-content: space-between; gap: 3px; padding: 2px 5px; border-radius: 2px; font-size: 10.5px; line-height: 1.25; white-space: nowrap; border: 1px solid #d9dde2; transition: background-color 0.12s, filter 0.12s; }
+    .doc-chip-inline { display: inline-flex; align-items: center; gap: 3px; padding: 1.5px 5px; border-radius: 2px; font-size: 10.5px; line-height: 1.25; white-space: nowrap; border: 1px solid #d9dde2; }
+    .doc-chip-done { background-color: #ffffff; border-color: #cbd5e1; color: #1f5a92; }
+    .doc-chip-done .doc-k { color: #475569; font-weight: 500; }
+    .doc-chip-done .doc-v { color: #1f5a92; font-weight: 700; }
+    .doc-chip-pending { background-color: #fff0d1; border-color: #e5ca91; color: #5f3d02; }
+    .doc-chip-pending .doc-k { color: #6b4700; font-weight: 600; }
+    .doc-chip-pending .doc-v { color: #5f3d02; font-weight: 700; }
+    .is-planned-row .doc-chip-pending { background-color: #ffffff; border-color: #d9dde2; color: #64748b; }
+    .is-planned-row .doc-chip-pending .doc-k { color: #64748b; font-weight: 500; }
+    .is-planned-row .doc-chip-pending .doc-v { color: #64748b; font-weight: 600; }
+    .is-planned-row .photo-mark-miss { color: #64748b !important; }
+    .doc-chip-none { background-color: #ffffff; border-color: #e5e7eb; color: #94a3b8; }
+    .doc-chip-none .doc-k { color: #94a3b8; font-weight: 500; }
+    .doc-chip-none .doc-v { color: #94a3b8; font-weight: 600; }
+    .doc-note-line { margin-top: 4px; padding-left: 5px; border-left: 2px solid #94a3b8; font-size: 10.5px; line-height: 1.3; color: #475569; }
+    .doc-chip-btn { cursor: pointer; user-select: none; }
+    .doc-chip-btn:hover { filter: brightness(0.95); }
+    .doc-chip-btn.is-saving { opacity: 0.55; pointer-events: none; }
+
+    /* 진행단계 사각 뱃지 */
+    .stage-pill { display: inline-flex; align-items: center; justify-content: center; gap: 2px; min-width: 60px; padding: 2.5px 6px; border-radius: 2px; font-size: 11px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
+    .stage-planned { background-color: #e6e9ed; color: #334155; }
+    .stage-progress { background-color: #ffe6ad; color: #5f3d02; }
+    .stage-doc { background-color: #e9e1fb; color: #4c1d95; }
+    .stage-pack { background-color: #d6e9fa; color: #1e4e79; }
+    .stage-done { background-color: #dcfce7; color: #166534; }
+    .stage-hold { background-color: #b42313; color: #ffffff; }
+    .status-pill-btn { cursor: pointer; transition: filter 0.12s; }
+    .status-pill-btn:hover { filter: brightness(0.93); }
+
+    /* 영업납기 배지 */
+    .due-tag { display: inline-block; padding: 1px 5px; border-radius: 2px; font-size: 10px; line-height: 1.35; white-space: nowrap; }
+    .due-tag-overdue { background-color: #b42313; color: #ffffff; font-weight: 800; }
+    .due-tag-today { background-color: #ffdcc2; color: #7d2f00; font-weight: 800; }
+    .due-tag-soon { background-color: #fff0d1; color: #6b4700; font-weight: 700; }
+    .due-tag-safe { color: #475569; font-weight: 500; padding: 0; }
+    .due-tag-none { color: #64748b; font-weight: 500; padding: 0; }
+
+    /* 촘촘한 표 모달 헤더 (깔끔한 화이트) */
+    body.theme-dense .modal-hdr { background-color: #ffffff !important; color: #0f172a !important; border-bottom: 1px solid #d9dde2; }
+    body.theme-dense .modal-hdr h3 { color: #0f172a !important; }
+    body.theme-dense .modal-hdr p, body.theme-dense .modal-hdr .text-slate-400, body.theme-dense .modal-hdr .text-slate-300 { color: #64748b !important; }
+    body.theme-dense .modal-hdr button.modal-close-btn { color: #334155 !important; }
+    body.theme-dense .modal-hdr button.modal-close-btn:hover { color: #0f172a !important; background-color: #f1f5f9; border-radius: 3px; }
+    body.theme-dense .modal-hdr .bg-slate-800 { background-color: #ffffff !important; border-color: #cbd5e1 !important; color: #1e293b !important; }
+    body.theme-dense .modal-hdr .text-sky-300, body.theme-dense .modal-hdr .text-purple-300 { color: #1f5a92 !important; }
+    body.theme-dense .modal-shell { border-radius: 4px !important; }
+    body.theme-dense #formModal input:not([type="checkbox"]):not([type="file"]):not([type="hidden"]),
+    body.theme-dense #formModal select,
+    body.theme-dense #formModal textarea { border-radius: 3px; border-color: #cbd5e1; font-size: 12.5px; }
+    body.theme-dense #orderScanBox, body.theme-dense #calendarPasteBox { background-color: #edf1f5 !important; border-color: #dce2e8 !important; border-radius: 3px !important; }
+    body.theme-dense .dense-accent-btn { background-color: #1f5a92 !important; border-color: #1f5a92 !important; color: #ffffff !important; border-radius: 3px !important; }
+    body.theme-dense .dense-accent-btn:hover { background-color: #164673 !important; }
+
+    /* 서브 테마: 슬레이트 기본 */
+    body.theme-slate { background-color: #f8fafc; }
+    body.theme-slate header { background: linear-gradient(90deg, #1e293b 0%, #243347 100%) !important; border-bottom: 1px solid #334155; }
+    body.theme-slate .bg-purple-700, body.theme-slate .bg-purple-800 { background-color: #2563eb !important; }
+    body.theme-slate .hover\:bg-purple-600:hover, body.theme-slate .hover\:bg-purple-800:hover { background-color: #1d4ed8 !important; }
+    body.theme-slate .dense-tab.is-active { border-bottom-color: #2563eb; }
+    body.theme-slate .dense-tab-cnt { color: #2563eb; }
+
+    /* 서브 테마: 스틸 블루 */
     body.theme-blue { background-color: #f4f7fa; }
     body.theme-blue header { background: linear-gradient(90deg, #1e4e79 0%, #2b5f8f 100%) !important; border-bottom: 1px solid #3b6e9c; }
     body.theme-blue .bg-purple-700, body.theme-blue .bg-purple-800 { background-color: #2b5f8f !important; }
     body.theme-blue .hover\:bg-purple-600:hover, body.theme-blue .hover\:bg-purple-800:hover { background-color: #1e4e79 !important; }
-    body.theme-blue .text-purple-800, body.theme-blue .text-purple-700, body.theme-blue .text-purple-900, body.theme-blue .text-purple-950 { color: #1e4e79 !important; }
-    body.theme-blue .border-purple-700, body.theme-blue .border-purple-300, body.theme-blue .border-purple-200 { border-color: #bfdbfe !important; }
-    body.theme-blue .bg-purple-50, body.theme-blue .bg-purple-50\/70, body.theme-blue .bg-purple-50\/60 { background-color: #f0f7ff !important; }
 
-    /* 서브 테마 2: 제놉스 다크 */
+    /* 서브 테마: 다크 모드 */
     body.theme-dark { background-color: #0b1120; color: #e2e8f0; }
     body.theme-dark header { background: linear-gradient(90deg, #070c17 0%, #111b2e 100%) !important; border-bottom: 1px solid #1e293b; }
+    body.theme-dark .hdr-primary-btn { background-color: #2563eb; border-color: #2563eb; color: #ffffff; }
+    body.theme-dark .hdr-primary-btn:hover { background-color: #3b82f6; }
+    body.theme-dark .dense-nav { background-color: #0f172a; border-bottom-color: #1e293b; }
+    body.theme-dark .dense-tab { color: #94a3b8; }
+    body.theme-dark .dense-tab:hover { color: #f8fafc; background-color: #162033; }
+    body.theme-dark .dense-tab.is-active { color: #f8fafc; border-bottom-color: #3b82f6; }
+    body.theme-dark .dense-tab-cnt { color: #60a5fa; }
+    body.theme-dark .kpi-strip { background-color: #0f172a; border-color: #1e293b; }
+    body.theme-dark .kpi-cell { background-color: #0f172a; border-right-color: #1e293b; border-bottom-color: #1e293b; }
+    body.theme-dark .kpi-cell:hover { background-color: #162033; }
+    body.theme-dark .kpi-cell.is-active { background-color: #17253d !important; }
+    body.theme-dark .due-bar { background-color: #0f172a; border-color: #1e293b; }
+    body.theme-dark .due-pill-btn { background-color: #162033; border-color: #334155; color: #cbd5e1; }
+    body.theme-dark .due-pill-btn:hover { background-color: #1e293b; }
+    body.theme-dark .due-pill-btn.is-active { background-color: #1e3a5f; border-color: #3b82f6; color: #93c5fd; }
+    body.theme-dark .dense-input { background-color: #0b1221; border-color: #334155; color: #f8fafc; }
+    body.theme-dark .dense-chip-filter { background-color: #162033; border-color: #334155; color: #cbd5e1; }
+    body.theme-dark .dense-chip-filter.is-on { background-color: #2563eb; border-color: #2563eb; color: #ffffff; }
+    body.theme-dark .dense-table-wrap { background-color: #0f172a; border-color: #1e293b; }
+    body.theme-dark .dense-table thead tr { background-color: #162033; border-bottom-color: #334155; }
+    body.theme-dark .dense-table thead th { color: #cbd5e1; border-right-color: #1e293b; }
+    body.theme-dark .dense-table tbody td { border-bottom-color: #1e293b; border-right-color: #172133; }
+    body.theme-dark .dense-table tbody tr.dense-row-odd { background-color: #0f172a; }
+    body.theme-dark .dense-table tbody tr.dense-row-even { background-color: #121c2e; }
+    body.theme-dark .dense-table tbody tr.dense-row:hover { background-color: #17253d; }
+    body.theme-dark .stage-planned { background-color: #1e293b; color: #cbd5e1; }
+    body.theme-dark .stage-progress { background-color: rgba(217, 119, 6, 0.28); color: #fcd34d; }
+    body.theme-dark .stage-doc { background-color: rgba(109, 40, 217, 0.30); color: #c4b5fd; }
+    body.theme-dark .stage-pack { background-color: rgba(30, 58, 138, 0.35); color: #93c5fd; }
+    body.theme-dark .stage-done { background-color: rgba(6, 95, 70, 0.32); color: #6ee7b7; }
+    body.theme-dark .stage-hold { background-color: #b91c1c; color: #ffffff; }
+    body.theme-dark .due-tag-today { background-color: rgba(194, 65, 12, 0.35); color: #fdba74; }
+    body.theme-dark .due-tag-soon { background-color: rgba(180, 83, 9, 0.32); color: #fcd34d; }
+    body.theme-dark .due-tag-safe, body.theme-dark .due-tag-none { color: #94a3b8; }
     body.theme-dark .bg-white { background-color: #0f172a !important; color: #e2e8f0 !important; border-color: #1e293b !important; }
     body.theme-dark .bg-slate-50, body.theme-dark .bg-slate-50\/70, body.theme-dark .bg-slate-100 { background-color: #162033 !important; color: #cbd5e1 !important; border-color: #26354d !important; }
     body.theme-dark .text-slate-900, body.theme-dark .text-slate-800, body.theme-dark .text-slate-700 { color: #f1f5f9 !important; }
@@ -58,6 +207,19 @@
     body.theme-dark .photo-mark-done { color: #60a5fa !important; }
     body.theme-dark .photo-mark-miss { color: #fb7185 !important; }
     body.theme-dark select option { background-color: #0b1221; color: #f8fafc; }
+    body.theme-dark .doc-chip-done { background-color: rgba(37, 99, 235, 0.18); border-color: rgba(96, 165, 250, 0.32); }
+    body.theme-dark .doc-chip-done .doc-k { color: #93c5fd; }
+    body.theme-dark .doc-chip-done .doc-v { color: #60a5fa; }
+    body.theme-dark .doc-chip-pending { background-color: rgba(217, 119, 6, 0.18); border-color: rgba(251, 191, 36, 0.34); }
+    body.theme-dark .doc-chip-pending .doc-k { color: #fcd34d; }
+    body.theme-dark .doc-chip-pending .doc-v { color: #fbbf24; }
+    body.theme-dark .is-planned-row .doc-chip-pending { background-color: rgba(30, 41, 59, 0.55); border-color: #334155; }
+    body.theme-dark .is-planned-row .doc-chip-pending .doc-k, body.theme-dark .is-planned-row .doc-chip-pending .doc-v { color: #94a3b8; }
+    body.theme-dark .doc-chip-none { background-color: rgba(30, 41, 59, 0.65); border-color: #26354d; }
+    body.theme-dark .doc-chip-none .doc-k, body.theme-dark .doc-chip-none .doc-v { color: #64748b; }
+    body.theme-dark .doc-note-line { border-left-color: #475569; color: #94a3b8; }
+    body.theme-dark .doc-chip-btn:hover { filter: brightness(1.18); }
+    body.theme-dark .status-pill-btn:hover { filter: brightness(1.15); }
     body.theme-dark .bg-rose-50, body.theme-dark .bg-rose-50\/40, body.theme-dark .bg-rose-50\/60, body.theme-dark .bg-rose-50\/70, body.theme-dark .bg-rose-50\/80 { background-color: rgba(159, 18, 57, 0.22) !important; border-color: rgba(244, 63, 94, 0.35) !important; }
     body.theme-dark .bg-rose-100, body.theme-dark .hover\:bg-rose-100:hover { background-color: rgba(190, 18, 60, 0.30) !important; }
     body.theme-dark .text-rose-950 { color: #ffe4e6 !important; }
@@ -76,32 +238,6 @@
     body.theme-dark .bg-emerald-100, body.theme-dark .bg-emerald-200, body.theme-dark .hover\:bg-emerald-100:hover { background-color: rgba(4, 120, 87, 0.30) !important; }
     body.theme-dark .text-emerald-950, body.theme-dark .text-emerald-900 { color: #d1fae5 !important; }
     body.theme-dark .text-emerald-800, body.theme-dark .text-emerald-700 { color: #6ee7b7 !important; }
-
-    /* 서류 · 포장 · 사진 정갈한 2x2 상태 그리드 */
-    .doc-chip { display: inline-flex; align-items: center; justify-content: space-between; gap: 4px; padding: 3px 6px; border-radius: 5px; font-size: 10.5px; line-height: 1.25; white-space: nowrap; border: 1px solid transparent; transition: background-color 0.15s; }
-    .doc-chip-inline { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 5px; font-size: 10.5px; line-height: 1.25; white-space: nowrap; border: 1px solid transparent; }
-    .doc-chip-done { background-color: #f0f7ff; border-color: #cde2fb; color: #1d4ed8; }
-    .doc-chip-done .doc-k { color: #3b6fb6; font-weight: 500; }
-    .doc-chip-done .doc-v { color: #1d4ed8; font-weight: 700; }
-    .doc-chip-pending { background-color: #fffbeb; border-color: #fde68a; color: #b45309; }
-    .doc-chip-pending .doc-k { color: #a16207; font-weight: 500; }
-    .doc-chip-pending .doc-v { color: #b45309; font-weight: 700; }
-    .doc-chip-none { background-color: #f8fafc; border-color: #e2e8f0; color: #94a3b8; }
-    .doc-chip-none .doc-k { color: #94a3b8; font-weight: 500; }
-    .doc-chip-none .doc-v { color: #94a3b8; font-weight: 600; }
-    .doc-note-line { margin-top: 5px; padding-left: 6px; border-left: 2px solid #94a3b8; font-size: 11px; line-height: 1.3; color: #475569; }
-    body.theme-blue .doc-chip-done { background-color: #eef6ff; border-color: #bfdbfe; }
-    body.theme-blue .doc-chip-done .doc-v { color: #1e4e79; }
-    body.theme-dark .doc-chip-done { background-color: rgba(37, 99, 235, 0.18); border-color: rgba(96, 165, 250, 0.32); }
-    body.theme-dark .doc-chip-done .doc-k { color: #93c5fd; }
-    body.theme-dark .doc-chip-done .doc-v { color: #60a5fa; }
-    body.theme-dark .doc-chip-pending { background-color: rgba(217, 119, 6, 0.18); border-color: rgba(251, 191, 36, 0.34); }
-    body.theme-dark .doc-chip-pending .doc-k { color: #fcd34d; }
-    body.theme-dark .doc-chip-pending .doc-v { color: #fbbf24; }
-    body.theme-dark .doc-chip-none { background-color: rgba(30, 41, 59, 0.65); border-color: #26354d; }
-    body.theme-dark .doc-chip-none .doc-k { color: #64748b; }
-    body.theme-dark .doc-chip-none .doc-v { color: #64748b; }
-    body.theme-dark .doc-note-line { border-left-color: #475569; color: #94a3b8; }
     body.theme-dark .bg-indigo-50, body.theme-dark .bg-indigo-50\/60, body.theme-dark .bg-indigo-50\/70 { background-color: rgba(49, 46, 129, 0.24) !important; border-color: rgba(129, 140, 248, 0.36) !important; }
     body.theme-dark .bg-indigo-100 { background-color: rgba(67, 56, 202, 0.32) !important; }
     body.theme-dark .text-indigo-950, body.theme-dark .text-indigo-900 { color: #e0e7ff !important; }
@@ -110,23 +246,17 @@
     body.theme-dark .bg-blue-100 { background-color: rgba(29, 78, 216, 0.32) !important; }
     body.theme-dark .text-blue-900, body.theme-dark .text-blue-800, body.theme-dark .text-blue-700 { color: #93c5fd !important; }
     body.theme-dark .bg-sky-50, body.theme-dark .bg-sky-100 { background-color: rgba(12, 74, 110, 0.30) !important; border-color: rgba(56, 189, 248, 0.35) !important; }
-    body.theme-dark .text-sky-800 { color: #7dd3fc !important; }
+    body.theme-dark .text-sky-800, body.theme-dark .text-\[\#1f5a92\] { color: #60a5fa !important; }
+    body.theme-dark .text-\[\#b42313\] { color: #fb7185 !important; }
+    body.theme-dark #quickStatusPopover { background-color: #0f172a; border-color: #334155; }
     body.theme-dark .bg-violet-50, body.theme-dark .bg-violet-100 { background-color: rgba(91, 33, 182, 0.28) !important; border-color: rgba(167, 139, 250, 0.38) !important; }
     body.theme-dark .text-violet-800, body.theme-dark .text-violet-700 { color: #c4b5fd !important; }
     body.theme-dark .bg-orange-50, body.theme-dark .bg-orange-100 { background-color: rgba(154, 52, 18, 0.28) !important; border-color: rgba(251, 146, 60, 0.40) !important; }
     body.theme-dark .text-orange-800, body.theme-dark .text-orange-700 { color: #fdba74 !important; }
-    .doc-chip-btn { cursor: pointer; user-select: none; }
-    .doc-chip-btn:hover { filter: brightness(0.95); transform: translateY(-0.5px); box-shadow: 0 1px 2px rgba(15,23,42,0.08); }
-    .doc-chip-btn:active { transform: translateY(0); }
-    .doc-chip-btn.is-saving { opacity: 0.55; pointer-events: none; }
-    body.theme-dark .doc-chip-btn:hover { filter: brightness(1.18); }
-    .status-pill-btn { cursor: pointer; transition: filter 0.15s, transform 0.12s; }
-    .status-pill-btn:hover { filter: brightness(0.94); transform: translateY(-0.5px); }
-    body.theme-dark .status-pill-btn:hover { filter: brightness(1.15); }
-    #quickStatusPopover { position: fixed; z-index: 95; min-width: 136px; }
+    #quickStatusPopover { position: fixed; z-index: 95; min-width: 132px; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col theme-dense">
 
   <div id="quickStatusPopover" class="hidden bg-white border border-slate-200 rounded-xl shadow-2xl p-1.5 space-y-0.5 text-xs" onclick="event.stopPropagation()"></div>
 
@@ -144,118 +274,118 @@
     </div>
   </div>
 
-  <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md">
-    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 lg:py-0 lg:h-16 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+  <header class="text-white sticky top-0 z-40">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2 lg:py-0 lg:h-12 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-1.5">
       <!-- 상단 줄 (모바일/태블릿: 로고 + 잠금/업무등록, PC: 좌측 로고) -->
       <div class="flex items-center justify-between gap-2 min-w-0">
-        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-purple-700 flex items-center justify-center font-extrabold text-sm sm:text-base shrink-0 shadow-inner">품</div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 sm:gap-2">
-              <span class="font-extrabold tracking-wider text-base sm:text-lg leading-tight whitespace-nowrap">ZENOPS</span>
-              <span class="text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded bg-purple-800/80 text-purple-200 font-semibold whitespace-nowrap shrink-0">품질팀</span><span class="text-[9.5px] font-mono text-slate-400 font-semibold shrink-0">v37</span>
-            </div>
-            <p class="hidden sm:block text-[11px] text-slate-400 truncate">광학 품질팀 통합 업무 이력관리 시스템</p>
-          </div>
+        <div class="flex items-baseline gap-2 min-w-0">
+          <span class="font-extrabold tracking-wide text-[15px] sm:text-base leading-none whitespace-nowrap">ZENOPS</span>
+          <span class="hidden sm:inline text-xs text-white/85 font-medium whitespace-nowrap">품질팀</span>
+          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v38</span>
         </div>
         <div class="flex lg:hidden items-center gap-1.5 shrink-0">
-          <button onclick="lockScreenNow()" id="headerLockBtnMobile" class="hidden items-center justify-center px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 transition shrink-0" title="화면 잠금">🔒</button>
-          <button onclick="openFormModal()" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-600 text-white text-xs font-bold shadow transition shrink-0 whitespace-nowrap"><span>＋</span><span>업무 등록</span></button>
+          <button onclick="lockScreenNow()" id="headerLockBtnMobile" class="hidden items-center justify-center px-2 py-1 rounded-[3px] border border-white/30 bg-white/10 hover:bg-white/20 text-xs text-white transition shrink-0" title="화면 잠금">🔒</button>
+          <button onclick="openFormModal()" class="hdr-primary-btn flex items-center gap-1 shrink-0"><span>+</span><span>업무 등록</span></button>
         </div>
       </div>
 
-      <!-- 기능 버튼 줄 (모바일/태블릿: 분리된 2번째 줄 · 가로 스크롤 안전, PC: 우측 1줄 정렬) -->
-      <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-hide pt-2 lg:pt-0 border-t border-white/15 lg:border-t-0 lg:shrink-0 lg:overflow-visible">
-        <button onclick="openOperatorModal()" id="operatorHeaderBtn" title="이 기기의 작업자 이름 설정 (수정·삭제·최근 작업 이력에 기록)" class="shrink-0 whitespace-nowrap flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition"><span>👤</span><span id="operatorHeaderLabel" class="max-w-[76px] truncate">이름 설정</span></button>
-        <button onclick="openSettingsModal()" id="syncStatusBtn" title="클라우드 실시간 연동 · 용량 · 설정" class="shrink-0 whitespace-nowrap flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium transition">
-          <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span><span id="syncLabel" class="hidden 2xl:inline">실시간 연동</span>
-          <span id="headerStorageChip" class="text-[10.5px] sm:text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-700 text-emerald-300 font-bold">0 MB / 1GB</span><span class="text-slate-400">⚙</span>
+      <!-- 기능 버튼 줄 (모바일/태블릿: 분리된 2번째 줄, PC: 우측 1줄 정렬) -->
+      <div class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto scrollbar-hide pt-1.5 lg:pt-0 border-t border-white/15 lg:border-t-0 lg:shrink-0 lg:overflow-visible">
+        <button onclick="openOperatorModal()" id="operatorHeaderBtn" title="이 기기의 작업자 이름 설정 (수정·삭제·최근 작업 이력에 기록)" class="hdr-link-btn shrink-0 flex items-center gap-1"><span id="operatorHeaderLabel" class="max-w-[84px] truncate">이름 설정</span></button>
+        <button onclick="openSettingsModal()" id="syncStatusBtn" title="클라우드 실시간 연동 · 용량 · 설정" class="hdr-link-btn shrink-0 flex items-center gap-1.5">
+          <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-300 shrink-0"></span><span id="syncLabel" class="hidden">실시간 연동</span>
+          <span id="headerStorageChip" class="hidden sm:inline text-[11px] font-mono text-white/90 font-medium">0 MB / 1GB</span><span class="text-white/75 text-xs">⚙</span>
         </button>
-        <button onclick="openWeeklyReportModal()" id="weeklyReportBtn" title="출고 / 완료 엑셀(.xlsx) 추출" class="shrink-0 whitespace-nowrap flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 border border-emerald-500/60 text-xs font-bold text-white shadow-xs transition"><span>📊</span><span class="hidden sm:inline">출고현황</span><span class="sm:hidden">출고</span></button>
-        <button onclick="openGuideModal()" id="guideOpenBtn" title="시스템 사용 가이드 보기" class="shrink-0 whitespace-nowrap flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300 transition"><span>❓</span><span class="hidden sm:inline">사용 가이드</span></button>
-        <button onclick="cycleTheme()" id="themeToggleBtn" title="화면 디자인 테마 변경" class="shrink-0 whitespace-nowrap flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-cyan-300 transition"><span>🎨</span><span id="themeLabel" class="hidden xl:inline">슬레이트 기본</span></button>
-        <button onclick="selectPcBaseFolder()" id="pcFolderStatusBtn" title="PC 자동 저장 기준 폴더 선택 (기준폴더 > 오늘날짜 > 관리번호_고객사)" class="hidden lg:flex shrink-0 whitespace-nowrap items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
-          <span>📁</span><span id="pcFolderChipLabel">PC폴더 미지정</span>
-        </button>
-        <button onclick="lockScreenNow()" id="headerLockBtn" class="hidden shrink-0 whitespace-nowrap items-center justify-center px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300 transition" title="화면 잠금">🔒</button>
-        <button onclick="exportCSV()" title="전체 원본 데이터 CSV 백업" class="hidden xl:flex shrink-0 whitespace-nowrap items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">📥 전체 CSV</button>
-        <button onclick="openFormModal()" class="hidden lg:flex shrink-0 whitespace-nowrap items-center gap-1.5 px-3.5 py-2 rounded-lg bg-purple-700 hover:bg-purple-600 text-white text-xs sm:text-sm font-bold shadow transition"><span>＋</span><span>업무 등록</span></button>
+        <button onclick="openWeeklyReportModal()" id="weeklyReportBtn" title="출고 / 완료 엑셀(.xlsx) 추출" class="hdr-outline-btn shrink-0 flex items-center gap-1"><span class="hidden sm:inline">출고현황</span><span class="sm:hidden">출고</span></button>
+        <button onclick="openGuideModal()" id="guideOpenBtn" title="시스템 사용 가이드 보기" class="hdr-link-btn shrink-0 flex items-center gap-1"><span class="sm:hidden">❓</span><span class="hidden sm:inline">사용 가이드</span></button>
+        <button onclick="cycleTheme()" id="themeToggleBtn" title="화면 디자인 테마 변경" class="hdr-link-btn shrink-0 flex items-center gap-1"><span class="lg:hidden">🎨</span><span id="themeLabel" class="hidden lg:inline">화면: 촘촘한 표</span></button>
+        <button onclick="selectPcBaseFolder()" id="pcFolderStatusBtn" title="PC 자동 저장 기준 폴더 선택 (기준폴더 > 오늘날짜 > 관리번호_고객사)" class="hidden lg:flex hdr-link-btn shrink-0 items-center gap-1"><span id="pcFolderChipLabel">PC폴더 미지정</span></button>
+        <button onclick="lockScreenNow()" id="headerLockBtn" class="hidden hdr-link-btn shrink-0 items-center justify-center text-xs" title="화면 잠금">🔒</button>
+        <button onclick="exportCSV()" title="전체 원본 데이터 CSV 백업" class="hidden xl:flex hdr-link-btn shrink-0 items-center gap-1">전체 CSV</button>
+        <button onclick="openFormModal()" class="hidden lg:flex hdr-primary-btn shrink-0 items-center gap-1 ml-1"><span>+</span><span>업무 등록</span></button>
       </div>
     </div>
   </header>
 
-  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-4 space-y-4">
-    <section class="space-y-2.5">
-      <!-- 1줄: 진행 단계별 현황 (전체 · 작업예정 → 진행중 → 서류대기 → 포장대기 → 완료 · 보류) -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
-        <button onclick="quickFilter('ALL')" id="kpi-ALL" class="kpi-card text-left bg-white p-3 rounded-xl border-2 border-purple-700 shadow-sm transition hover:shadow">
-          <div class="flex items-center justify-between gap-1"><span class="text-[11px] sm:text-xs font-bold text-slate-600">전체 업무</span><span id="statTodayMini" class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700">오늘 0</span></div>
-          <div id="statTotal" class="text-2xl font-extrabold text-slate-900 mt-1 leading-none">0</div>
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-2.5 sm:px-5 pb-6 space-y-2.5">
+    <!-- 상단 8개 메뉴 탭 (밑줄형 · 모바일 4x2 그리드) -->
+    <nav class="dense-nav grid grid-cols-4 md:flex md:items-center md:gap-1 lg:gap-2">
+      <button onclick="switchTab('list')" id="tab-list" class="tab-btn dense-tab is-active text-center md:whitespace-nowrap leading-tight">업무 이력 조회</button>
+      <button onclick="switchTab('packing')" id="tab-packing" class="tab-btn dense-tab text-center md:whitespace-nowrap leading-tight"><span>포장 예정</span> <span id="packingTabBadge" class="dense-tab-cnt">0</span></button>
+      <button onclick="switchTab('calendar')" id="tab-calendar" class="tab-btn dense-tab text-center md:whitespace-nowrap leading-tight"><span>캘린더 일정</span> <span id="calTabBadge" class="dense-tab-cnt">0</span></button>
+      <button onclick="switchTab('defect')" id="tab-defect" class="tab-btn dense-tab text-center md:whitespace-nowrap leading-tight">수량 · 불량률 집계</button>
+      <button onclick="switchTab('issue')" id="tab-issue" class="tab-btn dense-tab text-center md:whitespace-nowrap leading-tight"><span>이슈건 집계</span> <span id="issueTabBadge" class="dense-tab-cnt">0</span></button>
+      <button onclick="switchTab('trace')" id="tab-trace" class="tab-btn dense-tab text-center md:whitespace-nowrap leading-tight">제품/품번별 추적</button>
+      <button onclick="switchTab('stats')" id="tab-stats" class="tab-btn dense-tab text-center md:whitespace-nowrap leading-tight">월별 업무 현황</button>
+      <button onclick="switchTab('activity')" id="tab-activity" class="tab-btn dense-tab text-center md:whitespace-nowrap leading-tight"><span>최근 작업</span> <span id="activityTabBadge" class="dense-tab-cnt">0</span></button>
+    </nav>
+
+    <!-- 진행 단계별 연결 KPI 스트립 + 영업납기 우선순위 바 -->
+    <section class="space-y-2">
+      <div class="kpi-strip grid grid-cols-4 lg:grid-cols-7">
+        <button onclick="quickFilter('ALL')" id="kpi-ALL" style="--kpi-accent:#1f5a92" class="kpi-card kpi-cell is-active px-2.5 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-0.5 lg:gap-1 min-w-0">
+          <div class="flex items-center justify-between lg:justify-start gap-1.5 min-w-0">
+            <span class="text-[11px] font-bold text-slate-800 truncate">전체 업무</span>
+            <span id="statTodayMini" class="hidden lg:inline text-[10px] font-medium text-slate-500 whitespace-nowrap">오늘 0</span>
+          </div>
+          <div id="statTotal" class="kpi-num text-[17px] lg:text-[18px] font-extrabold text-slate-900 leading-none">0</div>
         </button>
-        <button onclick="quickFilter('작업예정')" id="kpi-작업예정" class="kpi-card relative text-left bg-white p-3 rounded-xl border border-slate-200 shadow-sm transition hover:shadow">
-          <div class="flex items-center justify-between gap-1"><span class="text-[11px] sm:text-xs font-bold text-slate-600">🗓 작업예정</span><span class="hidden lg:inline text-[11px] text-slate-300 font-bold">1 →</span></div>
-          <div id="statStagePlanned" class="text-2xl font-extrabold text-slate-700 mt-1 leading-none">0</div>
+        <button onclick="quickFilter('작업예정')" id="kpi-작업예정" style="--kpi-accent:#868e9a" class="kpi-card kpi-cell px-2.5 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-0.5 lg:gap-1 min-w-0">
+          <span class="text-[11px] font-bold text-slate-700 truncate">작업예정</span>
+          <div class="flex items-center gap-1.5"><span id="statStagePlanned" class="kpi-num text-[17px] lg:text-[18px] font-extrabold text-slate-900 leading-none">0</span><span class="hidden lg:inline kpi-arrow">›</span></div>
         </button>
-        <button onclick="quickFilter('진행중')" id="kpi-진행중" class="kpi-card relative text-left bg-white p-3 rounded-xl border border-amber-200 shadow-sm transition hover:shadow">
-          <div class="flex items-center justify-between gap-1"><span class="text-[11px] sm:text-xs font-bold text-amber-700">⚙ 진행중</span><span class="hidden lg:inline text-[11px] text-slate-300 font-bold">2 →</span></div>
-          <div id="statStageProgress" class="text-2xl font-extrabold text-amber-600 mt-1 leading-none">0</div>
+        <button onclick="quickFilter('진행중')" id="kpi-진행중" style="--kpi-accent:#d18a00" class="kpi-card kpi-cell px-2.5 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-0.5 lg:gap-1 min-w-0">
+          <span class="text-[11px] font-bold text-slate-700 truncate">진행중</span>
+          <div class="flex items-center gap-1.5"><span id="statStageProgress" class="kpi-num text-[17px] lg:text-[18px] font-extrabold text-slate-900 leading-none">0</span><span class="hidden lg:inline kpi-arrow">›</span></div>
         </button>
-        <button onclick="quickFilter('서류대기')" id="kpi-서류대기" class="kpi-card relative text-left bg-white p-3 rounded-xl border border-violet-200 shadow-sm transition hover:shadow">
-          <div class="flex items-center justify-between gap-1"><span class="text-[11px] sm:text-xs font-bold text-violet-700">📄 서류대기</span><span class="hidden lg:inline text-[11px] text-slate-300 font-bold">3 →</span></div>
-          <div id="statStageDoc" class="text-2xl font-extrabold text-violet-700 mt-1 leading-none">0</div>
+        <button onclick="quickFilter('서류대기')" id="kpi-서류대기" style="--kpi-accent:#7a5bd0" class="kpi-card kpi-cell px-2.5 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-0.5 lg:gap-1 min-w-0">
+          <span class="text-[11px] font-bold text-slate-700 truncate">서류대기</span>
+          <div class="flex items-center gap-1.5"><span id="statStageDoc" class="kpi-num text-[17px] lg:text-[18px] font-extrabold text-slate-900 leading-none">0</span><span class="hidden lg:inline kpi-arrow">›</span></div>
         </button>
-        <button onclick="quickFilter('포장대기')" id="kpi-포장대기" class="kpi-card relative text-left bg-white p-3 rounded-xl border border-sky-200 shadow-sm transition hover:shadow">
-          <div class="flex items-center justify-between gap-1"><span class="text-[11px] sm:text-xs font-bold text-sky-800">📦 포장대기</span><span class="hidden lg:inline text-[11px] text-slate-300 font-bold">4 →</span></div>
-          <div id="statStagePack" class="text-2xl font-extrabold text-blue-700 mt-1 leading-none">0</div>
+        <button onclick="quickFilter('포장대기')" id="kpi-포장대기" style="--kpi-accent:#2b7cc0" class="kpi-card kpi-cell px-2.5 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-0.5 lg:gap-1 min-w-0">
+          <span class="text-[11px] font-bold text-slate-700 truncate">포장대기</span>
+          <div class="flex items-center gap-1.5"><span id="statStagePack" class="kpi-num text-[17px] lg:text-[18px] font-extrabold text-slate-900 leading-none">0</span><span class="hidden lg:inline kpi-arrow">›</span></div>
         </button>
-        <button onclick="quickFilter('완료')" id="kpi-완료" class="kpi-card text-left bg-emerald-50/70 p-3 rounded-xl border border-emerald-200 shadow-sm transition hover:shadow">
-          <div class="flex items-center justify-between gap-1"><span class="text-[11px] sm:text-xs font-bold text-emerald-700">✅ 완료</span><span class="hidden lg:inline text-[11px] text-emerald-400 font-bold">5</span></div>
-          <div id="statStageDone" class="text-2xl font-extrabold text-emerald-700 mt-1 leading-none">0</div>
+        <button onclick="quickFilter('완료')" id="kpi-완료" style="--kpi-accent:#2c8a56" class="kpi-card kpi-cell px-2.5 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-0.5 lg:gap-1 min-w-0">
+          <span class="text-[11px] font-bold text-slate-700 truncate">완료</span>
+          <div id="statStageDone" class="kpi-num text-[17px] lg:text-[18px] font-extrabold text-slate-900 leading-none">0</div>
         </button>
-        <button onclick="quickFilter('보류')" id="kpi-보류" class="kpi-card col-span-2 sm:col-span-2 lg:col-span-1 text-left bg-white p-3 rounded-xl border border-rose-200 shadow-sm transition hover:shadow">
-          <div class="flex items-center justify-between gap-1"><span class="text-[11px] sm:text-xs font-bold text-rose-600">🚨 보류</span><span id="statIssueCumChip" class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-rose-50 text-rose-700 border border-rose-200">이력 0</span></div>
-          <div id="statHold" class="text-2xl font-extrabold text-rose-600 mt-1 leading-none">0</div>
+        <button onclick="quickFilter('보류')" id="kpi-보류" style="--kpi-accent:#b42313" class="kpi-card kpi-cell col-span-2 lg:col-span-1 px-2.5 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-0.5 lg:gap-1 min-w-0">
+          <div class="flex items-center justify-between lg:justify-start gap-1.5 min-w-0 w-full lg:w-auto">
+            <span class="text-[11px] font-bold text-slate-700 truncate">보류</span>
+            <span id="statIssueCumChip" class="text-[10px] font-medium text-slate-500 whitespace-nowrap">이력 0</span>
+          </div>
+          <div id="statHold" class="kpi-num text-[17px] lg:text-[18px] font-extrabold text-[#b42313] leading-none">0</div>
         </button>
       </div>
 
-      <!-- 2줄: 영업납기일 우선순위 필터 & 분리 보기 바 -->
-      <div class="bg-white px-3 py-2 rounded-xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
+      <!-- 영업납기일 우선순위 필터 & 분리 보기 바 -->
+      <div class="due-bar px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-1.5 text-xs">
         <div class="flex items-center gap-1.5 overflow-x-auto scrollbar-hide min-w-0">
-          <span class="text-[11px] font-extrabold text-slate-600 shrink-0 mr-0.5">⏰ 영업납기:</span>
-          <button type="button" onclick="setDueFilter('ALL')" id="due-ALL" class="due-pill shrink-0 px-2.5 py-1 rounded-lg font-bold bg-slate-900 text-white transition whitespace-nowrap">전체</button>
-          <button type="button" onclick="setDueFilter('OVERDUE')" id="due-OVERDUE" class="due-pill shrink-0 px-2.5 py-1 rounded-lg font-bold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition whitespace-nowrap">🔴 지연 <span id="dueCntOverdue" class="font-extrabold">0</span></button>
-          <button type="button" onclick="setDueFilter('TODAY')" id="due-TODAY" class="due-pill shrink-0 px-2.5 py-1 rounded-lg font-bold bg-orange-50 text-orange-700 border border-orange-200 hover:bg-orange-100 transition whitespace-nowrap">🟠 오늘 <span id="dueCntToday" class="font-extrabold">0</span></button>
-          <button type="button" onclick="setDueFilter('SOON')" id="due-SOON" class="due-pill shrink-0 px-2.5 py-1 rounded-lg font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition whitespace-nowrap">🟡 임박(3일) <span id="dueCntSoon" class="font-extrabold">0</span></button>
-          <button type="button" onclick="setDueFilter('SAFE')" id="due-SAFE" class="due-pill shrink-0 px-2.5 py-1 rounded-lg font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition whitespace-nowrap">🟢 여유 <span id="dueCntSafe" class="font-extrabold">0</span></button>
-          <button type="button" onclick="setDueFilter('NONE')" id="due-NONE" class="due-pill shrink-0 px-2.5 py-1 rounded-lg font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition whitespace-nowrap">⚪ 납기 미정 <span id="dueCntNone" class="font-extrabold">0</span></button>
+          <span class="text-[11px] font-bold text-slate-700 shrink-0 mr-0.5">영업납기:</span>
+          <button type="button" onclick="setDueFilter('ALL')" id="due-ALL" class="due-pill due-pill-btn is-active shrink-0">전체</button>
+          <button type="button" onclick="setDueFilter('OVERDUE')" id="due-OVERDUE" class="due-pill due-pill-btn shrink-0"><span class="due-dot" style="background:#b42313"></span>지연 <span id="dueCntOverdue" class="font-bold">0</span></button>
+          <button type="button" onclick="setDueFilter('TODAY')" id="due-TODAY" class="due-pill due-pill-btn shrink-0"><span class="due-dot" style="background:#ea580c"></span>오늘 <span id="dueCntToday" class="font-bold">0</span></button>
+          <button type="button" onclick="setDueFilter('SOON')" id="due-SOON" class="due-pill due-pill-btn shrink-0"><span class="due-dot" style="background:#d18a00"></span>임박(3일) <span id="dueCntSoon" class="font-bold">0</span></button>
+          <button type="button" onclick="setDueFilter('SAFE')" id="due-SAFE" class="due-pill due-pill-btn shrink-0"><span class="due-dot" style="background:#2c8a56"></span>여유 <span id="dueCntSafe" class="font-bold">0</span></button>
+          <button type="button" onclick="setDueFilter('NONE')" id="due-NONE" class="due-pill due-pill-btn shrink-0"><span class="due-dot" style="background:#94a3b8"></span>납기 미정 <span id="dueCntNone" class="font-bold">0</span></button>
         </div>
         <div class="flex items-center gap-1.5 shrink-0 ml-auto">
-          <button type="button" onclick="quickFilter('TODAY')" id="kpi-TODAY" class="kpi-card px-2.5 py-1 rounded-lg border border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100/70 text-[11px] font-bold text-indigo-700 transition whitespace-nowrap">📅 오늘 작업 <span id="statToday">0</span></button>
-          <button type="button" onclick="toggleGroupByDue()" id="groupByDueBtn" title="목록을 지연 → 오늘 → 임박 → 여유 → 납기 미정 → 완료 그룹으로 분리 표시" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-[11px] font-bold text-slate-700 transition whitespace-nowrap">🗂 납기별 그룹 보기</button>
+          <button type="button" onclick="quickFilter('TODAY')" id="kpi-TODAY" class="kpi-card due-pill-btn">오늘 작업 <span id="statToday" class="font-bold">0</span></button>
+          <button type="button" onclick="toggleGroupByDue()" id="groupByDueBtn" title="목록을 지연 → 오늘 → 임박 → 여유 → 납기 미정 → 완료 그룹으로 분리 표시" class="due-pill-btn">납기별 그룹 보기</button>
         </div>
       </div>
     </section>
 
-    <nav class="bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm flex gap-1 overflow-x-auto scrollbar-hide">
-      <button onclick="switchTab('list')" id="tab-list" class="tab-btn shrink-0 xl:flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-slate-900 text-white transition whitespace-nowrap">📋 업무 이력 조회</button>
-      <button onclick="switchTab('packing')" id="tab-packing" class="tab-btn shrink-0 xl:flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1 whitespace-nowrap"><span>📦 포장 예정</span><span id="packingTabBadge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800 font-bold">0</span></button>
-      <button onclick="switchTab('calendar')" id="tab-calendar" class="tab-btn shrink-0 xl:flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1 whitespace-nowrap"><span>📅 캘린더 일정</span><span id="calTabBadge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-indigo-100 text-indigo-800 font-bold">0</span></button>
-      <button onclick="switchTab('defect')" id="tab-defect" class="tab-btn shrink-0 xl:flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">📉 수량 · 불량률 집계</button>
-      <button onclick="switchTab('issue')" id="tab-issue" class="tab-btn shrink-0 xl:flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1 whitespace-nowrap"><span>🚨 이슈건 집계</span><span id="issueTabBadge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-rose-100 text-rose-800 font-bold">0</span></button>
-      <button onclick="switchTab('trace')" id="tab-trace" class="tab-btn shrink-0 xl:flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">🔍 제품/품번별 추적</button>
-      <button onclick="switchTab('stats')" id="tab-stats" class="tab-btn shrink-0 xl:flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">📊 월별 업무 현황</button>
-      <button onclick="switchTab('activity')" id="tab-activity" class="tab-btn shrink-0 xl:flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1 whitespace-nowrap"><span>🕒 최근 작업</span><span id="activityTabBadge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-700 font-bold">0</span></button>
-    </nav>
-
-    <section id="view-list" class="space-y-4 animate-fade">
-      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
-        <div class="flex flex-col sm:flex-row gap-2">
-          <div class="relative flex-1"><input type="text" id="filterKeyword" oninput="onListFilterChange()" placeholder="관리번호, 고객사/외주업체, 제품명, 품번, 세부품목, 담당자 통합검색..." class="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-700" /><span class="absolute left-3 top-2.5 text-slate-400 text-sm">🔎</span></div>
-          <button onclick="resetFilters()" class="px-3 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg shrink-0">필터 초기화</button>
+    <section id="view-list" class="space-y-2.5 animate-fade">
+      <div class="bg-white py-1 space-y-2">
+        <div class="flex flex-col sm:flex-row gap-1.5">
+          <div class="relative flex-1"><input type="text" id="filterKeyword" oninput="onListFilterChange()" placeholder="관리번호, 고객사/외주업체, 제품명, 품번, 세부품목, 담당자 통합검색..." class="dense-input w-full" /></div>
+          <button onclick="resetFilters()" class="h-8 px-3 text-xs font-semibold text-slate-700 bg-[#edf1f5] hover:bg-slate-200 border border-[#cbd5e1] rounded-[3px] shrink-0 transition">필터 초기화</button>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-9 gap-2">
-          <select id="filterCategory" onchange="onListFilterChange()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-700">
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-9 gap-1.5">
+          <select id="filterCategory" onchange="onListFilterChange()" class="dense-input font-semibold">
             <option value="">전체 업무 분류</option>
             <option value="입고/출고/공정검사">입고/출고/공정검사</option>
             <option value="광학 세정/조립/수리">광학 세정/조립/수리</option>
@@ -265,85 +395,85 @@
             <option value="고객사 및 협력업체 대응">고객사 및 협력업체 대응</option>
             <option value="측정기 관리 및 기타">측정기 관리 및 기타</option>
           </select>
-          <select id="filterTitleType" onchange="onListFilterChange()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-purple-700">
+          <select id="filterTitleType" onchange="onListFilterChange()" class="dense-input font-semibold">
             <option value="">전체 업무 제목</option>
             <option value="생산 출고품">생산 출고품</option><option value="재고 출고품">재고 출고품</option><option value="조립 출고품">조립 출고품</option><option value="외주 출고품">외주 출고품</option>
             <option value="수입검사">수입검사</option><option value="자이고 측정건">자이고 측정건</option><option value="분광기 측정건">분광기 측정건</option><option value="현미경 측정건">현미경 측정건</option><option value="제품 분석건">제품 분석건</option><option value="사내 코팅">사내 코팅</option>
           </select>
-          <select id="filterStatus" onchange="onListFilterChange()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-purple-700"><option value="">전체 진행단계</option><option value="작업예정">🗓 작업예정</option><option value="진행중">⚙ 진행중</option><option value="서류대기">📄 서류대기</option><option value="포장대기">📦 포장대기</option><option value="완료">✅ 완료</option><option value="보류">🚨 보류</option><option value="ACTIVE_ONLY">⏳ 미완료 전체</option><option value="ISSUE_ALL">🚨 이슈 이력건 전체</option><option value="ISSUE_DONE">✅ 이슈 후 완료건</option></select>
+          <select id="filterStatus" onchange="onListFilterChange()" class="dense-input"><option value="">전체 진행단계</option><option value="작업예정">작업예정</option><option value="진행중">진행중</option><option value="서류대기">서류대기</option><option value="포장대기">포장대기</option><option value="완료">완료</option><option value="보류">보류</option><option value="ACTIVE_ONLY">미완료 전체</option><option value="ISSUE_ALL">이슈 이력건 전체</option><option value="ISSUE_DONE">이슈 후 완료건</option></select>
           <div id="filterPackingWrap" class="relative" onclick="event.stopPropagation()">
-            <button type="button" id="filterPackingBtn" onclick="togglePackingFilterMenu(event)" aria-haspopup="true" aria-expanded="false" title="포장·재고이관 중복 체크 필터" class="w-full h-full min-h-[38px] flex items-center justify-between gap-1 text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white text-slate-800 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-purple-700 transition">
+            <button type="button" id="filterPackingBtn" onclick="togglePackingFilterMenu(event)" aria-haspopup="true" aria-expanded="false" title="포장·재고이관 중복 체크 필터" class="dense-input w-full flex items-center justify-between gap-1 hover:bg-slate-50 transition">
               <span id="filterPackingLabel" class="truncate text-left">전체 포장·재고이관</span>
               <span class="inline-flex items-center gap-1 shrink-0">
-                <span id="filterPackingCountBadge" class="hidden text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-blue-600 text-white leading-tight">0</span>
+                <span id="filterPackingCountBadge" class="hidden text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-[#1f5a92] text-white leading-tight">0</span>
                 <svg id="filterPackingCaret" class="w-3.5 h-3.5 text-slate-500 transition-transform" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" /></svg>
               </span>
             </button>
-            <div id="filterPackingMenu" class="hidden absolute right-0 sm:left-0 sm:right-auto mt-1.5 w-56 bg-white border border-slate-200 rounded-xl shadow-xl z-30 p-2 space-y-1 text-xs">
+            <div id="filterPackingMenu" class="hidden absolute right-0 sm:left-0 sm:right-auto mt-1 w-56 bg-white border border-slate-300 rounded-[4px] shadow-lg z-30 p-2 space-y-1 text-xs">
               <div class="px-2 pt-0.5 pb-1 text-[10px] font-extrabold text-slate-400 tracking-wide">포장 여부 (중복 선택)</div>
-              <label data-pack-row="포장 완료" class="pack-filter-row flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer select-none transition">
-                <input type="checkbox" data-pack-val="포장 완료" onchange="togglePackingFilter('포장 완료')" class="pack-filter-chk rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-3.5 h-3.5" />
-                <span class="font-semibold text-slate-700">📦 포장 완료</span>
+              <label data-pack-row="포장 완료" class="pack-filter-row flex items-center gap-2 px-2 py-1.5 rounded-[3px] hover:bg-slate-50 cursor-pointer select-none transition">
+                <input type="checkbox" data-pack-val="포장 완료" onchange="togglePackingFilter('포장 완료')" class="pack-filter-chk rounded border-slate-300 text-[#1f5a92] w-3.5 h-3.5" />
+                <span class="font-semibold text-slate-700">포장 완료</span>
               </label>
-              <label data-pack-row="포장 미완료" class="pack-filter-row flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer select-none transition">
-                <input type="checkbox" data-pack-val="포장 미완료" onchange="togglePackingFilter('포장 미완료')" class="pack-filter-chk rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-3.5 h-3.5" />
-                <span class="font-semibold text-slate-700">⏳ 포장 미완료</span>
+              <label data-pack-row="포장 미완료" class="pack-filter-row flex items-center gap-2 px-2 py-1.5 rounded-[3px] hover:bg-slate-50 cursor-pointer select-none transition">
+                <input type="checkbox" data-pack-val="포장 미완료" onchange="togglePackingFilter('포장 미완료')" class="pack-filter-chk rounded border-slate-300 text-[#1f5a92] w-3.5 h-3.5" />
+                <span class="font-semibold text-slate-700">포장 미완료</span>
               </label>
-              <label data-pack-row="해당없음" class="pack-filter-row flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer select-none transition">
-                <input type="checkbox" data-pack-val="해당없음" onchange="togglePackingFilter('해당없음')" class="pack-filter-chk rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-3.5 h-3.5" />
-                <span class="font-semibold text-slate-700">➖ 해당없음</span>
+              <label data-pack-row="해당없음" class="pack-filter-row flex items-center gap-2 px-2 py-1.5 rounded-[3px] hover:bg-slate-50 cursor-pointer select-none transition">
+                <input type="checkbox" data-pack-val="해당없음" onchange="togglePackingFilter('해당없음')" class="pack-filter-chk rounded border-slate-300 text-[#1f5a92] w-3.5 h-3.5" />
+                <span class="font-semibold text-slate-700">해당없음</span>
               </label>
               <div class="border-t border-slate-100 my-1"></div>
               <div class="px-2 pt-0.5 pb-1 text-[10px] font-extrabold text-slate-400 tracking-wide">재고 이관 (중복 선택)</div>
-              <label data-pack-row="재고 이관대기" class="pack-filter-row flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer select-none transition">
-                <input type="checkbox" data-pack-val="재고 이관대기" onchange="togglePackingFilter('재고 이관대기')" class="pack-filter-chk rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-3.5 h-3.5" />
-                <span class="font-semibold text-slate-700">🔄 재고 이관대기</span>
+              <label data-pack-row="재고 이관대기" class="pack-filter-row flex items-center gap-2 px-2 py-1.5 rounded-[3px] hover:bg-slate-50 cursor-pointer select-none transition">
+                <input type="checkbox" data-pack-val="재고 이관대기" onchange="togglePackingFilter('재고 이관대기')" class="pack-filter-chk rounded border-slate-300 text-[#1f5a92] w-3.5 h-3.5" />
+                <span class="font-semibold text-slate-700">재고 이관대기</span>
               </label>
-              <label data-pack-row="재고 이관완료" class="pack-filter-row flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-slate-50 cursor-pointer select-none transition">
-                <input type="checkbox" data-pack-val="재고 이관완료" onchange="togglePackingFilter('재고 이관완료')" class="pack-filter-chk rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-3.5 h-3.5" />
-                <span class="font-semibold text-slate-700">✅ 재고 이관완료</span>
+              <label data-pack-row="재고 이관완료" class="pack-filter-row flex items-center gap-2 px-2 py-1.5 rounded-[3px] hover:bg-slate-50 cursor-pointer select-none transition">
+                <input type="checkbox" data-pack-val="재고 이관완료" onchange="togglePackingFilter('재고 이관완료')" class="pack-filter-chk rounded border-slate-300 text-[#1f5a92] w-3.5 h-3.5" />
+                <span class="font-semibold text-slate-700">재고 이관완료</span>
               </label>
               <div class="border-t border-slate-100 pt-1.5 mt-1 flex items-center justify-between gap-1 px-1">
-                <button type="button" id="clearPackingFilterBtn" onclick="clearPackingFilters()" class="hidden px-2 py-1 rounded-md text-[11px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">✕ 선택 해제</button>
+                <button type="button" id="clearPackingFilterBtn" onclick="clearPackingFilters()" class="hidden px-2 py-1 rounded-[2px] text-[11px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">선택 해제</button>
                 <span id="packingFilterHint" class="text-[10px] text-slate-400">포장·재고 교차 필터</span>
-                <button type="button" onclick="closePackingFilterMenu()" class="ml-auto px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">닫기</button>
+                <button type="button" onclick="closePackingFilterMenu()" class="ml-auto px-2.5 py-1 rounded-[2px] text-[11px] font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">닫기</button>
               </div>
             </div>
           </div>
-          <select id="filterPhotoStatus" onchange="onListFilterChange()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-purple-700"><option value="">전체 사진여부</option><option value="사진 업데이트 완료">📷 사진 업데이트 완료</option><option value="사진 미완료">⏳ 사진 미완료</option><option value="해당없음">➖ 사진 해당없음</option></select>
-          <input type="text" id="filterWorker" oninput="onListFilterChange()" placeholder="검사 / 포장 담당자" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-purple-700" />
-          <select id="filterDateType" onchange="onListFilterChange()" class="text-xs sm:text-sm border border-emerald-300 bg-emerald-50/60 font-bold text-emerald-900 rounded-lg px-2 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600"><option value="completedDate">📅 완료일 기준</option><option value="salesDueDate">⏰ 영업납기일 기준</option><option value="workDate">🗓 작업일 기준</option></select>
-          <input type="date" id="filterDateFrom" onchange="onListFilterChange()" title="시작일" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2 py-2 focus:outline-none focus:ring-2 focus:ring-purple-700" />
-          <input type="date" id="filterDateTo" onchange="onListFilterChange()" title="종료일" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-2 py-2 focus:outline-none focus:ring-2 focus:ring-purple-700" />
+          <select id="filterPhotoStatus" onchange="onListFilterChange()" class="dense-input"><option value="">전체 사진여부</option><option value="사진 업데이트 완료">사진 업데이트 완료</option><option value="사진 미완료">사진 미완료</option><option value="해당없음">사진 해당없음</option></select>
+          <input type="text" id="filterWorker" oninput="onListFilterChange()" placeholder="검사 / 포장 담당자" class="dense-input" />
+          <select id="filterDateType" onchange="onListFilterChange()" class="dense-input font-semibold"><option value="completedDate">완료일 기준</option><option value="salesDueDate">영업납기일 기준</option><option value="workDate">작업일 기준</option></select>
+          <input type="date" id="filterDateFrom" onchange="onListFilterChange()" title="시작일" class="dense-input" />
+          <input type="date" id="filterDateTo" onchange="onListFilterChange()" title="종료일" class="dense-input" />
         </div>
 
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 border-t border-slate-100 text-xs">
-          <div class="flex flex-wrap items-center gap-1.5" id="reportFilterGroup">
-            <span class="font-bold text-slate-600 shrink-0">📄 성적서:</span>
-            <button type="button" data-val="성적서 완료" onclick="toggleDocFilter('report', '성적서 완료')" class="doc-filter-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 font-semibold transition"><span class="chip-box text-[11px]">☐</span><span>완료</span></button>
-            <button type="button" data-val="성적서 미완료" onclick="toggleDocFilter('report', '성적서 미완료')" class="doc-filter-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 font-semibold transition"><span class="chip-box text-[11px]">☐</span><span>미완료</span></button>
-            <button type="button" data-val="성적서 없음" onclick="toggleDocFilter('report', '성적서 없음')" class="doc-filter-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 font-semibold transition"><span class="chip-box text-[11px]">☐</span><span>없음</span></button>
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1 text-xs">
+          <div class="flex flex-wrap items-center gap-1" id="reportFilterGroup">
+            <span class="text-[11px] font-bold text-slate-700 shrink-0 mr-0.5">성적서:</span>
+            <button type="button" data-val="성적서 완료" onclick="toggleDocFilter('report', '성적서 완료')" class="doc-filter-chip dense-chip-filter"><span class="chip-box text-[11px]">☐</span><span>완료</span></button>
+            <button type="button" data-val="성적서 미완료" onclick="toggleDocFilter('report', '성적서 미완료')" class="doc-filter-chip dense-chip-filter"><span class="chip-box text-[11px]">☐</span><span>미완료</span></button>
+            <button type="button" data-val="성적서 없음" onclick="toggleDocFilter('report', '성적서 없음')" class="doc-filter-chip dense-chip-filter"><span class="chip-box text-[11px]">☐</span><span>없음</span></button>
           </div>
-          <div class="hidden sm:block w-px h-4 bg-slate-200"></div>
-          <div class="flex flex-wrap items-center gap-1.5" id="coatingFilterGroup">
-            <span class="font-bold text-slate-600 shrink-0">📊 코팅데이터:</span>
-            <button type="button" data-val="코팅데이터 있음" onclick="toggleDocFilter('coating', '코팅데이터 있음')" class="doc-filter-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 font-semibold transition"><span class="chip-box text-[11px]">☐</span><span>있음</span></button>
-            <button type="button" data-val="코팅데이터 대기" onclick="toggleDocFilter('coating', '코팅데이터 대기')" class="doc-filter-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 font-semibold transition"><span class="chip-box text-[11px]">☐</span><span>대기</span></button>
-            <button type="button" data-val="코팅데이터 없음" onclick="toggleDocFilter('coating', '코팅데이터 없음')" class="doc-filter-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 font-semibold transition"><span class="chip-box text-[11px]">☐</span><span>없음</span></button>
+          <div class="hidden sm:block w-px h-3.5 bg-slate-300"></div>
+          <div class="flex flex-wrap items-center gap-1" id="coatingFilterGroup">
+            <span class="text-[11px] font-bold text-slate-700 shrink-0 mr-0.5">코팅데이터:</span>
+            <button type="button" data-val="코팅데이터 있음" onclick="toggleDocFilter('coating', '코팅데이터 있음')" class="doc-filter-chip dense-chip-filter"><span class="chip-box text-[11px]">☐</span><span>있음</span></button>
+            <button type="button" data-val="코팅데이터 대기" onclick="toggleDocFilter('coating', '코팅데이터 대기')" class="doc-filter-chip dense-chip-filter"><span class="chip-box text-[11px]">☐</span><span>대기</span></button>
+            <button type="button" data-val="코팅데이터 없음" onclick="toggleDocFilter('coating', '코팅데이터 없음')" class="doc-filter-chip dense-chip-filter"><span class="chip-box text-[11px]">☐</span><span>없음</span></button>
           </div>
-          <button type="button" id="clearDocFiltersBtn" onclick="clearDocFilters()" class="hidden px-2 py-1 rounded-md text-[11px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">✕ 선택 해제</button>
-          <span class="text-[11px] text-slate-400 hidden xl:inline ml-auto">중복 체크 가능 (성적서·코팅 교차 필터 지원)</span>
+          <button type="button" id="clearDocFiltersBtn" onclick="clearDocFilters()" class="hidden px-2 py-0.5 rounded-[2px] text-[11px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">✕ 해제</button>
+          <span class="text-[10.5px] text-slate-400 hidden xl:inline ml-auto">중복 체크 가능 (성적서·코팅 교차 필터 지원)</span>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-2 border-t border-slate-100">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 pt-1">
           <div class="flex flex-wrap items-center gap-2">
-            <span>검색 결과 <strong id="resultCount" class="text-purple-800">0</strong>건</span>
-            <span id="listPageRangeBadge" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200"></span>
+            <span class="text-[11.5px]">검색 결과 <strong id="resultCount" class="text-slate-900 font-extrabold">0</strong>건</span>
+            <span id="listPageRangeBadge" class="hidden text-[10.5px] font-semibold px-2 py-0.5 rounded-full bg-[#edf1f5] text-slate-700"></span>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <div class="inline-flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1">
-              <span class="text-[11px] font-bold text-slate-500 hidden sm:inline">정렬:</span>
-              <select id="listSortSelect" onchange="onListSortFieldChange(this.value)" title="목록 정렬 기준" class="bg-transparent text-xs font-bold text-slate-800 focus:outline-none cursor-pointer pr-1">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <div class="inline-flex items-center gap-1 bg-white border border-[#cbd5e1] rounded-[3px] h-7 px-2">
+              <span class="text-[11px] font-medium text-slate-500 hidden sm:inline">정렬:</span>
+              <select id="listSortSelect" onchange="onListSortFieldChange(this.value)" title="목록 정렬 기준" class="bg-transparent text-[11.5px] font-bold text-slate-800 focus:outline-none cursor-pointer pr-1">
                 <option value="workDate">작업일순</option>
                 <option value="salesDueDate">영업납기일순</option>
                 <option value="completedDate">완료일순</option>
@@ -357,37 +487,37 @@
                 <option value="worker">담당자순</option>
                 <option value="status">진행상태순</option>
               </select>
-              <button type="button" id="listSortDirBtn" onclick="toggleListSortDir()" title="오름차순 / 내림차순 전환" class="px-1.5 py-0.5 rounded bg-white hover:bg-slate-100 border border-slate-300 text-[11px] font-bold text-slate-700 transition whitespace-nowrap">↓ 내림차순</button>
+              <button type="button" id="listSortDirBtn" onclick="toggleListSortDir()" title="오름차순 / 내림차순 전환" class="px-1.5 py-0.2 rounded-[2px] bg-[#f8fafb] hover:bg-slate-200 border border-[#cbd5e1] text-[10.5px] font-bold text-slate-700 transition whitespace-nowrap">↓ 최신순</button>
             </div>
-            <select id="listPageSizeSelect" onchange="onListPageSizeChange(this.value)" title="페이지당 표시 건수" class="bg-white border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-700 cursor-pointer">
+            <select id="listPageSizeSelect" onchange="onListPageSizeChange(this.value)" title="페이지당 표시 건수" class="bg-white border border-[#cbd5e1] rounded-[3px] h-7 px-1.5 text-[11.5px] font-bold text-slate-700 focus:outline-none cursor-pointer">
               <option value="15">15건씩</option>
               <option value="20" selected>20건씩</option>
               <option value="30">30건씩</option>
               <option value="50">50건씩</option>
               <option value="0">전체 보기</option>
             </select>
-            <button onclick="openWeeklyReportModal()" class="sm:hidden text-emerald-700 font-bold">📊 출고현황</button>
-            <button onclick="exportCSV()" class="xl:hidden text-purple-800 font-semibold">📥 전체 CSV</button>
-            <button type="button" onclick="openSettingsModal()" id="storageGaugeBarBtn" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[11px] text-emerald-800 font-bold transition"><span>💾 용량:</span><span id="storageUsageInline">0.00 MB / 1,024 MB (0.00%)</span></button>
+            <button onclick="openWeeklyReportModal()" class="sm:hidden text-[#1f5a92] font-bold text-[11px]">출고현황</button>
+            <button onclick="exportCSV()" class="xl:hidden text-slate-600 font-semibold text-[11px]">전체 CSV</button>
+            <button type="button" onclick="openSettingsModal()" id="storageGaugeBarBtn" class="hidden sm:inline-flex items-center gap-1 px-2.5 h-7 rounded-full bg-[#edf1f5] hover:bg-slate-200 text-[10.5px] text-slate-700 font-semibold transition"><span>용량:</span><span id="storageUsageInline" class="font-bold text-slate-900">0.00 MB / 1,024 MB (0.00%)</span></button>
           </div>
         </div>
       </div>
 
-      <div id="listTopAnchor" class="hidden md:block bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+      <div id="listTopAnchor" class="hidden md:block dense-table-wrap">
         <div class="w-full overflow-x-auto">
-          <table class="w-full min-w-[1220px] table-fixed text-left border-collapse">
+          <table class="dense-table min-w-[1180px]">
             <thead>
-              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600 select-none">
-                <th class="py-2.5 px-2.5 w-[9%]"><button type="button" onclick="toggleHeaderSort('workDate')" data-sort-col="workDate" class="sort-hdr-btn hover:text-blue-700 transition">작업<span class="sort-arrow ml-0.5 text-[10px]"></span></button> · <button type="button" onclick="toggleHeaderSort('salesDueDate')" data-sort-col="salesDueDate" class="sort-hdr-btn hover:text-blue-700 transition">납기<span class="sort-arrow ml-0.5 text-[10px]"></span></button></th>
-                <th class="py-2.5 px-2.5 w-[11.5%]"><button type="button" onclick="toggleHeaderSort('lotNo')" data-sort-col="lotNo" class="sort-hdr-btn hover:text-blue-700 transition">관리번호<span class="sort-arrow ml-0.5 text-[10px]"></span></button> · <button type="button" onclick="toggleHeaderSort('client')" data-sort-col="client" class="sort-hdr-btn hover:text-blue-700 transition">업체명<span class="sort-arrow ml-0.5 text-[10px]"></span></button></th>
-                <th class="py-2.5 px-2.5 w-[13.5%]"><button type="button" onclick="toggleHeaderSort('productName')" data-sort-col="productName" class="sort-hdr-btn hover:text-blue-700 transition">제품명<span class="sort-arrow ml-0.5 text-[10px]"></span></button> · <button type="button" onclick="toggleHeaderSort('partNo')" data-sort-col="partNo" class="sort-hdr-btn hover:text-blue-700 transition">품번<span class="sort-arrow ml-0.5 text-[10px]"></span></button></th>
-                <th class="py-2.5 px-2 w-[9.5%]"><button type="button" onclick="toggleHeaderSort('category')" data-sort-col="category" class="sort-hdr-btn hover:text-blue-700 transition">업무 분류<span class="sort-arrow ml-0.5 text-[10px]"></span></button></th>
-                <th class="py-2.5 px-2.5 w-[15%]"><button type="button" onclick="toggleHeaderSort('title')" data-sort-col="title" class="sort-hdr-btn hover:text-blue-700 transition">업무 제목<span class="sort-arrow ml-0.5 text-[10px]"></span></button> / 수량 · 재입고</th>
-                <th class="py-2.5 px-2 w-[16%]" title="각 칩을 클릭하면 즉시 상태가 전환됩니다">서류 · 포장 · 사진 <span class="text-[9.5px] font-normal text-slate-400">(클릭변경)</span></th>
-                <th class="py-2.5 px-1.5 w-[5.5%] text-center whitespace-nowrap">사진 업데이트</th>
-                <th class="py-2.5 px-2 w-[8%]"><button type="button" onclick="toggleHeaderSort('worker')" data-sort-col="worker" class="sort-hdr-btn hover:text-blue-700 transition">검사 / 포장<span class="sort-arrow ml-0.5 text-[10px]"></span></button></th>
-                <th class="py-2.5 px-1.5 w-[4%] text-center">첨부</th>
-                <th class="py-2.5 px-2 w-[8%] text-center" title="상태 뱃지를 클릭해 단계를 바로 바꿀 수 있습니다"><button type="button" onclick="toggleHeaderSort('status')" data-sort-col="status" class="sort-hdr-btn hover:text-blue-700 transition">단계<span class="sort-arrow ml-0.5 text-[10px]"></span></button></th>
+              <tr class="select-none">
+                <th class="w-[9.5%]"><button type="button" onclick="toggleHeaderSort('workDate')" data-sort-col="workDate" class="sort-hdr-btn hover:text-[#1f5a92] transition">작업<span class="sort-arrow ml-0.5 text-[9.5px]"></span></button> · <button type="button" onclick="toggleHeaderSort('salesDueDate')" data-sort-col="salesDueDate" class="sort-hdr-btn hover:text-[#1f5a92] transition">납기<span class="sort-arrow ml-0.5 text-[9.5px]"></span></button></th>
+                <th class="w-[11.5%]"><button type="button" onclick="toggleHeaderSort('lotNo')" data-sort-col="lotNo" class="sort-hdr-btn hover:text-[#1f5a92] transition">관리번호<span class="sort-arrow ml-0.5 text-[9.5px]"></span></button> · <button type="button" onclick="toggleHeaderSort('client')" data-sort-col="client" class="sort-hdr-btn hover:text-[#1f5a92] transition">업체명<span class="sort-arrow ml-0.5 text-[9.5px]"></span></button></th>
+                <th class="w-[13.5%]"><button type="button" onclick="toggleHeaderSort('productName')" data-sort-col="productName" class="sort-hdr-btn hover:text-[#1f5a92] transition">제품명<span class="sort-arrow ml-0.5 text-[9.5px]"></span></button> · <button type="button" onclick="toggleHeaderSort('partNo')" data-sort-col="partNo" class="sort-hdr-btn hover:text-[#1f5a92] transition">품번<span class="sort-arrow ml-0.5 text-[9.5px]"></span></button></th>
+                <th class="w-[9.5%]"><button type="button" onclick="toggleHeaderSort('category')" data-sort-col="category" class="sort-hdr-btn hover:text-[#1f5a92] transition">업무 분류<span class="sort-arrow ml-0.5 text-[9.5px]"></span></button></th>
+                <th class="w-[15%]"><button type="button" onclick="toggleHeaderSort('title')" data-sort-col="title" class="sort-hdr-btn hover:text-[#1f5a92] transition">업무 제목<span class="sort-arrow ml-0.5 text-[9.5px]"></span></button> / 수량 · 재입고</th>
+                <th class="w-[16%]" title="각 칩을 클릭하면 즉시 상태가 전환됩니다">서류 · 포장 · 사진 <span class="text-[9.5px] font-normal text-slate-400">(클릭변경)</span></th>
+                <th class="w-[5.5%] text-center leading-tight" style="text-align:center">사진<br/>업데이트</th>
+                <th class="w-[7.5%]"><button type="button" onclick="toggleHeaderSort('worker')" data-sort-col="worker" class="sort-hdr-btn hover:text-[#1f5a92] transition">검사 / 포장<span class="sort-arrow ml-0.5 text-[9.5px]"></span></button></th>
+                <th class="w-[4.5%]" style="text-align:center">첨부</th>
+                <th class="w-[7.5%]" style="text-align:center" title="상태 뱃지를 클릭해 단계를 바로 바꿀 수 있습니다"><button type="button" onclick="toggleHeaderSort('status')" data-sort-col="status" class="sort-hdr-btn hover:text-[#1f5a92] transition">단계<span class="sort-arrow ml-0.5 text-[9.5px]"></span></button></th>
               </tr>
             </thead>
             <tbody id="desktopTableBody" class="divide-y divide-slate-100 text-xs"></tbody>
@@ -825,13 +955,13 @@
 
   <!-- 업무 등록 / 수정 모달 -->
   <div id="formModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-2xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden animate-fade">
-      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+    <div class="modal-shell bg-white w-full max-w-3xl rounded-t-xl sm:rounded-[4px] shadow-2xl max-h-[92vh] flex flex-col overflow-hidden animate-fade">
+      <div class="modal-hdr px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between shrink-0">
         <div>
           <h3 id="formModalTitle" class="text-base font-bold">새 품질 업무 등록</h3>
           <p class="text-[11px] text-slate-400 flex flex-wrap items-center gap-2"><span><span class="text-rose-400 font-bold">*</span> 표시는 필수 입력 항목입니다.</span><button type="button" onclick="openOperatorModal()" id="formOperatorChip" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-300 font-bold transition">👤 기록자: 미지정</button></p>
         </div>
-        <button onclick="requestCloseModal('formModal')" class="text-slate-400 hover:text-white text-xl px-2">✕</button>
+        <button onclick="requestCloseModal('formModal')" class="modal-close-btn text-slate-400 hover:text-white text-lg px-2 py-0.5">✕</button>
       </div>
 
       <form id="recordForm" onsubmit="handleFormSubmit(event)" class="p-5 overflow-y-auto space-y-4 text-sm">
@@ -855,14 +985,14 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
-                <span class="text-xs font-extrabold text-slate-900">📷 통합의뢰서 사진으로 자동 입력 (AI)</span>
+                <span class="text-xs font-extrabold text-slate-900">통합의뢰서 사진으로 자동 입력 (AI)</span>
                 <span id="formAiModeBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-50 text-blue-700 border border-sky-200">Apps Script 연동</span>
               </div>
               <p class="text-[11px] text-slate-500 mt-0.5">의뢰서 사진을 올리면 관리번호(PO+관리번호)·거래처·품명·품번·수량·세부스펙·납기 정보가 자동 채워집니다.</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <label id="orderScanLabelBtn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold shadow-xs cursor-pointer transition">
-                <span>📷</span><span id="orderScanBtnText">의뢰서 촬영 / 업로드</span>
+              <label id="orderScanLabelBtn" class="dense-accent-btn inline-flex items-center gap-1 px-3 py-1.5 rounded-[3px] bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold cursor-pointer transition">
+                <span id="orderScanBtnText">의뢰서 촬영 / 업로드</span>
                 <input type="file" id="fOrderScanInput" accept="image/*" onchange="handleOrderSheetScan(event)" class="hidden" />
               </label>
               <button type="button" onclick="openAiSettingsFromForm()" title="AI 자동입력 연동 설정" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-600 text-xs font-bold transition">⚙</button>
@@ -884,11 +1014,11 @@
         <div id="calendarPasteBox" class="bg-sky-50/90 border border-sky-200 rounded-xl p-3 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-1.5">
             <div class="flex items-center gap-1.5">
-              <span class="text-xs font-extrabold text-slate-900">📋 캘린더 일정 붙여넣기 자동 입력</span>
+              <span class="text-xs font-extrabold text-slate-900">캘린더 일정 붙여넣기 자동 입력</span>
               <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white text-blue-700 border border-sky-200">붙여넣기 즉시 반영</span>
             </div>
             <div class="flex items-center gap-1">
-              <button type="button" onclick="applyCalendarPasteText()" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-bold shadow-xs transition">자동 입력</button>
+              <button type="button" onclick="applyCalendarPasteText()" class="dense-accent-btn px-3 py-1 rounded-[3px] bg-[#1f5a92] hover:bg-[#164673] text-white text-[11px] font-bold transition">자동 입력</button>
               <button type="button" id="calPasteClearBtn" onclick="clearCalendarPasteBox()" class="hidden px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-600 text-[11px] font-bold transition">지우기</button>
             </div>
           </div>
@@ -900,23 +1030,23 @@
           <div><label class="block text-xs font-bold text-slate-700 mb-1">작업일자 <span class="text-rose-600">*</span></label><input type="date" id="fWorkDate" required class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-purple-700 focus:outline-none" /></div>
           <div>
             <div class="flex items-center justify-between mb-1">
-              <label class="block text-xs font-bold text-orange-700">⏰ 영업납기일</label>
+              <label class="block text-xs font-bold text-[#c2410c]">영업납기일</label>
               <button type="button" onclick="document.getElementById('fSalesDueDate').value=''" class="text-[10px] font-bold text-slate-400 hover:text-rose-600 transition">미정</button>
             </div>
             <input type="date" id="fSalesDueDate" class="w-full border border-orange-300 rounded-lg px-2.5 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
           </div>
-          <div class="col-span-2 sm:col-span-1"><label class="block text-xs font-bold text-emerald-700 mb-1">작업완료날짜</label><input type="date" id="fCompletedDate" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" /></div>
+          <div class="col-span-2 sm:col-span-1"><label class="block text-xs font-bold text-slate-700 mb-1">작업완료날짜</label><input type="date" id="fCompletedDate" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" /></div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div><label class="block text-xs font-bold text-slate-700 mb-1">업무 고유번호</label><input type="text" id="fWorkNo" readonly class="w-full bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-500 font-mono text-xs" /></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">진행단계 <span class="text-rose-600">*</span></label><select id="fStatus" required onchange="handleStatusChange(this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-semibold text-xs sm:text-sm focus:ring-2 focus:ring-purple-700 focus:outline-none"><option value="작업예정">🗓 작업예정</option><option value="진행중">⚙ 진행중</option><option value="서류대기">📄 서류대기</option><option value="포장대기">📦 포장대기</option><option value="완료">✅ 완료</option><option value="보류">🚨 보류</option></select></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">진행단계 <span class="text-rose-600">*</span></label><select id="fStatus" required onchange="handleStatusChange(this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-semibold text-xs sm:text-sm focus:ring-2 focus:ring-purple-700 focus:outline-none"><option value="작업예정">작업예정</option><option value="진행중">진행중</option><option value="서류대기">서류대기</option><option value="포장대기">포장대기</option><option value="완료">완료</option><option value="보류">보류</option></select></div>
         </div>
 
         <div id="issueTrackBox" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 transition">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer select-none">
               <input type="checkbox" id="fHadIssue" onchange="handleIssueCheckboxChange()" class="rounded border-slate-300 text-rose-600 focus:ring-rose-500 w-4 h-4" />
-              <span>🚨 이슈 발생 이력 <span class="font-normal text-slate-500">(보류 전환 시 자동 기록 · 완료 변경 후에도 유지)</span></span>
+              <span>이슈 발생 이력 <span class="font-normal text-slate-500">(보류 전환 시 자동 기록 · 완료 변경 후에도 유지)</span></span>
             </label>
             <span id="issueTrackStateBadge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">이슈 이력 기록됨</span>
           </div>
@@ -937,7 +1067,7 @@
           <div>
             <div class="flex items-center justify-between mb-1">
               <label class="block text-xs font-bold text-slate-700">검사 / 작업 담당자 <span class="text-rose-600">*</span></label>
-              <button type="button" id="workerPlannedBtn" onclick="toggleWorkerPlanned()" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold border border-slate-300 bg-white text-slate-600 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-800 transition"><span>🗓️</span><span>작업예정</span></button>
+              <button type="button" id="workerPlannedBtn" onclick="toggleWorkerPlanned()" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold border border-slate-300 bg-white text-slate-600 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-800 transition"><span>작업예정</span></button>
             </div>
             <input type="text" id="fWorker" required oninput="syncWorkerPlannedBtn()" placeholder="예: 민경진 (미정 시 우측 '작업예정' 클릭)" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-700 focus:outline-none" />
           </div>
@@ -948,17 +1078,26 @@
             <label class="block text-xs font-bold text-slate-700">업무 제목 <span class="text-rose-600">*</span></label>
             <span class="text-[11px] text-purple-700 font-semibold">복수 선택 가능 (재터치 시 해제) · 직접 입력 가능</span>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5" id="titleQuickBtnGroup">
-            <button type="button" data-title="생산 출고품" onclick="toggleQuickTitle('생산 출고품')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition whitespace-nowrap">생산 출고품</button>
-            <button type="button" data-title="재고 출고품" onclick="toggleQuickTitle('재고 출고품')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition whitespace-nowrap">재고 출고품</button>
-            <button type="button" data-title="조립 출고품" onclick="toggleQuickTitle('조립 출고품')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition whitespace-nowrap">조립 출고품</button>
-            <button type="button" data-title="외주 출고품" onclick="toggleQuickTitle('외주 출고품')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition whitespace-nowrap">외주 출고품</button>
-            <button type="button" data-title="수입검사" onclick="toggleQuickTitle('수입검사')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition whitespace-nowrap">수입검사</button>
-            <button type="button" data-title="자이고 측정건" onclick="toggleQuickTitle('자이고 측정건')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition whitespace-nowrap">자이고 측정건</button>
-            <button type="button" data-title="분광기 측정건" onclick="toggleQuickTitle('분광기 측정건')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition whitespace-nowrap">분광기 측정건</button>
-            <button type="button" data-title="현미경 측정건" onclick="toggleQuickTitle('현미경 측정건')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition whitespace-nowrap">현미경 측정건</button>
-            <button type="button" data-title="제품 분석건" onclick="toggleQuickTitle('제품 분석건')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition whitespace-nowrap">제품 분석건</button>
-            <button type="button" data-title="사내 코팅" onclick="toggleQuickTitle('사내 코팅')" class="title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-purple-50 transition whitespace-nowrap">사내 코팅</button>
+          <div class="space-y-1.5" id="titleQuickBtnGroup">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="w-14 text-[11px] font-bold text-slate-700 shrink-0">출고</span>
+              <button type="button" data-title="생산 출고품" onclick="toggleQuickTitle('생산 출고품')" class="title-quick-btn px-2.5 py-1.5 rounded-[3px] text-xs font-semibold border border-[#cbd5e1] bg-white text-slate-800 hover:bg-slate-50 transition whitespace-nowrap">생산 출고품</button>
+              <button type="button" data-title="재고 출고품" onclick="toggleQuickTitle('재고 출고품')" class="title-quick-btn px-2.5 py-1.5 rounded-[3px] text-xs font-semibold border border-[#cbd5e1] bg-white text-slate-800 hover:bg-slate-50 transition whitespace-nowrap">재고 출고품</button>
+              <button type="button" data-title="조립 출고품" onclick="toggleQuickTitle('조립 출고품')" class="title-quick-btn px-2.5 py-1.5 rounded-[3px] text-xs font-semibold border border-[#cbd5e1] bg-white text-slate-800 hover:bg-slate-50 transition whitespace-nowrap">조립 출고품</button>
+              <button type="button" data-title="외주 출고품" onclick="toggleQuickTitle('외주 출고품')" class="title-quick-btn px-2.5 py-1.5 rounded-[3px] text-xs font-semibold border border-[#cbd5e1] bg-white text-slate-800 hover:bg-slate-50 transition whitespace-nowrap">외주 출고품</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="w-14 text-[11px] font-bold text-slate-700 shrink-0">검사·코팅</span>
+              <button type="button" data-title="수입검사" onclick="toggleQuickTitle('수입검사')" class="title-quick-btn px-2.5 py-1.5 rounded-[3px] text-xs font-semibold border border-[#cbd5e1] bg-white text-slate-800 hover:bg-slate-50 transition whitespace-nowrap">수입검사</button>
+              <button type="button" data-title="사내 코팅" onclick="toggleQuickTitle('사내 코팅')" class="title-quick-btn px-2.5 py-1.5 rounded-[3px] text-xs font-semibold border border-[#cbd5e1] bg-white text-slate-800 hover:bg-slate-50 transition whitespace-nowrap">사내 코팅</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="w-14 text-[11px] font-bold text-slate-700 shrink-0">측정·분석</span>
+              <button type="button" data-title="자이고 측정건" onclick="toggleQuickTitle('자이고 측정건')" class="title-quick-btn px-2.5 py-1.5 rounded-[3px] text-xs font-semibold border border-[#cbd5e1] bg-white text-slate-800 hover:bg-slate-50 transition whitespace-nowrap">자이고 측정건</button>
+              <button type="button" data-title="분광기 측정건" onclick="toggleQuickTitle('분광기 측정건')" class="title-quick-btn px-2.5 py-1.5 rounded-[3px] text-xs font-semibold border border-[#cbd5e1] bg-white text-slate-800 hover:bg-slate-50 transition whitespace-nowrap">분광기 측정건</button>
+              <button type="button" data-title="현미경 측정건" onclick="toggleQuickTitle('현미경 측정건')" class="title-quick-btn px-2.5 py-1.5 rounded-[3px] text-xs font-semibold border border-[#cbd5e1] bg-white text-slate-800 hover:bg-slate-50 transition whitespace-nowrap">현미경 측정건</button>
+              <button type="button" data-title="제품 분석건" onclick="toggleQuickTitle('제품 분석건')" class="title-quick-btn px-2.5 py-1.5 rounded-[3px] text-xs font-semibold border border-[#cbd5e1] bg-white text-slate-800 hover:bg-slate-50 transition whitespace-nowrap">제품 분석건</button>
+            </div>
           </div>
           <input type="text" id="fTitle" required oninput="syncTitleQuickButtons()" placeholder="위 버튼을 하나 또는 여러 개 누르거나 직접 입력하세요" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-700 focus:outline-none" />
         </div>
@@ -1105,12 +1244,12 @@
   <!-- 캘린더 일정 상세 조회 및 구글 캘린더 직접 수정 모달 -->
   <div id="calDetailModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden animate-fade">
-      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+      <div class="modal-hdr px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2 min-w-0">
           <span id="cdCalBadge" class="text-xs font-bold px-2.5 py-0.5 rounded bg-purple-800 text-purple-100"></span>
           <span id="cdDateTime" class="text-xs font-mono text-slate-300 truncate"></span>
         </div>
-        <button onclick="requestCloseModal('calDetailModal')" class="text-slate-400 hover:text-white text-xl px-2">✕</button>
+        <button onclick="requestCloseModal('calDetailModal')" class="modal-close-btn text-slate-400 hover:text-white text-lg px-2 py-0.5">✕</button>
       </div>
 
       <div id="calViewModeBody" class="p-5 overflow-y-auto space-y-4 text-sm">
@@ -1157,9 +1296,9 @@
   <!-- 업무 상세 조회 모달 -->
   <div id="detailModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-2xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden animate-fade">
-      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+      <div class="modal-hdr px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between shrink-0">
         <div class="flex items-center gap-2 min-w-0"><span id="dWorkNo" class="text-xs font-mono bg-slate-800 px-2 py-0.5 rounded text-purple-300"></span><span id="dCategory" class="text-xs font-semibold text-slate-300 truncate"></span></div>
-        <button onclick="requestCloseModal('detailModal')" class="text-slate-400 hover:text-white text-xl px-2">✕</button>
+        <button onclick="requestCloseModal('detailModal')" class="modal-close-btn text-slate-400 hover:text-white text-lg px-2 py-0.5">✕</button>
       </div>
       <div id="detailBody" class="p-5 overflow-y-auto space-y-4 text-sm"></div>
       <div class="px-5 py-3.5 bg-slate-100 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
@@ -1178,12 +1317,12 @@
   <!-- 성적서 자동 발행 모달 -->
   <div id="certModal" class="hidden fixed inset-0 z-[60] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-3xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[93vh] flex flex-col overflow-hidden animate-fade">
-      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+      <div class="modal-hdr px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between shrink-0">
         <div>
           <h3 id="certModalTitle" class="text-base font-bold flex items-center gap-2"><span>📄 ZENOPS 성적서 자동 발행 (Certificate)</span><span id="certSavedBadge" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-bold">저장본 불러옴</span></h3>
           <p class="text-[11px] text-slate-400 mt-0.5">업무 등록 정보(1~6번)가 자동 입력됩니다. 확인·수정 후 업무이력 저장 및 Word(.docx) / PDF 다운로드를 진행하세요.</p>
         </div>
-        <button type="button" onclick="requestCloseModal('certModal')" class="text-slate-400 hover:text-white text-xl px-2">✕</button>
+        <button type="button" onclick="requestCloseModal('certModal')" class="modal-close-btn text-slate-400 hover:text-white text-lg px-2 py-0.5">✕</button>
       </div>
 
       <div class="p-5 overflow-y-auto space-y-4 text-sm">
@@ -1310,9 +1449,9 @@
   <!-- 시스템 설정 및 실시간 용량 현황 모달 -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden animate-fade">
-      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+      <div class="modal-hdr px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between shrink-0">
         <h3 class="text-base font-bold">⚙ 클라우드 용량 현황 · 캘린더 · 보안 · 백업</h3>
-        <button onclick="requestCloseModal('settingsModal')" class="text-slate-400 hover:text-white text-xl">✕</button>
+        <button onclick="requestCloseModal('settingsModal')" class="modal-close-btn text-slate-400 hover:text-white text-lg px-2 py-0.5">✕</button>
       </div>
       <div class="p-5 overflow-y-auto space-y-5 text-xs sm:text-sm">
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
@@ -1401,12 +1540,12 @@
   <!-- 시스템 사용 가이드 모달 -->
   <div id="guideModal" onclick="if(event.target.id==='guideModal') requestCloseModal('guideModal')" class="hidden fixed inset-0 z-[70] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-3xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden animate-fade">
-      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+      <div class="modal-hdr px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between shrink-0">
         <div>
           <h3 class="text-base font-bold flex items-center gap-2"><span>📘 ZENOPS 품질팀 업무 이력관리 사용 가이드</span></h3>
           <p class="text-[11px] text-slate-400 mt-0.5">처음 사용하는 작업자도 바로 따라 할 수 있는 핵심 기능 요약 매뉴얼입니다.</p>
         </div>
-        <button type="button" onclick="requestCloseModal('guideModal')" class="text-slate-400 hover:text-white text-xl px-2">✕</button>
+        <button type="button" onclick="requestCloseModal('guideModal')" class="modal-close-btn text-slate-400 hover:text-white text-lg px-2 py-0.5">✕</button>
       </div>
 
       <div class="px-5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap gap-1.5 shrink-0 text-xs">
@@ -1499,12 +1638,12 @@
   <!-- 주간 출고·완료 보고서 엑셀 추출 모달 -->
   <div id="weeklyReportModal" onclick="if(event.target.id==='weeklyReportModal') requestCloseModal('weeklyReportModal')" class="hidden fixed inset-0 z-[65] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full max-w-5xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden animate-fade">
-      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
+      <div class="modal-hdr px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between shrink-0">
         <div>
           <h3 class="text-base font-bold flex items-center gap-2"><span>📊 출고 / 완료 엑셀 추출</span><span id="wrWeekBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-bold">이번 주</span></h3>
           <p class="text-[11px] text-slate-400 mt-0.5">프로젝트 번호 · 품번 · 품명 · 양/불 수량 · 코팅데이터 · 성적서 · 포장상태 등 핵심 항목만 정리해 서식 적용 Excel(.xlsx)로 내려받습니다.</p>
         </div>
-        <button type="button" onclick="requestCloseModal('weeklyReportModal')" class="text-slate-400 hover:text-white text-xl px-2">✕</button>
+        <button type="button" onclick="requestCloseModal('weeklyReportModal')" class="modal-close-btn text-slate-400 hover:text-white text-lg px-2 py-0.5">✕</button>
       </div>
 
       <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs sm:text-sm">
@@ -1746,7 +1885,7 @@
     };
 
     const CALENDAR_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyOU38i7fUGcrs33BQMAeY6jnAmyStLTAC47ykYPooZ0i-F6EanRnFXs1F4tiDsGGloPA/exec";
-    const STORAGE_KEY = "zenops_qc_records_v2", PIN_CFG_KEY = "zenops_qc_pin_cfg", THEME_CFG_KEY = "zenops_qc_theme", OPERATOR_KEY = "zenops_qc_operator_name", ACTIVITY_LOG_KEY = "zenops_qc_activity_logs_v1", FREE_QUOTA_BYTES = 1024 * 1024 * 1024;
+    const STORAGE_KEY = "zenops_qc_records_v2", PIN_CFG_KEY = "zenops_qc_pin_cfg", THEME_CFG_KEY = "zenops_qc_theme_v2", OPERATOR_KEY = "zenops_qc_operator_name", ACTIVITY_LOG_KEY = "zenops_qc_activity_logs_v1", FREE_QUOTA_BYTES = 1024 * 1024 * 1024;
     const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
     function getKstParts(input = Date.now()) {
@@ -1792,12 +1931,12 @@
 
     const STAGE_LIST = ["작업예정", "진행중", "서류대기", "포장대기", "완료", "보류"];
     const STAGE_META = {
-      "작업예정": { icon: "🗓", badge: "bg-slate-100 text-slate-700 border border-slate-300", order: "1" },
-      "진행중":   { icon: "⚙",  badge: "bg-amber-100 text-amber-800 border border-amber-200", order: "2" },
-      "서류대기": { icon: "📄", badge: "bg-violet-100 text-violet-800 border border-violet-200", order: "3" },
-      "포장대기": { icon: "📦", badge: "bg-sky-100 text-sky-800 border border-sky-200", order: "4" },
-      "완료":     { icon: "✅", badge: "bg-emerald-100 text-emerald-800 border border-emerald-200", order: "5" },
-      "보류":     { icon: "🚨", badge: "bg-rose-100 text-rose-800 border border-rose-200", order: "6" }
+      "작업예정": { icon: "", badge: "stage-pill stage-planned", order: "1" },
+      "진행중":   { icon: "", badge: "stage-pill stage-progress", order: "2" },
+      "서류대기": { icon: "", badge: "stage-pill stage-doc", order: "3" },
+      "포장대기": { icon: "", badge: "stage-pill stage-pack", order: "4" },
+      "완료":     { icon: "", badge: "stage-pill stage-done", order: "5" },
+      "보류":     { icon: "", badge: "stage-pill stage-hold", order: "6" }
     };
     function normalizeStatus(st) {
       const s = String(st || "").trim();
@@ -1861,31 +2000,40 @@
     function renderSalesDueBadge(r, compact = false) {
       const info = getSalesDueInfo(r);
       if (info.key === "DONE") {
-        return info.shortDate && !compact ? `<span class="inline-block text-[10px] text-slate-400">납기 ${esc(info.shortDate)}</span>` : "";
+        return info.shortDate && !compact ? `<span class="due-tag due-tag-none">납기 ${esc(info.shortDate)}</span>` : "";
       }
       if (info.key === "NONE") {
-        return `<span class="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] ${DUE_GROUP_META.NONE.pillCls} whitespace-nowrap">납기 미정</span>`;
+        return `<span class="due-tag due-tag-none">납기 미정</span>`;
       }
-      const cls = DUE_GROUP_META[info.key].pillCls;
+      const clsMap = { OVERDUE: "due-tag due-tag-overdue", TODAY: "due-tag due-tag-today", SOON: "due-tag due-tag-soon", SAFE: "due-tag due-tag-safe" };
+      const cls = clsMap[info.key] || "due-tag due-tag-safe";
       const tip = `영업납기일: ${info.due}`;
-      return `<span title="${esc(tip)}" class="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] ${cls} whitespace-nowrap">${esc(compact ? info.label : `${info.shortDate} · ${info.key === "SAFE" ? `D-${info.diff}` : info.label}`)}</span>`;
+      return `<span title="${esc(tip)}" class="${cls}">${esc(compact ? info.label : `${info.shortDate} · ${info.key === "SAFE" ? `D-${info.diff}` : info.label}`)}</span>`;
     }
     let activityActionFilter = "ALL", activityLogsUnsub = null, activityLogsLocalOnly = false;
     let editingBaseRecord = null, editingBaseUpdatedAt = 0, isSavingFormRecord = false, tempPhotosChanged = false, tempDocsChanged = false;
     let pendingConflictCtx = null;
 
-    const THEMES = [{ id: "slate", label: "슬레이트 기본", className: "" }, { id: "blue", label: "스틸 블루", className: "theme-blue" }, { id: "dark", label: "다크 모드", className: "theme-dark" }];
+    const THEMES = [
+      { id: "dense", label: "화면: 촘촘한 표", shortLabel: "촘촘한 표", className: "theme-dense" },
+      { id: "slate", label: "화면: 슬레이트", shortLabel: "슬레이트", className: "theme-slate" },
+      { id: "blue", label: "화면: 스틸 블루", shortLabel: "스틸 블루", className: "theme-blue" },
+      { id: "dark", label: "화면: 다크 모드", shortLabel: "다크 모드", className: "theme-dark" }
+    ];
 
     function applySavedTheme() {
-      const savedId = localStorage.getItem(THEME_CFG_KEY) || "slate", found = THEMES.find(t => t.id === savedId) || THEMES[0];
-      document.body.classList.remove("theme-blue", "theme-dark");
+      const savedId = localStorage.getItem(THEME_CFG_KEY) || "dense", found = THEMES.find(t => t.id === savedId) || THEMES[0];
+      document.body.classList.remove("theme-dense", "theme-slate", "theme-blue", "theme-dark");
       if (found.className) document.body.classList.add(found.className);
-      document.getElementById("themeLabel").textContent = found.label;
+      const lbl = document.getElementById("themeLabel");
+      if (lbl) lbl.textContent = found.label;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", found.id === "dark" ? "#070c17" : found.id === "slate" ? "#1e293b" : "#1f5a92");
     }
 
     window.cycleTheme = function () {
-      const currentId = localStorage.getItem(THEME_CFG_KEY) || "slate", next = THEMES[(THEMES.findIndex(t => t.id === currentId) + 1) % THEMES.length];
-      localStorage.setItem(THEME_CFG_KEY, next.id); applySavedTheme(); showToast(`화면 테마 변경: ${next.label}`);
+      const currentId = localStorage.getItem(THEME_CFG_KEY) || "dense", next = THEMES[(THEMES.findIndex(t => t.id === currentId) + 1) % THEMES.length];
+      localStorage.setItem(THEME_CFG_KEY, next.id); applySavedTheme(); showToast(`화면 테마 변경: ${next.shortLabel}`);
     };
 
     function formatCalDescription(raw) {
@@ -2431,7 +2579,7 @@
       const m = calcStorageMetrics(), shortMB = m.usedMB < 10 ? `${m.usedMB.toFixed(1)} MB` : `${Math.round(m.usedMB)} MB`;
       const headerChip = document.getElementById("headerStorageChip");
       headerChip.textContent = `${shortMB} / 1GB`;
-      headerChip.className = `text-[10.5px] sm:text-[11px] font-mono px-1.5 py-0.5 rounded font-bold ${m.pct >= 85 ? "bg-rose-900 text-rose-200" : m.pct >= 65 ? "bg-amber-900 text-amber-200" : "bg-slate-700 text-emerald-300"}`;
+      headerChip.className = `hidden sm:inline text-[11px] font-mono font-medium ${m.pct >= 85 ? "text-rose-200 font-bold" : m.pct >= 65 ? "text-amber-200 font-bold" : "text-white/90"}`;
       document.getElementById("storageUsageInline").textContent = `${m.usedMB.toFixed(2)} MB / 1,024 MB (${m.pct.toFixed(2)}%)`;
       document.getElementById("modalStoragePercentBadge").textContent = `${m.pct.toFixed(2)}% 사용`;
       document.getElementById("modalStorageUsedText").textContent = `현재 사용: ${m.usedMB.toFixed(2)} MB`;
@@ -2535,8 +2683,8 @@
       if (hdrLbl) hdrLbl.textContent = nm || "이름 설정";
       if (hdrBtn) {
         hdrBtn.className = nm
-          ? "shrink-0 whitespace-nowrap flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-sky-300 transition"
-          : "shrink-0 whitespace-nowrap flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-500/60 text-xs font-bold text-amber-300 transition";
+          ? "hdr-link-btn shrink-0 flex items-center gap-1 text-white"
+          : "hdr-link-btn shrink-0 flex items-center gap-1 text-amber-200";
       }
       const actLbl = document.getElementById("activityOperatorLabel");
       if (actLbl) actLbl.textContent = nm ? `내 이름: ${nm}` : "내 이름 설정";
@@ -3249,7 +3397,7 @@
       const val = document.getElementById("fTitle").value.trim(), tokens = val ? val.split(/\s*\+\s*/).map(s => s.trim()) : [];
       document.querySelectorAll("#titleQuickBtnGroup .title-quick-btn").forEach(btn => {
         const t = btn.getAttribute("data-title"), active = tokens.includes(t) || val.includes(t);
-        btn.className = active ? "title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-blue-600 bg-blue-600 text-white shadow-xs transition whitespace-nowrap" : "title-quick-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition whitespace-nowrap";
+        btn.className = active ? "title-quick-btn px-2.5 py-1.5 rounded-[3px] text-xs font-bold border border-[#1f5a92] bg-[#1f5a92] text-white transition whitespace-nowrap" : "title-quick-btn px-2.5 py-1.5 rounded-[3px] text-xs font-semibold border border-[#cbd5e1] bg-white text-slate-800 hover:bg-slate-50 transition whitespace-nowrap";
       });
     };
 
@@ -3295,8 +3443,8 @@
       if (!btn) return;
       const isPlanned = (document.getElementById("fWorker")?.value || "").trim() === "작업예정";
       btn.className = isPlanned
-        ? "inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold border border-amber-500 bg-amber-500 text-white shadow-xs transition"
-        : "inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold border border-slate-300 bg-white text-slate-600 hover:bg-amber-50 hover:border-amber-300 hover:text-amber-800 transition";
+        ? "inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] text-[11px] font-bold border border-[#1f5a92] bg-[#1f5a92] text-white transition"
+        : "inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] text-[11px] font-semibold border border-[#cbd5e1] bg-white text-slate-700 hover:bg-slate-50 transition";
     };
 
     window.copyInspectorToPacker = () => { const w = document.getElementById("fWorker").value.trim(); if (!w || w === "작업예정") { alert("상단의 [검사 / 작업 담당자] 이름을 먼저 입력해 주세요."); return; } document.getElementById("fPacker").value = w; };
@@ -3417,10 +3565,10 @@
     function renderPhotoUpdateMark(r, interactive = false) {
       let inner = `<span class="text-slate-300 text-xs">–</span>`, tip = "사진 해당없음";
       if (r.photoUpdateStatus === "사진 업데이트 완료") {
-        inner = `<span class="photo-mark-done text-xs font-semibold text-blue-700 leading-none">✓</span>`;
+        inner = `<span class="photo-mark-done text-xs font-bold text-[#1f5a92] leading-none">✓</span>`;
         tip = "사진 업데이트 완료";
       } else if (r.photoUpdateStatus === "사진 미완료") {
-        inner = `<span class="photo-mark-miss text-xs font-semibold text-rose-600 leading-none">✕</span>`;
+        inner = `<span class="photo-mark-miss text-xs font-bold text-[#b42313] leading-none">✕</span>`;
         tip = "사진 미완료";
       } else if (!interactive) {
         return "";
@@ -3767,47 +3915,17 @@
     }
 
     function syncQuickAndDueUI() {
-      const defaultBorder = id => {
-        if (id === "kpi-진행중") return "border-amber-200";
-        if (id === "kpi-서류대기") return "border-violet-200";
-        if (id === "kpi-포장대기") return "border-sky-200";
-        if (id === "kpi-완료") return "border-emerald-200";
-        if (id === "kpi-보류") return "border-rose-200";
-        if (id === "kpi-TODAY") return "border-indigo-200";
-        return "border-slate-200";
-      };
       document.querySelectorAll(".kpi-card").forEach(el => {
-        el.classList.remove("border-2", "border-purple-700", "ring-2", "ring-blue-500/40", "border-amber-200", "border-violet-200", "border-sky-200", "border-emerald-200", "border-rose-200", "border-indigo-200", "border-slate-200");
-        el.classList.add("border", defaultBorder(el.id));
+        el.classList.toggle("is-active", el.id === `kpi-${quickFilterMode}`);
       });
-      const ac = document.getElementById(`kpi-${quickFilterMode}`);
-      if (ac) {
-        ac.classList.remove("border", defaultBorder(ac.id));
-        ac.classList.add("border-2", "border-purple-700", "ring-2", "ring-blue-500/40");
-      }
-
-      const dueBase = {
-        ALL: "bg-slate-100 text-slate-700 hover:bg-slate-200",
-        OVERDUE: "bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100",
-        TODAY: "bg-orange-50 text-orange-700 border border-orange-200 hover:bg-orange-100",
-        SOON: "bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100",
-        SAFE: "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100",
-        NONE: "bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200"
-      };
-      Object.keys(dueBase).forEach(k => {
+      ["ALL", "OVERDUE", "TODAY", "SOON", "SAFE", "NONE"].forEach(k => {
         const b = document.getElementById(`due-${k}`);
-        if (!b) return;
-        b.className = k === dueFilterMode
-          ? "due-pill shrink-0 px-2.5 py-1 rounded-lg font-extrabold bg-slate-900 text-white shadow-xs transition whitespace-nowrap"
-          : `due-pill shrink-0 px-2.5 py-1 rounded-lg font-bold transition whitespace-nowrap ${dueBase[k]}`;
+        if (b) b.classList.toggle("is-active", k === dueFilterMode);
       });
-
       const gb = document.getElementById("groupByDueBtn");
       if (gb) {
-        gb.className = groupByDueMode
-          ? "px-2.5 py-1 rounded-lg border border-blue-600 bg-blue-600 text-white text-[11px] font-bold shadow-xs transition whitespace-nowrap"
-          : "px-2.5 py-1 rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-[11px] font-bold text-slate-700 transition whitespace-nowrap";
-        gb.textContent = groupByDueMode ? "✓ 납기별 그룹 보기" : "🗂 납기별 그룹 보기";
+        gb.classList.toggle("is-active", groupByDueMode);
+        gb.textContent = groupByDueMode ? "✓ 납기별 그룹 보기" : "납기별 그룹 보기";
       }
     }
 
@@ -3844,13 +3962,7 @@
           const isOn = activeSet.has(v);
           const boxEl = btn.querySelector(".chip-box");
           if (boxEl) boxEl.textContent = isOn ? "☑" : "☐";
-          if (isOn) {
-            const isDone = (v === "성적서 완료" || v === "코팅데이터 있음");
-            const isPending = (v === "성적서 미완료" || v === "코팅데이터 대기");
-            btn.className = `doc-filter-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border font-bold shadow-xs transition ${isDone ? "border-blue-600 bg-blue-600 text-white" : isPending ? "border-amber-500 bg-amber-500 text-white" : "border-slate-600 bg-slate-600 text-white"}`;
-          } else {
-            btn.className = "doc-filter-chip inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 font-semibold transition";
-          }
+          btn.className = isOn ? "doc-filter-chip dense-chip-filter is-on" : "doc-filter-chip dense-chip-filter";
         });
       };
       updateGroup("reportFilterGroup", selectedReportFilters);
@@ -3941,7 +4053,7 @@
         if (badgeEl) badgeEl.classList.add("hidden");
         if (btn) {
           btn.title = "포장·재고이관 중복 체크 필터";
-          btn.className = "w-full h-full min-h-[38px] flex items-center justify-between gap-1 text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-2 bg-white text-slate-800 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-purple-700 transition";
+          btn.className = "dense-input w-full flex items-center justify-between gap-1 hover:bg-slate-50 transition";
         }
       } else {
         if (labelEl) labelEl.textContent = cnt === 1 ? chosen[0].label : chosen.map(o => o.compact).join(" · ");
@@ -3951,7 +4063,7 @@
         }
         if (btn) {
           btn.title = `선택됨: ${chosen.map(o => o.label).join(", ")}`;
-          btn.className = "w-full h-full min-h-[38px] flex items-center justify-between gap-1 text-xs sm:text-sm border border-blue-500 rounded-lg px-2.5 py-2 bg-sky-50/90 text-blue-800 font-bold hover:bg-sky-50/90 focus:outline-none focus:ring-2 focus:ring-purple-700 transition";
+          btn.className = "dense-input w-full flex items-center justify-between gap-1 border-[#1f5a92] bg-[#dfeaf5] text-[#1f5a92] font-bold transition";
         }
       }
       if (clearBtn) clearBtn.classList.toggle("hidden", cnt === 0);
@@ -4056,6 +4168,7 @@
           filtered.forEach(item => { const k = getSalesDueInfo(item).key; filteredGroupTotals[k] = (filteredGroupTotals[k] || 0) + 1; });
         }
         let lastDeskGroup = null;
+        let denseRowIdx = 0;
         tbody.innerHTML = pageItems.map(r => {
           const ql = formatQtyInline(r), sub = ql || r.result || r.description || "-", pCnt = getRecordPhotoCount(r);
           const orgLine = [r.client, r.vendor ? `외주:${r.vendor}` : ""].filter(Boolean).join(" · ");
@@ -4064,9 +4177,9 @@
           const isExp = expandedReworkParents.has(r.id);
           const childKindLabel = isIncomingTitle ? "재입고" : "추가등록";
 
-          const actionBtns = (isIncomingTitle || children.length > 0) ? `<div class="flex flex-wrap items-center gap-1.5 mt-1.5" onclick="event.stopPropagation()">
-            ${isIncomingTitle ? `<button type="button" onclick="openReworkModal('${r.id}')" class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">+ 재입고 추가등록</button>` : ""}
-            ${children.length > 0 ? `<button type="button" onclick="toggleReworkExpand('${r.id}')" class="text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">📂 ${childKindLabel} 내역 ${children.length}건 ${isExp ? "접기 ▴" : "보기 ▾"}</button>` : ""}
+          const actionBtns = (isIncomingTitle || children.length > 0) ? `<div class="flex flex-wrap items-center gap-1 mt-1" onclick="event.stopPropagation()">
+            ${isIncomingTitle ? `<button type="button" onclick="openReworkModal('${r.id}')" class="text-[10.5px] font-semibold px-2 py-0.5 rounded-[2px] bg-white text-slate-700 border border-[#cbd5e1] hover:bg-slate-100 transition">+ 재입고 추가등록</button>` : ""}
+            ${children.length > 0 ? `<button type="button" onclick="toggleReworkExpand('${r.id}')" class="text-[10.5px] font-semibold px-2 py-0.5 rounded-[2px] bg-[#edf1f5] text-[#1f5a92] border border-[#cbd5e1] hover:bg-[#dfeaf5] transition">${childKindLabel} 내역 ${children.length}건 ${isExp ? "▴" : "▾"}</button>` : ""}
           </div>` : "";
 
           const baseStock = toNum(r.qtyStock), childStock = children.reduce((s, c) => s + toNum(c.qtyStock), 0);
@@ -4103,7 +4216,13 @@
             grpHdrRow = `<tr class="border-y ${gm.rowCls}"><td colspan="10" class="py-1.5 px-3 text-[11px] font-extrabold tracking-tight">${gm.label} <span class="ml-1 font-mono opacity-80">(${filteredGroupTotals[dueInfo.key] || 0}건)</span></td></tr>`;
           }
           const dueLineHtml = renderSalesDueBadge(r, false);
-          return `${grpHdrRow}<tr onclick="openDetailModal('${r.id}')" class="hover:bg-purple-50/50 cursor-pointer transition align-middle"><td class="py-2.5 px-2.5"><div class="font-bold text-slate-800">${esc(r.workDate)}</div>${dueLineHtml ? `<div class="mt-0.5">${dueLineHtml}</div>` : ""}${r.completedDate ? `<div class="text-[10.5px] font-bold text-emerald-700 mt-0.5">완료: ${esc(r.completedDate.slice(5))}</div>` : `<div class="text-[10px] font-mono text-slate-400 truncate mt-0.5">${esc(r.workNo)}</div>`}</td><td class="py-2.5 px-2.5 break-words">${r.lotNo || orgLine ? `<div class="font-bold text-indigo-700 leading-snug">${esc(r.lotNo || "-")}</div><div class="text-slate-600 mt-0.5 truncate" title="${esc(orgLine)}">${esc(orgLine || "-")}</div>` : `<span class="text-slate-400">-</span>`}</td><td class="py-2.5 px-2.5">${r.productName || r.partNo ? `<div class="font-semibold text-slate-800 truncate" title="${esc(r.productName || "")}">${esc(r.productName || "-")}</div><div class="text-slate-500 truncate mt-0.5" title="${esc(r.partNo || "")}">${esc(r.partNo || "-")}</div>` : `<span class="text-slate-400">-</span>`}</td><td class="py-2.5 px-2"><span class="inline-block text-[11px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 leading-tight break-words">${esc(normalizeCategory(r.category))}</span></td><td class="py-2.5 px-2.5"><div class="font-bold text-slate-900 truncate" title="${esc(r.title)}">${esc(r.title)}</div><div class="text-[11px] ${ql ? "text-purple-800 font-semibold" : "text-slate-500"} truncate mt-0.5" title="${esc(sub)}">${esc(sub)}</div>${actionBtns}</td><td class="py-2 px-2">${renderDocAndPackingBadges(r, "grid", true)}${r.packingNote ? `<div class="doc-note-line truncate" title="${esc(r.packingNote)}">${esc(r.packingNote)}</div>` : ""}</td><td class="py-2.5 px-1.5 text-center">${renderPhotoUpdateMark(r, true)}</td><td class="py-2.5 px-2"><div class="font-bold truncate ${r.worker === "작업예정" ? "text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded inline-block" : "text-slate-700"}">${r.worker === "작업예정" ? "🗓️ 작업예정" : `검사: ${esc(r.worker)}`}</div>${r.packer ? `<div class="text-teal-700 font-semibold truncate mt-0.5">포장: ${esc(r.packer)}</div>` : ""}</td><td class="py-2.5 px-1.5 text-center text-[11px] text-slate-500">${pCnt > 0 ? `<div>📷${pCnt}</div>` : ""}${(r.files?.length || 0) > 0 ? `<div>📎${r.files.length}</div>` : ""}${!(pCnt || r.files?.length) ? "-" : ""}</td><td class="py-2.5 px-2 text-center"><div class="flex flex-col items-center gap-0.5">${statusBadgeWithIssue(r, true)}${renderStockTransferBtn(r)}</div></td></tr>${subRowsHtml}`;
+          const isPlannedRow = normalizeStatus(r.status) === "작업예정";
+          const zebraCls = (denseRowIdx++ % 2 === 0) ? "dense-row-odd" : "dense-row-even";
+          const attParts = [];
+          if (pCnt > 0) attParts.push(`<div>사진 ${pCnt}</div>`);
+          if ((r.files?.length || 0) > 0) attParts.push(`<div>파일 ${r.files.length}</div>`);
+          const attHtml = attParts.length > 0 ? attParts.join("") : `<span class="text-slate-400">-</span>`;
+          return `${grpHdrRow}<tr onclick="openDetailModal('${r.id}')" class="dense-row ${zebraCls}${isPlannedRow ? " is-planned-row" : ""} cursor-pointer"><td><div class="font-bold text-slate-900 font-mono text-[11px]">${esc(r.workDate)}</div>${dueLineHtml ? `<div class="mt-0.5">${dueLineHtml}</div>` : ""}${r.completedDate ? `<div class="text-[10px] font-semibold text-emerald-700 mt-0.5">완료 ${esc(r.completedDate.slice(5))}</div>` : `<div class="text-[10px] font-mono text-slate-400 truncate mt-0.5">${esc(r.workNo)}</div>`}</td><td class="break-words">${r.lotNo || orgLine ? `<div class="font-bold text-[#1f5a92] leading-snug">${esc(r.lotNo || "-")}</div><div class="text-slate-600 text-[11px] mt-0.5 truncate" title="${esc(orgLine)}">${esc(orgLine || "-")}</div>` : `<span class="text-slate-400">-</span>`}</td><td>${r.productName || r.partNo ? `<div class="font-semibold text-slate-800 truncate" title="${esc(r.productName || "")}">${esc(r.productName || "-")}</div><div class="text-slate-500 text-[11px] truncate mt-0.5" title="${esc(r.partNo || "")}">${esc(r.partNo || "-")}</div>` : `<span class="text-slate-400">-</span>`}</td><td><span class="text-[11px] font-medium text-slate-700 leading-tight break-words">${esc(normalizeCategory(r.category))}</span></td><td><div class="font-bold text-slate-900 truncate" title="${esc(r.title)}">${esc(r.title)}</div><div class="text-[11px] text-slate-600 truncate mt-0.5" title="${esc(sub)}">${esc(sub)}</div>${actionBtns}</td><td>${renderDocAndPackingBadges(r, "grid", true)}${r.packingNote ? `<div class="doc-note-line truncate" title="${esc(r.packingNote)}">${esc(r.packingNote)}</div>` : ""}</td><td style="text-align:center">${renderPhotoUpdateMark(r, true)}</td><td><div class="text-[11px] truncate ${r.worker === "작업예정" ? "text-slate-500 font-medium" : "text-slate-800 font-bold"}">${r.worker === "작업예정" ? "작업예정" : `검사: ${esc(r.worker)}`}</div>${r.packer ? `<div class="text-slate-600 text-[11px] truncate mt-0.5">포장: ${esc(r.packer)}</div>` : ""}</td><td style="text-align:center" class="text-[10.5px] text-slate-600">${attHtml}</td><td style="text-align:center"><div class="flex flex-col items-center gap-0.5">${statusBadgeWithIssue(r, true)}${renderStockTransferBtn(r)}</div></td></tr>${subRowsHtml}`;
         }).join("");
 
         let lastMobGroup = null;
@@ -4137,7 +4256,7 @@
             mGrpHdr = `<div class="px-3 py-1.5 rounded-lg border text-[11px] font-extrabold ${gm.rowCls}">${gm.label} <span class="font-mono opacity-80">(${filteredGroupTotals[mDueInfo.key] || 0}건)</span></div>`;
           }
           const mDueBadge = renderSalesDueBadge(r, false);
-          return `${mGrpHdr}<div onclick="openDetailModal('${r.id}')" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm active:bg-slate-50 space-y-2"><div class="flex items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-1 min-w-0"><span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 truncate">${esc(normalizeCategory(r.category))}</span>${mDueBadge}</div><div class="flex items-center gap-1.5 shrink-0">${statusBadgeWithIssue(r, true)}${toNum(r.qtyStock) > 0 ? `<button type="button" onclick="event.stopPropagation(); toggleStockTransfer('${r.id}')" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-extrabold border ${r.stockTransferred ? "bg-sky-100 text-sky-800 border-sky-300" : "bg-amber-50 text-amber-800 border-amber-300"}">${r.stockTransferred ? "☑ 이관완료" : "☐ 재고이관"}</button>` : ""}</div></div><div class="font-bold text-slate-900 text-sm leading-snug break-words">${esc(r.title)}</div>${hasTr ? `<div class="text-xs bg-slate-50 px-2.5 py-2 rounded-lg border border-slate-200/80 space-y-1">${(r.lotNo || r.client || r.vendor) ? `<div class="flex flex-wrap items-center justify-between gap-1">${r.lotNo ? `<span class="font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200/80">관리번호: ${esc(r.lotNo)}</span>` : `<span></span>`}<div class="flex flex-wrap items-center gap-1">${r.client ? `<span class="font-bold text-slate-700">${esc(r.client)}</span>` : ""}${r.vendor ? `<span class="font-bold text-purple-800 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200">외주: ${esc(r.vendor)}</span>` : ""}</div></div>` : ""}${(r.productName || r.partNo) ? `<div class="text-slate-600 break-words leading-relaxed">${r.productName ? `<span>품명: <strong class="text-slate-800">${esc(r.productName)}</strong></span>` : ""}${(r.productName && r.partNo) ? ` · ` : ""}${r.partNo ? `<span>품번: <strong class="text-slate-800">${esc(r.partNo)}</strong></span>` : ""}</div>` : ""}</div>` : ""}${ql ? `<div class="text-xs font-bold text-purple-900 bg-purple-50 px-2.5 py-1 rounded-lg border border-purple-200/70">📦 ${esc(ql)}</div>` : ""}${mActionBtns}${mSubList}<div>${renderDocAndPackingBadges(r, "grid", true)}</div>${r.packingNote ? `<div class="text-xs text-teal-900 bg-teal-50/80 px-2.5 py-1.5 rounded-lg border border-teal-200/80 break-all whitespace-pre-line">📦 포장비고: ${esc(r.packingNote)}</div>` : ""}${(r.result || r.description) ? `<p class="text-xs text-slate-500 line-clamp-2 break-all">${esc(r.result || r.description)}</p>` : ""}<div class="flex items-center justify-between text-[11px] text-slate-400 pt-1.5 border-t border-slate-100"><span>작업: ${esc(r.workDate)}${r.completedDate ? ` · <strong class="text-emerald-700">완료: ${esc(r.completedDate)}</strong>` : ""} · ${r.worker === "작업예정" ? `<strong class="text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">🗓️ 작업예정</strong>` : `검사: <strong class="text-slate-700">${esc(r.worker)}</strong>`}${r.packer ? ` · 포장: <strong class="text-teal-700">${esc(r.packer)}</strong>` : ""}</span><span>${pCnt > 0 ? `📷 ${pCnt} ` : ""}${(r.files?.length || 0) > 0 ? `📎 ${r.files.length}` : ""}</span></div></div>`;
+          return `${mGrpHdr}<div onclick="openDetailModal('${r.id}')" class="${normalizeStatus(r.status) === "작업예정" ? "is-planned-row " : ""}bg-white p-3 rounded-[3px] border border-[#cbd5e1] active:bg-slate-50 space-y-1.5"><div class="flex items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-1 min-w-0"><span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 truncate">${esc(normalizeCategory(r.category))}</span>${mDueBadge}</div><div class="flex items-center gap-1.5 shrink-0">${statusBadgeWithIssue(r, true)}${toNum(r.qtyStock) > 0 ? `<button type="button" onclick="event.stopPropagation(); toggleStockTransfer('${r.id}')" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-extrabold border ${r.stockTransferred ? "bg-sky-100 text-sky-800 border-sky-300" : "bg-amber-50 text-amber-800 border-amber-300"}">${r.stockTransferred ? "☑ 이관완료" : "☐ 재고이관"}</button>` : ""}</div></div><div class="font-bold text-slate-900 text-sm leading-snug break-words">${esc(r.title)}</div>${hasTr ? `<div class="text-xs bg-slate-50 px-2.5 py-2 rounded-lg border border-slate-200/80 space-y-1">${(r.lotNo || r.client || r.vendor) ? `<div class="flex flex-wrap items-center justify-between gap-1">${r.lotNo ? `<span class="font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200/80">관리번호: ${esc(r.lotNo)}</span>` : `<span></span>`}<div class="flex flex-wrap items-center gap-1">${r.client ? `<span class="font-bold text-slate-700">${esc(r.client)}</span>` : ""}${r.vendor ? `<span class="font-bold text-purple-800 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200">외주: ${esc(r.vendor)}</span>` : ""}</div></div>` : ""}${(r.productName || r.partNo) ? `<div class="text-slate-600 break-words leading-relaxed">${r.productName ? `<span>품명: <strong class="text-slate-800">${esc(r.productName)}</strong></span>` : ""}${(r.productName && r.partNo) ? ` · ` : ""}${r.partNo ? `<span>품번: <strong class="text-slate-800">${esc(r.partNo)}</strong></span>` : ""}</div>` : ""}</div>` : ""}${ql ? `<div class="text-xs font-bold text-purple-900 bg-purple-50 px-2.5 py-1 rounded-lg border border-purple-200/70">📦 ${esc(ql)}</div>` : ""}${mActionBtns}${mSubList}<div>${renderDocAndPackingBadges(r, "grid", true)}</div>${r.packingNote ? `<div class="text-xs text-teal-900 bg-teal-50/80 px-2.5 py-1.5 rounded-lg border border-teal-200/80 break-all whitespace-pre-line">📦 포장비고: ${esc(r.packingNote)}</div>` : ""}${(r.result || r.description) ? `<p class="text-xs text-slate-500 line-clamp-2 break-all">${esc(r.result || r.description)}</p>` : ""}<div class="flex items-center justify-between text-[11px] text-slate-400 pt-1.5 border-t border-slate-100"><span>작업: ${esc(r.workDate)}${r.completedDate ? ` · <strong class="text-emerald-700">완료: ${esc(r.completedDate)}</strong>` : ""} · ${r.worker === "작업예정" ? `<strong class="text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">🗓️ 작업예정</strong>` : `검사: <strong class="text-slate-700">${esc(r.worker)}</strong>`}${r.packer ? ` · 포장: <strong class="text-teal-700">${esc(r.packer)}</strong>` : ""}</span><span>${pCnt > 0 ? `📷 ${pCnt} ` : ""}${(r.files?.length || 0) > 0 ? `📎 ${r.files.length}` : ""}</span></div></div>`;
         }).join("");
       }
       if (currentTab === "packing") renderPackingQueue();
@@ -4152,18 +4271,18 @@
     function statusBadge(st) {
       const ns = normalizeStatus(st);
       const m = STAGE_META[ns] || STAGE_META["진행중"];
-      return `<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[11px] font-bold ${m.badge} whitespace-nowrap">${esc(ns)}</span>`;
+      return `<span class="${m.badge}">${esc(ns)}</span>`;
     }
     function statusBadgeWithIssue(r, interactive = false) {
       if (!r) return "";
       const ns = normalizeStatus(r.status);
       const m = STAGE_META[ns] || STAGE_META["진행중"];
       const base = (interactive && r.id)
-        ? `<button type="button" onclick="openQuickStatusPopover(event, '${esc(r.id)}')" title="클릭하여 진행단계 변경" class="status-pill-btn inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[11px] font-bold ${m.badge} whitespace-nowrap"><span>${esc(ns)}</span><span class="text-[9px] opacity-65">▾</span></button>`
+        ? `<button type="button" onclick="openQuickStatusPopover(event, '${esc(r.id)}')" title="클릭하여 진행단계 변경" class="status-pill-btn ${m.badge}"><span>${esc(ns)}</span><span class="text-[9px] opacity-70">▾</span></button>`
         : statusBadge(ns);
       if (hasIssueHistory(r) && ns !== "보류") {
         const tip = [r.issueDate ? `이슈일: ${r.issueDate}` : "", r.issueReason ? `사유: ${r.issueReason}` : ""].filter(Boolean).join(" / ") || "과거 보류·이슈 이력 있음";
-        return `${base}<span title="${esc(tip)}" class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">이슈이력</span>`;
+        return `${base}<span title="${esc(tip)}" class="inline-flex items-center px-1.5 py-0.2 rounded-[2px] text-[9.5px] font-bold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">이슈이력</span>`;
       }
       return base;
     }
@@ -4190,7 +4309,7 @@
       pop.innerHTML = `<div class="px-2 py-1 text-[10px] font-extrabold text-slate-400 border-b border-slate-100 mb-0.5">진행단계 선택</div>` + STAGE_LIST.map(st => {
         const m = STAGE_META[st];
         const active = st === curSt;
-        return `<button type="button" onclick="applyQuickStatus('${esc(recordId)}', '${esc(st)}')" class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-bold transition ${active ? "bg-slate-900 text-white" : "hover:bg-slate-100 text-slate-800"}"><span>${m.icon} ${esc(st)}</span>${active ? `<span class="text-[10px]">✓</span>` : ""}</button>`;
+        return `<button type="button" onclick="applyQuickStatus('${esc(recordId)}', '${esc(st)}')" class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-bold transition ${active ? "bg-slate-900 text-white" : "hover:bg-slate-100 text-slate-800"}"><span>${m.icon ? m.icon + " " : ""}${esc(st)}</span>${active ? `<span class="text-[10px]">✓</span>` : ""}</button>`;
       }).join("");
       pop.classList.remove("hidden");
       const rect = e.currentTarget.getBoundingClientRect();
@@ -4320,9 +4439,9 @@
       if (stk <= 0) return "";
       const done = Boolean(r.stockTransferred);
       if (done) {
-        return `<button type="button" onclick="event.stopPropagation(); toggleStockTransfer('${r.id}')" title="클릭 시 재고 이관완료 해제" class="mt-0.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-sky-100 text-sky-800 border border-sky-300 hover:bg-sky-200 transition whitespace-nowrap"><span>☑</span><span>재고 이관완료</span></button>`;
+        return `<button type="button" onclick="event.stopPropagation(); toggleStockTransfer('${r.id}')" title="클릭 시 재고 이관완료 해제" class="mt-1 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-[2px] text-[10px] font-bold bg-[#dfeaf5] text-[#1f5a92] border border-[#93b2cb] hover:brightness-95 transition whitespace-nowrap"><span>☑</span><span>이관완료</span></button>`;
       }
-      return `<button type="button" onclick="event.stopPropagation(); toggleStockTransfer('${r.id}')" title="생산관리부서로 재고 ${stk}ea 이관 완료 체크" class="mt-0.5 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition whitespace-nowrap"><span>☐</span><span>재고 이관</span></button>`;
+      return `<button type="button" onclick="event.stopPropagation(); toggleStockTransfer('${r.id}')" title="생산관리부서로 재고 ${stk}ea 이관 완료 체크" class="mt-1 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-[2px] text-[10px] font-bold bg-[#fff0d1] text-[#5f3d02] border border-[#e5ca91] hover:brightness-95 transition whitespace-nowrap"><span>☐</span><span>재고 이관</span></button>`;
     }
 
     window.toggleStockTransfer = async function (recordId) {
@@ -4374,7 +4493,7 @@
       ["list", "packing", "calendar", "defect", "issue", "trace", "stats", "activity"].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`tab-${t}`);
-        btn.className = (t === tab ? "tab-btn shrink-0 xl:flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-slate-900 text-white transition whitespace-nowrap" : "tab-btn shrink-0 xl:flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap") + ((t === "packing" || t === "calendar" || t === "issue" || t === "activity") ? " flex items-center justify-center gap-1" : "");
+        btn.className = `tab-btn dense-tab text-center md:whitespace-nowrap leading-tight${t === tab ? " is-active" : ""}`;
       });
       if (tab === "packing") renderPackingQueue();
       if (tab === "calendar") renderCalendarView();
@@ -4939,9 +5058,7 @@
     window.jumpToIssueListFilter = function () {
       quickFilterMode = "ALL";
       listCurrentPage = 1;
-      document.querySelectorAll(".kpi-card").forEach(el => { el.classList.remove("border-2", "border-purple-700"); el.classList.add("border", el.id === "kpi-PACK_DONE" ? "border-teal-200" : "border-slate-200"); });
-      const allCard = document.getElementById("kpi-ALL");
-      if (allCard) { allCard.classList.remove("border", "border-slate-200"); allCard.classList.add("border-2", "border-purple-700"); }
+      syncQuickAndDueUI();
       ["filterKeyword", "filterCategory", "filterTitleType", "filterPhotoStatus", "filterWorker"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
       selectedReportFilters.clear();
       selectedCoatingFilters.clear();
