@@ -12,7 +12,7 @@
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
-    body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #f8fafc; color: #0f172a; -webkit-tap-highlight-color: transparent; overscroll-behavior-x: none; transition: background-color 0.2s, color 0.2s; }
+    body { font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #f8fafc; color: #0f172a; -webkit-tap-highlight-color: transparent; overscroll-behavior-x: none; overflow-x: clip; transition: background-color 0.2s, color 0.2s; }
     header { background: linear-gradient(90deg, #1e293b 0%, #243347 100%); border-bottom: 1px solid #334155; }
     .scrollbar-hide::-webkit-scrollbar { display: none; }
     .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
@@ -130,29 +130,41 @@
   </div>
 
   <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md">
-    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-lg bg-purple-700 flex items-center justify-center font-extrabold text-base shrink-0 shadow-inner">품</div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2"><span class="font-extrabold tracking-wider text-base sm:text-lg">ZENOPS</span><span class="text-[11px] px-2 py-0.5 rounded bg-purple-800/80 text-purple-200 font-semibold">품질팀</span></div>
-          <p class="text-[11px] text-slate-400 truncate">광학 품질팀 통합 업무 이력관리 시스템</p>
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 lg:py-0 lg:h-16 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+      <!-- 상단 줄 (모바일/태블릿: 로고 + 잠금/업무등록, PC: 좌측 로고) -->
+      <div class="flex items-center justify-between gap-2 min-w-0">
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-purple-700 flex items-center justify-center font-extrabold text-sm sm:text-base shrink-0 shadow-inner">품</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 sm:gap-2">
+              <span class="font-extrabold tracking-wider text-base sm:text-lg leading-tight whitespace-nowrap">ZENOPS</span>
+              <span class="text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 rounded bg-purple-800/80 text-purple-200 font-semibold whitespace-nowrap shrink-0">품질팀</span>
+            </div>
+            <p class="hidden sm:block text-[11px] text-slate-400 truncate">광학 품질팀 통합 업무 이력관리 시스템</p>
+          </div>
+        </div>
+        <div class="flex lg:hidden items-center gap-1.5 shrink-0">
+          <button onclick="lockScreenNow()" id="headerLockBtnMobile" class="hidden items-center justify-center px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 transition shrink-0" title="화면 잠금">🔒</button>
+          <button onclick="openFormModal()" class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-600 text-white text-xs font-bold shadow transition shrink-0 whitespace-nowrap"><span>＋</span><span>업무 등록</span></button>
         </div>
       </div>
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button onclick="openOperatorModal()" id="operatorHeaderBtn" title="이 기기의 작업자 이름 설정 (수정·삭제·최근 작업 이력에 기록)" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition"><span>👤</span><span id="operatorHeaderLabel" class="hidden sm:inline max-w-[76px] truncate">이름 설정</span></button>
-        <button onclick="openGuideModal()" id="guideOpenBtn" title="시스템 사용 가이드 보기" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300 transition"><span>❓</span><span class="hidden sm:inline">사용 가이드</span></button>
-        <button onclick="cycleTheme()" id="themeToggleBtn" title="화면 디자인 테마 변경" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-cyan-300 transition"><span>🎨</span><span id="themeLabel" class="hidden md:inline">퍼플 기본</span></button>
-        <button onclick="selectPcBaseFolder()" id="pcFolderStatusBtn" title="PC 자동 저장 기준 폴더 선택 (기준폴더 > 오늘날짜 > 관리번호_고객사)" class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
+
+      <!-- 기능 버튼 줄 (모바일/태블릿: 분리된 2번째 줄 · 가로 스크롤 안전, PC: 우측 1줄 정렬) -->
+      <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-hide pt-2 lg:pt-0 border-t border-white/15 lg:border-t-0 lg:shrink-0 lg:overflow-visible">
+        <button onclick="openOperatorModal()" id="operatorHeaderBtn" title="이 기기의 작업자 이름 설정 (수정·삭제·최근 작업 이력에 기록)" class="shrink-0 whitespace-nowrap flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition"><span>👤</span><span id="operatorHeaderLabel" class="max-w-[76px] truncate">이름 설정</span></button>
+        <button onclick="openSettingsModal()" id="syncStatusBtn" title="클라우드 실시간 연동 · 용량 · 설정" class="shrink-0 whitespace-nowrap flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium transition">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span><span id="syncLabel" class="hidden 2xl:inline">실시간 연동</span>
+          <span id="headerStorageChip" class="text-[10.5px] sm:text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-700 text-emerald-300 font-bold">0 MB / 1GB</span><span class="text-slate-400">⚙</span>
+        </button>
+        <button onclick="openWeeklyReportModal()" id="weeklyReportBtn" title="출고 / 완료 엑셀(.xlsx) 추출" class="shrink-0 whitespace-nowrap flex items-center gap-1 px-2 sm:px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 border border-emerald-500/60 text-xs font-bold text-white shadow-xs transition"><span>📊</span><span class="hidden sm:inline">출고현황</span><span class="sm:hidden">출고</span></button>
+        <button onclick="openGuideModal()" id="guideOpenBtn" title="시스템 사용 가이드 보기" class="shrink-0 whitespace-nowrap flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300 transition"><span>❓</span><span class="hidden sm:inline">사용 가이드</span></button>
+        <button onclick="cycleTheme()" id="themeToggleBtn" title="화면 디자인 테마 변경" class="shrink-0 whitespace-nowrap flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-cyan-300 transition"><span>🎨</span><span id="themeLabel" class="hidden xl:inline">슬레이트 기본</span></button>
+        <button onclick="selectPcBaseFolder()" id="pcFolderStatusBtn" title="PC 자동 저장 기준 폴더 선택 (기준폴더 > 오늘날짜 > 관리번호_고객사)" class="hidden lg:flex shrink-0 whitespace-nowrap items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
           <span>📁</span><span id="pcFolderChipLabel">PC폴더 미지정</span>
         </button>
-        <button onclick="openSettingsModal()" id="syncStatusBtn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium transition">
-          <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span id="syncLabel" class="hidden sm:inline">실시간 연동</span>
-          <span id="headerStorageChip" class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-slate-700 text-emerald-300 font-bold">0 MB / 1GB</span><span class="text-slate-400">⚙</span>
-        </button>
-        <button onclick="lockScreenNow()" id="headerLockBtn" class="hidden px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300" title="화면 잠금">🔒</button>
-        <button onclick="openWeeklyReportModal()" id="weeklyReportBtn" title="출고 / 완료 엑셀(.xlsx) 추출" class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 border border-emerald-500/60 text-xs font-bold text-white shadow-xs transition"><span>📊</span><span class="hidden sm:inline">출고현황</span></button>
-        <button onclick="exportCSV()" title="전체 원본 데이터 CSV 백업" class="hidden xl:flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">📥 전체 CSV</button>
-        <button onclick="openFormModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-purple-700 hover:bg-purple-600 text-white text-xs sm:text-sm font-bold shadow transition"><span>＋</span><span>업무 등록</span></button>
+        <button onclick="lockScreenNow()" id="headerLockBtn" class="hidden shrink-0 whitespace-nowrap items-center justify-center px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300 transition" title="화면 잠금">🔒</button>
+        <button onclick="exportCSV()" title="전체 원본 데이터 CSV 백업" class="hidden xl:flex shrink-0 whitespace-nowrap items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">📥 전체 CSV</button>
+        <button onclick="openFormModal()" class="hidden lg:flex shrink-0 whitespace-nowrap items-center gap-1.5 px-3.5 py-2 rounded-lg bg-purple-700 hover:bg-purple-600 text-white text-xs sm:text-sm font-bold shadow transition"><span>＋</span><span>업무 등록</span></button>
       </div>
     </div>
   </header>
@@ -168,14 +180,14 @@
     </section>
 
     <nav class="bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm flex gap-1 overflow-x-auto scrollbar-hide">
-      <button onclick="switchTab('list')" id="tab-list" class="tab-btn flex-1 min-w-[100px] py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-slate-900 text-white transition whitespace-nowrap">📋 업무 이력 조회</button>
-      <button onclick="switchTab('packing')" id="tab-packing" class="tab-btn flex-1 min-w-[115px] py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1 whitespace-nowrap"><span>📦 포장 예정</span><span id="packingTabBadge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800 font-bold">0</span></button>
-      <button onclick="switchTab('calendar')" id="tab-calendar" class="tab-btn flex-1 min-w-[125px] py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1"><span>📅 캘린더 일정</span><span id="calTabBadge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-indigo-100 text-indigo-800 font-bold">0</span></button>
-      <button onclick="switchTab('defect')" id="tab-defect" class="tab-btn flex-1 min-w-[120px] py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">📉 수량 · 불량률 집계</button>
-      <button onclick="switchTab('issue')" id="tab-issue" class="tab-btn flex-1 min-w-[120px] py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1"><span>🚨 이슈건 집계</span><span id="issueTabBadge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-rose-100 text-rose-800 font-bold">0</span></button>
-      <button onclick="switchTab('trace')" id="tab-trace" class="tab-btn flex-1 min-w-[120px] py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">🔍 제품/품번별 추적</button>
-      <button onclick="switchTab('stats')" id="tab-stats" class="tab-btn flex-1 min-w-[100px] py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">📊 월별 업무 현황</button>
-      <button onclick="switchTab('activity')" id="tab-activity" class="tab-btn flex-1 min-w-[110px] py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1 whitespace-nowrap"><span>🕒 최근 작업</span><span id="activityTabBadge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-700 font-bold">0</span></button>
+      <button onclick="switchTab('list')" id="tab-list" class="tab-btn shrink-0 xl:flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-slate-900 text-white transition whitespace-nowrap">📋 업무 이력 조회</button>
+      <button onclick="switchTab('packing')" id="tab-packing" class="tab-btn shrink-0 xl:flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1 whitespace-nowrap"><span>📦 포장 예정</span><span id="packingTabBadge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-amber-100 text-amber-800 font-bold">0</span></button>
+      <button onclick="switchTab('calendar')" id="tab-calendar" class="tab-btn shrink-0 xl:flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1 whitespace-nowrap"><span>📅 캘린더 일정</span><span id="calTabBadge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-indigo-100 text-indigo-800 font-bold">0</span></button>
+      <button onclick="switchTab('defect')" id="tab-defect" class="tab-btn shrink-0 xl:flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">📉 수량 · 불량률 집계</button>
+      <button onclick="switchTab('issue')" id="tab-issue" class="tab-btn shrink-0 xl:flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1 whitespace-nowrap"><span>🚨 이슈건 집계</span><span id="issueTabBadge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-rose-100 text-rose-800 font-bold">0</span></button>
+      <button onclick="switchTab('trace')" id="tab-trace" class="tab-btn shrink-0 xl:flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">🔍 제품/품번별 추적</button>
+      <button onclick="switchTab('stats')" id="tab-stats" class="tab-btn shrink-0 xl:flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">📊 월별 업무 현황</button>
+      <button onclick="switchTab('activity')" id="tab-activity" class="tab-btn shrink-0 xl:flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1 whitespace-nowrap"><span>🕒 최근 작업</span><span id="activityTabBadge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-700 font-bold">0</span></button>
     </nav>
 
     <section id="view-list" class="space-y-4 animate-fade">
@@ -2265,7 +2277,7 @@
       const m = calcStorageMetrics(), shortMB = m.usedMB < 10 ? `${m.usedMB.toFixed(1)} MB` : `${Math.round(m.usedMB)} MB`;
       const headerChip = document.getElementById("headerStorageChip");
       headerChip.textContent = `${shortMB} / 1GB`;
-      headerChip.className = `text-[11px] font-mono px-1.5 py-0.5 rounded font-bold ${m.pct >= 85 ? "bg-rose-900 text-rose-200" : m.pct >= 65 ? "bg-amber-900 text-amber-200" : "bg-slate-700 text-emerald-300"}`;
+      headerChip.className = `text-[10.5px] sm:text-[11px] font-mono px-1.5 py-0.5 rounded font-bold ${m.pct >= 85 ? "bg-rose-900 text-rose-200" : m.pct >= 65 ? "bg-amber-900 text-amber-200" : "bg-slate-700 text-emerald-300"}`;
       document.getElementById("storageUsageInline").textContent = `${m.usedMB.toFixed(2)} MB / 1,024 MB (${m.pct.toFixed(2)}%)`;
       document.getElementById("modalStoragePercentBadge").textContent = `${m.pct.toFixed(2)}% 사용`;
       document.getElementById("modalStorageUsedText").textContent = `현재 사용: ${m.usedMB.toFixed(2)} MB`;
@@ -2369,8 +2381,8 @@
       if (hdrLbl) hdrLbl.textContent = nm || "이름 설정";
       if (hdrBtn) {
         hdrBtn.className = nm
-          ? "flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-sky-300 transition"
-          : "flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-500/60 text-xs font-bold text-amber-300 transition";
+          ? "shrink-0 whitespace-nowrap flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-sky-300 transition"
+          : "shrink-0 whitespace-nowrap flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-500/60 text-xs font-bold text-amber-300 transition";
       }
       const actLbl = document.getElementById("activityOperatorLabel");
       if (actLbl) actLbl.textContent = nm ? `내 이름: ${nm}` : "내 이름 설정";
@@ -2911,8 +2923,17 @@
       if (inp) inp.value = safeCfg.pin;
 
       const lockBtn = document.getElementById("headerLockBtn");
+      const lockBtnMob = document.getElementById("headerLockBtnMobile");
       const overlay = document.getElementById("pinLockOverlay");
-      if (lockBtn) lockBtn.classList.toggle("hidden", !safeCfg.enabled);
+      if (lockBtn) {
+        lockBtn.classList.toggle("hidden", !safeCfg.enabled);
+        lockBtn.classList.toggle("lg:flex", safeCfg.enabled);
+        if (safeCfg.enabled) lockBtn.classList.add("hidden");
+      }
+      if (lockBtnMob) {
+        lockBtnMob.classList.toggle("hidden", !safeCfg.enabled);
+        lockBtnMob.classList.toggle("flex", safeCfg.enabled);
+      }
 
       if (options.forceLock && safeCfg.enabled) {
         sessionStorage.removeItem("zenops_unlocked");
@@ -3472,7 +3493,8 @@
       renderAll();
       const anchor = document.getElementById("view-list");
       if (anchor) {
-        const top = Math.max(0, anchor.getBoundingClientRect().top + window.scrollY - 72);
+        const hdrH = document.querySelector("header")?.offsetHeight || 72;
+        const top = Math.max(0, anchor.getBoundingClientRect().top + window.scrollY - hdrH - 8);
         window.scrollTo({ top, behavior: "smooth" });
       }
     };
@@ -3889,7 +3911,7 @@
       ["list", "packing", "calendar", "defect", "issue", "trace", "stats", "activity"].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`tab-${t}`);
-        btn.className = (t === tab ? "tab-btn flex-1 min-w-[100px] py-2 px-2.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-900 text-white transition whitespace-nowrap" : "tab-btn flex-1 min-w-[100px] py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap") + ((t === "packing" || t === "calendar" || t === "issue" || t === "activity") ? " flex items-center justify-center gap-1" : "");
+        btn.className = (t === tab ? "tab-btn shrink-0 xl:flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-slate-900 text-white transition whitespace-nowrap" : "tab-btn shrink-0 xl:flex-1 py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap") + ((t === "packing" || t === "calendar" || t === "issue" || t === "activity") ? " flex items-center justify-center gap-1" : "");
       });
       if (tab === "packing") renderPackingQueue();
       if (tab === "calendar") renderCalendarView();
