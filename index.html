@@ -381,7 +381,7 @@
         <div class="flex items-baseline gap-2 min-w-0">
           <span class="font-extrabold tracking-wide text-[15px] sm:text-base leading-none whitespace-nowrap">ZENOPS</span>
           <span class="hidden sm:inline text-xs text-white/85 font-medium whitespace-nowrap">품질팀</span>
-          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v39</span>
+          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v40</span>
         </div>
         <div class="flex lg:hidden items-center gap-1.5 shrink-0">
           <button onclick="lockScreenNow()" id="headerLockBtnMobile" class="hidden items-center justify-center px-2 py-1 rounded-[3px] border border-white/30 bg-white/10 hover:bg-white/20 text-xs text-white transition shrink-0" title="화면 잠금">🔒</button>
@@ -1214,11 +1214,11 @@
             </div>
             <input type="date" id="fSalesDueDate" class="w-full border border-orange-300 rounded-lg px-2.5 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
           </div>
-          <div class="col-span-2 sm:col-span-1"><label class="block text-xs font-bold text-slate-700 mb-1">작업완료날짜</label><input type="date" id="fCompletedDate" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" /></div>
+          <div class="col-span-2 sm:col-span-1"><label class="block text-xs font-bold text-slate-700 mb-1">작업완료날짜</label><input type="date" id="fCompletedDate" onchange="delete this.dataset.auto" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" /></div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div><label class="block text-xs font-bold text-slate-700 mb-1">업무 고유번호</label><input type="text" id="fWorkNo" readonly class="w-full bg-slate-100 border border-slate-200 rounded-lg px-2.5 py-2 text-slate-500 font-mono text-xs" /></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">진행단계 <span class="text-rose-600">*</span></label><select id="fStatus" required onchange="handleStatusChange(this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-semibold text-xs sm:text-sm focus:ring-2 focus:ring-purple-700 focus:outline-none"><option value="작업예정">작업예정</option><option value="진행중">진행중</option><option value="서류대기">서류대기</option><option value="포장대기">포장대기</option><option value="완료">완료</option><option value="보류">보류</option></select></div>
+          <div><div class="flex items-center justify-between mb-1"><label class="block text-xs font-bold text-slate-700">진행단계 <span class="text-rose-600">*</span></label><button type="button" id="fStageAutoBtn" onclick="setFormStageAuto()" title="서류·포장 선택에 맞춰 단계를 자동으로 정합니다" class="text-[11px] font-bold text-[#1f5a92]">자동</button></div><select id="fStatus" required onchange="setFormStageManual(this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-semibold text-xs sm:text-sm focus:ring-2 focus:ring-purple-700 focus:outline-none"><option value="작업예정">작업예정</option><option value="진행중">진행중</option><option value="서류대기">서류대기</option><option value="포장대기">포장대기</option><option value="완료">완료</option><option value="보류">보류</option></select></div>
         </div>
 
         <div id="issueTrackBox" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 transition">
@@ -1351,10 +1351,10 @@
         <div><label class="block text-xs font-bold text-slate-700 mb-1">특이사항 / 공유 메모 <span class="text-[11px] font-normal text-slate-400">(줄바꿈 가능)</span></label><textarea id="fRemarks" rows="2" placeholder="예: Doe 코팅제품 외경 사이즈만 확인 면세정" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-purple-700 focus:outline-none"></textarea></div>
 
         <div id="docCheckSection" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
-          <div class="text-xs font-bold text-slate-700">서류 및 데이터 유무 체크 <span class="text-rose-600 font-extrabold">*</span> <span class="text-[11px] font-normal text-slate-500">(필수 선택)</span></div>
+          <div class="text-xs font-bold text-slate-700">서류 및 데이터 유무 체크 <span class="text-[11px] font-normal text-slate-500">(완료·없음만 누르세요 · 안 누르면 미완료)</span></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <span class="block text-[11px] font-bold text-slate-600 mb-1.5">📄 성적서 유무 <span class="text-rose-600">*</span></span>
+              <span class="block text-[11px] font-bold text-slate-600 mb-1.5">📄 성적서 유무</span>
               <div class="grid grid-cols-3 gap-1.5" id="reportBtnGroup">
                 <button type="button" data-val="성적서 완료" onclick="selectDocCheck('report', '성적서 완료')" class="doc-check-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">성적서 완료</button>
                 <button type="button" data-val="성적서 미완료" onclick="selectDocCheck('report', '성적서 미완료')" class="doc-check-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">미완료</button>
@@ -1362,7 +1362,7 @@
               </div>
             </div>
             <div>
-              <span class="block text-[11px] font-bold text-slate-600 mb-1.5">📊 코팅데이터 유무 <span class="text-rose-600">*</span></span>
+              <span class="block text-[11px] font-bold text-slate-600 mb-1.5">📊 코팅데이터 유무</span>
               <div class="grid grid-cols-3 gap-1.5" id="coatingBtnGroup">
                 <button type="button" data-val="코팅데이터 있음" onclick="selectDocCheck('coating', '코팅데이터 있음')" class="doc-check-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">데이터 있음</button>
                 <button type="button" data-val="코팅데이터 대기" onclick="selectDocCheck('coating', '코팅데이터 대기')" class="doc-check-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">미확보/대기</button>
@@ -1376,7 +1376,7 @@
           <div class="flex items-center justify-between"><span class="text-xs font-bold text-teal-950">📦 출하 · 포장 완료 및 담당자 확인</span><span class="text-[11px] text-teal-700">포장 완료 시 출하 통계에 자동 반영</span></div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <span class="block text-[11px] font-bold text-slate-600 mb-1.5">포장 여부 <span class="text-rose-600 font-extrabold">*</span> <span class="font-normal text-slate-400">(필수 선택)</span></span>
+              <span class="block text-[11px] font-bold text-slate-600 mb-1.5">포장 여부 <span class="font-normal text-slate-400">(안 누르면 미완료)</span></span>
               <div class="grid grid-cols-3 gap-1.5" id="packingBtnGroup">
                 <button type="button" data-val="포장 완료" onclick="selectPackingStatus('포장 완료')" class="pack-check-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">포장 완료</button>
                 <button type="button" data-val="포장 미완료" onclick="selectPackingStatus('포장 미완료')" class="pack-check-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">미완료</button>
@@ -1401,7 +1401,7 @@
             <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">📎 성적서 / Zygo 데이터 / 도면 파일</label><input type="file" id="fDocInput" multiple onchange="handleDocSelect(event)" class="w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-700 file:text-white hover:file:bg-slate-800 cursor-pointer" /></div>
           </div>
           <div class="bg-white p-3 rounded-xl border border-purple-200/80 space-y-1.5">
-            <span class="block text-[11px] font-bold text-slate-700">📷 사진 여부 확인 <span class="text-rose-600 font-extrabold">*</span> <span class="font-normal text-slate-400">(필수 선택 · 작업자 수동 선택)</span></span>
+            <span class="block text-[11px] font-bold text-slate-700">📷 사진 여부 확인 <span class="font-normal text-slate-400">(안 누르면 미완료 · 단계에는 영향 없음)</span></span>
             <div class="grid grid-cols-3 gap-1.5" id="photoStatusBtnGroup">
               <button type="button" data-val="사진 업데이트 완료" onclick="selectPhotoUpdateStatus('사진 업데이트 완료')" class="photo-check-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">✅ 사진 업데이트 완료</button>
               <button type="button" data-val="사진 미완료" onclick="selectPhotoUpdateStatus('사진 미완료')" class="photo-check-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">⏳ 사진 미완료</button>
@@ -1412,7 +1412,8 @@
           <div id="previewDocs" class="space-y-1"></div>
         </div>
 
-        <div class="flex justify-end gap-2 pt-3 border-t border-slate-200">
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-200">
+          <div id="formStagePreview" class="w-full sm:w-auto sm:mr-auto text-xs text-slate-600"></div>
           <button type="button" onclick="requestCloseModal('formModal')" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold hover:bg-slate-50">취소</button>
           <button type="submit" id="submitBtn" class="px-6 py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold shadow">업무 이력 저장</button>
         </div>
@@ -1775,7 +1776,7 @@
             <div><strong class="text-slate-900">① 3가지 시작 방법:</strong> 우측 상단 <strong>[＋ 업무 등록]</strong> 직접 입력, <strong>[📅 캘린더 일정]</strong>에서 일정별 <strong>[＋ 업무 등록]</strong> 클릭, 또는 등록창 상단 <strong>[📷 의뢰서 촬영/업로드]</strong>로 AI 자동 입력</div>
             <div><strong class="text-slate-900">② 기본 정보 입력(*필수):</strong> 작업일자·진행상태(완료 시 완료일 자동 입력), 담당자(미정 시 우측 <strong>[🗓️ 작업예정]</strong> 버튼), 업무 제목(프리셋 복수 선택 또는 직접 입력)</div>
             <div><strong class="text-slate-900">③ 수량 현황(*4개 중 최소 1개 필수):</strong> <strong>작업수량 · 납품수량 · 재고수량 · 불량수량</strong> 입력. 잔여 재고를 생산관리로 인계했다면 <strong>재고이관</strong> 체크. 세부 품목(#1~#10) 구분 시 하단 세부 표 입력 후 <strong>[↑ 합계 자동반영]</strong> 활용</div>
-            <div><strong class="text-slate-900">④ 서류·포장·사진 필수 체크(*):</strong> 성적서 유무, 코팅데이터 유무, 포장 여부, 사진 여부 확인 4곳을 모두 선택 후 저장</div>
+            <div><strong class="text-slate-900">④ 서류·포장·사진 체크:</strong> 성적서·코팅데이터·포장·사진은 기본값이 미완료(대기)로 선택되며, 완료·없음 항목만 눌러 저장하면 진행단계가 자동 이동합니다. (사진은 단계에 영향 없음)</div>
             <div class="bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-amber-900"><strong>📌 사진 업데이트 수동 체크 규칙:</strong> 현장 사진을 올려도 <strong>[✅ 사진 업데이트 완료]</strong>가 자동으로 선택되지 않습니다. 작업과 사진 정리가 모두 끝난 뒤 작업자가 직접 수동 체크해 주세요.</div>
           </div>
         </div>
@@ -1800,6 +1801,7 @@
           <h4 class="text-sm font-extrabold text-slate-900 border-l-4 border-blue-600 pl-2.5">4. 이슈(보류) 관리 및 운영 주의사항</h4>
           <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1.5 text-xs">
             <div><strong class="text-rose-700">🚨 이슈 이력 자동 기록:</strong> 진행상태를 <strong>[보류]</strong>로 변경하면 이슈 발생 이력·발생일이 자동 체크되며, 추후 <strong>[완료]</strong>로 바꿔도 이력이 유지되어 <strong>[🚨 이슈건 집계]</strong> 탭에 월별·연도별로 누적 집계됩니다. (보류 없이 직접 체크 및 사유 입력도 가능)</div>
+            <div><strong class="text-blue-700">진행단계 자동 이동:</strong> 등록할 때 성적서·코팅데이터·포장·사진을 누르지 않으면 <strong>미완료</strong>로 저장됩니다. 서류가 남으면 <strong>서류대기</strong>, 포장이 남으면 <strong>포장대기</strong>, 남은 것이 없으면 <strong>완료</strong>로 자동 이동합니다. 검사가 아직 안 끝난 건은 단계를 <strong>진행중</strong>으로 직접 고르세요.</div>
             <div><strong class="text-blue-700">🔄 동시 수정 충돌 방지 &amp; 작업자 이름:</strong> 두 명이 같은 건을 동시에 열어 수정하면 저장 시 충돌 비교 창이 열려 자동 병합·선택 저장할 수 있습니다. 상단 <strong>[👤 이름 설정]</strong>에 본인 이름을 1회 등록해 두면 모든 변경 이력에 자동 기록됩니다.</div>
             <div><strong class="text-slate-900">📅 날짜 기준 (한국시간 KST):</strong> 모든 자동 날짜(작업일·완료일·오늘의 업무)는 오전 9시 이전에도 한국시간(UTC+9) 기준으로 정확히 계산됩니다. 메인 목록 날짜 필터 기본값은 <strong>[📅 완료일 기준]</strong>입니다.</div>
             <div><strong class="text-slate-900">📎 첨부파일 용량 기준:</strong> 현장 사진은 자동 압축되어 다중 분할 저장되며, 성적서·도면·데이터 파일은 <strong>단일 700KB 이하</strong>일 때 원본 파일이 분할 저장됩니다. (초과 시 파일명만 기록)</div>
@@ -2152,6 +2154,41 @@
         }
       }
       return "";
+    }
+
+    // ===== 진행단계 자동화: "지금 무엇이 남았는가"로 단계를 정합니다 =====
+    // 서류(성적서·코팅데이터)가 남음 → 서류대기 / 포장이 남음 → 포장대기 / 남은 것 없음 → 완료  (사진 미완료는 단계를 막지 않음)
+    const PENDING_DEFAULTS = { fReportStatus: "성적서 미완료", fCoatingDataStatus: "코팅데이터 대기", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" };
+    function computeAutoStage(r) {
+      if (String(r.worker || "").trim() === "작업예정") return "작업예정";
+      if (r.reportStatus === "성적서 미완료" || r.coatingDataStatus === "코팅데이터 대기") return "서류대기";
+      if (r.packingStatus === "포장 미완료") return "포장대기";
+      return "완료";
+    }
+    // 이미 등록된 업무에서 서류·포장 항목 하나(field)가 바뀌었을 때의 다음 단계
+    function nextStageAfterField(rec, field) {
+      const cur = normalizeStatus(rec.status);
+      if (!["reportStatus", "coatingDataStatus", "packingStatus"].includes(field)) return cur;
+      if (cur === "보류" || String(rec.worker || "").trim() === "작업예정") return cur;
+      const pending = ["성적서 미완료", "코팅데이터 대기", "포장 미완료"].includes(rec[field]);
+      if (cur === "완료" && !pending) return cur;
+      if (["작업예정", "진행중"].includes(cur) && (pending || field === "coatingDataStatus")) return cur;
+      return computeAutoStage(rec);
+    }
+    // 단계와 완료일을 함께 맞춤 (자동으로 넣은 완료일만 되돌릴 때 비움). 단계가 바뀌면 변경 이력을 돌려줌
+    function applyStageTo(rec, stage) {
+      const before = normalizeStatus(rec.status), ch = [];
+      if (before === stage) return ch;
+      rec.status = stage;
+      ch.push({ field: "status", label: "진행단계", before, after: stage });
+      if (stage === "완료" && !rec.completedDate) {
+        rec.completedDate = getTodayKst(); rec.completedDateAuto = true;
+        ch.push({ field: "completedDate", label: "작업완료날짜", before: "(비어있음)", after: rec.completedDate });
+      } else if (before === "완료" && rec.completedDateAuto) {
+        ch.push({ field: "completedDate", label: "작업완료날짜", before: rec.completedDate || "(비어있음)", after: "(비어있음)" });
+        rec.completedDate = ""; rec.completedDateAuto = false;
+      }
+      return ch;
     }
 
     const DUE_GROUP_META = {
@@ -3358,6 +3395,7 @@
             finalPayload[row.key] = ctx.mineRec[row.key];
             if (row.key === "qtyWork") { finalPayload.qtyWorkDone = ""; finalPayload.qtyIncoming = ""; }
             if (row.key === "stockTransferred") finalPayload.stockTransferredAt = ctx.mineRec.stockTransferredAt;
+            if (row.key === "completedDate") finalPayload.completedDateAuto = ctx.mineRec.completedDateAuto;
           }
         }
         if (ctx.mineSubChanged) finalPayload.subItems = ctx.mineRec.subItems;
@@ -3550,9 +3588,45 @@
       syncIssueBoxUI();
     };
 
+    // 등록창의 단계: 새 업무는 자동(auto), 단계를 직접 고르면 manual, 기존 업무 수정은 서류·포장을 바꿀 때만 이동(edit)
+    let formStageMode = "auto", formPrevWorker = "";
+    function readFormStageRec() {
+      const g = id => document.getElementById(id).value.trim();
+      return { status: g("fStatus"), worker: g("fWorker"), reportStatus: g("fReportStatus"), coatingDataStatus: g("fCoatingDataStatus"), packingStatus: g("fPackingStatus") };
+    }
+    function setFormStageValue(stage) {
+      const sel = document.getElementById("fStatus"), d = document.getElementById("fCompletedDate");
+      if (sel.value !== stage) { sel.value = stage; handleStatusChange(stage); }
+      if (stage !== "완료" && d.dataset.auto && d.value === d.dataset.auto) { d.value = ""; delete d.dataset.auto; }
+    }
+    function syncFormStage(field) {
+      if (formStageMode === "auto") setFormStageValue(computeAutoStage(readFormStageRec()));
+      else if (formStageMode === "edit" && field === "worker") {
+        // 작업예정이던 업무에 담당자 이름을 넣으면 남은 항목에 맞는 단계로 이동
+        const rec = readFormStageRec();
+        if (rec.worker === "작업예정" && rec.status !== "보류") setFormStageValue("작업예정");
+        else if (rec.worker && rec.worker !== "작업예정" && rec.status === "작업예정" && (formPrevWorker === "작업예정" || (editingBaseRecord?.worker || "").trim() === "작업예정")) setFormStageValue(computeAutoStage(rec));
+        formPrevWorker = rec.worker;
+      }
+      else if (formStageMode === "edit" && field) setFormStageValue(nextStageAfterField(readFormStageRec(), field));
+      renderFormStagePreview();
+    }
+    function renderFormStagePreview() {
+      const el = document.getElementById("formStagePreview"), btn = document.getElementById("fStageAutoBtn");
+      const rec = readFormStageRec(), left = [];
+      if (rec.reportStatus === "성적서 미완료") left.push("성적서");
+      if (rec.coatingDataStatus === "코팅데이터 대기") left.push("코팅데이터");
+      if (rec.packingStatus === "포장 미완료") left.push("포장");
+      if (document.getElementById("fPhotoUpdateStatus").value === "사진 미완료") left.push("사진");
+      if (el) el.innerHTML = `저장 단계: ${statusBadge(rec.status)} <span class="text-slate-400 mx-1">/</span> <span>${left.length ? `남은 것: ${left.join(" · ")}` : "남은 것 없음"}</span>`;
+      if (btn) btn.textContent = formStageMode === "auto" ? "자동 적용 중" : "자동으로 맞추기";
+    }
+    window.setFormStageManual = function (v) { formStageMode = "manual"; handleStatusChange(v); if (v !== "완료") setFormStageValue(v); renderFormStagePreview(); };
+    window.setFormStageAuto = function () { formStageMode = "auto"; syncFormStage(); };
+
     window.handleStatusChange = v => {
       const el = document.getElementById("fCompletedDate");
-      if (isCompletedStatus(v) && !el.value) el.value = getTodayKst();
+      if (isCompletedStatus(v) && !el.value) { el.value = getTodayKst(); el.dataset.auto = el.value; }
       if (v === "보류") {
         const chk = document.getElementById("fHadIssue");
         const dEl = document.getElementById("fIssueDate");
@@ -3580,9 +3654,9 @@
     };
 
     window.selectPackingStatus = val => {
-      const next = document.getElementById("fPackingStatus").value === val ? "" : val;
+      const next = document.getElementById("fPackingStatus").value === val ? PENDING_DEFAULTS.fPackingStatus : val;
       document.getElementById("fPackingStatus").value = next;
-      updatePackingButtons(next);
+      updatePackingButtons(next); syncFormStage("packingStatus");
     };
     function updatePackingButtons(activeVal) {
       document.querySelectorAll("#packingBtnGroup .pack-check-btn").forEach(btn => {
@@ -3593,9 +3667,9 @@
     }
 
     window.selectPhotoUpdateStatus = val => {
-      const next = document.getElementById("fPhotoUpdateStatus").value === val ? "" : val;
+      const next = document.getElementById("fPhotoUpdateStatus").value === val ? PENDING_DEFAULTS.fPhotoUpdateStatus : val;
       document.getElementById("fPhotoUpdateStatus").value = next;
-      updatePhotoStatusButtons(next);
+      updatePhotoStatusButtons(next); renderFormStagePreview();
     };
     function updatePhotoStatusButtons(activeVal) {
       document.querySelectorAll("#photoStatusBtnGroup .photo-check-btn").forEach(btn => {
@@ -3623,6 +3697,7 @@
       btn.className = isPlanned
         ? "inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] text-[11px] font-bold border border-[#1f5a92] bg-[#1f5a92] text-white transition"
         : "inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] text-[11px] font-semibold border border-[#cbd5e1] bg-white text-slate-700 hover:bg-slate-50 transition";
+      syncFormStage("worker");
     };
 
     window.copyInspectorToPacker = () => { const w = document.getElementById("fWorker").value.trim(); if (!w || w === "작업예정") { alert("상단의 [검사 / 작업 담당자] 이름을 먼저 입력해 주세요."); return; } document.getElementById("fPacker").value = w; };
@@ -3680,8 +3755,9 @@
 
     window.selectDocCheck = function (type, val) {
       const id = type === "report" ? "fReportStatus" : "fCoatingDataStatus", gid = type === "report" ? "reportBtnGroup" : "coatingBtnGroup";
-      const next = document.getElementById(id).value === val ? "" : val;
+      const next = document.getElementById(id).value === val ? PENDING_DEFAULTS[id] : val;
       document.getElementById(id).value = next; updateDocCheckButtons(gid, next);
+      syncFormStage(type === "report" ? "reportStatus" : "coatingDataStatus");
     };
     function updateDocCheckButtons(gid, active) {
       document.querySelectorAll(`#${gid} .doc-check-btn`).forEach(btn => {
@@ -4480,7 +4556,7 @@
         return;
       }
       pop.dataset.recordId = recordId;
-      pop.innerHTML = `<div class="px-2 py-1 text-[10px] font-extrabold text-slate-400 border-b border-slate-100 mb-0.5">진행단계 선택</div>` + STAGE_LIST.map(st => {
+      pop.innerHTML = `<div class="px-2 py-1 text-[10px] font-extrabold text-slate-400 border-b border-slate-100 mb-0.5">진행단계 선택</div><button type="button" onclick="applyAutoStage('${esc(recordId)}')" class="w-full px-2.5 py-1.5 rounded-lg text-left text-xs font-bold text-[#1f5a92] hover:bg-slate-100 transition">자동으로 맞추기</button>` + STAGE_LIST.map(st => {
         const m = STAGE_META[st];
         const active = st === curSt;
         return `<button type="button" onclick="applyQuickStatus('${esc(recordId)}', '${esc(st)}')" class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left text-xs font-bold transition ${active ? "bg-slate-900 text-white" : "hover:bg-slate-100 text-slate-800"}"><span>${m.icon ? m.icon + " " : ""}${esc(st)}</span>${active ? `<span class="text-[10px]">✓</span>` : ""}</button>`;
@@ -4538,6 +4614,15 @@
       await quickUpdateRecordField(recordId, "status", nextStatus, "진행단계", null);
     };
 
+    // 서류·포장 상태를 보고 단계를 한 번에 맞춤 (보류를 풀거나 예전 업무를 정리할 때)
+    window.applyAutoStage = async function (recordId) {
+      const cur = records.find(x => x.id === recordId);
+      if (!cur) return;
+      const next = computeAutoStage(cur);
+      if (normalizeStatus(cur.status) === next) { closeQuickStatusPopover(); showToast(`이미 맞는 단계입니다: ${next}`); return; }
+      await applyQuickStatus(recordId, next);
+    };
+
     async function quickUpdateRecordField(recordId, field, nextVal, fieldLabel, shortMap) {
       const lockKey = `${recordId}:${field}`;
       if (inFlightQuickUpdates.has(lockKey)) return;
@@ -4565,8 +4650,12 @@
         }];
 
         if (field === "status") {
+          if (!isCompletedStatus(nextVal) && isCompletedStatus(base.status) && base.completedDateAuto) {
+            updated.completedDate = ""; updated.completedDateAuto = false;
+            changes.push({ field: "completedDate", label: "작업완료날짜", before: base.completedDate || "(비어있음)", after: "(비어있음)" });
+          }
           if (isCompletedStatus(nextVal) && !base.completedDate) {
-            updated.completedDate = getTodayKst();
+            updated.completedDate = getTodayKst(); updated.completedDateAuto = true;
             changes.push({ field: "completedDate", label: "작업완료날짜", before: "(비어있음)", after: updated.completedDate });
           }
           if (isHoldStatus(nextVal)) {
@@ -4579,6 +4668,11 @@
             updated.packer = op;
             changes.push({ field: "packer", label: "포장 담당자", before: "(비어있음)", after: op });
           }
+        }
+        let stageMsg = "";
+        if (field !== "status") {
+          const sc = applyStageTo(updated, nextStageAfterField(updated, field));
+          if (sc.length) { changes.push(...sc); stageMsg = ` · 단계: ${sc[0].before} → ${sc[0].after}`; }
         }
 
         const rIdx = records.findIndex(x => x.id === recordId);
@@ -4596,10 +4690,10 @@
           actionLabel: field === "status" ? `단계 변경` : `${fieldLabel} 변경`,
           actor,
           record: updated,
-          summary: `목록 빠른 변경: ${fieldLabel} ${prevShort} → ${nextShort}`,
+          summary: `목록 빠른 변경: ${fieldLabel} ${prevShort} → ${nextShort}${stageMsg}`,
           changes
         });
-        showToast(`${fieldLabel}: ${prevShort} → ${nextShort}`);
+        showToast(`${fieldLabel}: ${prevShort} → ${nextShort}${stageMsg}`);
       } catch (err) {
         alert(`${fieldLabel} 변경 저장 오류: ` + err.message);
       } finally {
@@ -4969,11 +5063,13 @@
           updatedBy: actor,
           version: (base.version || 0) + 1
         };
+        const stageCh = applyStageTo(updated, nextStageAfterField(updated, "packingStatus"));
         records[idx] = updated;
         if (db) await setDoc(doc(db, "zenops_quality_records", recordId), updated);
         else { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); renderAll(); }
         const ch = [{ field: "packingStatus", label: "포장 여부", before: base.packingStatus || "(비어있음)", after: "포장 완료" }];
         if ((base.packer || "") !== nextPacker) ch.push({ field: "packer", label: "포장 담당자", before: base.packer || "(비어있음)", after: nextPacker });
+        ch.push(...stageCh);
         await writeActivityLog({
           action: "PACK",
           actionLabel: "포장 완료",
@@ -4982,7 +5078,7 @@
           summary: `포장 예정 탭에서 빠른 포장 완료 처리`,
           changes: ch
         });
-        showToast("포장 완료 처리되었습니다.");
+        showToast(`포장 완료 처리되었습니다.${stageCh.length ? ` · 단계: ${stageCh[0].before} → ${stageCh[0].after}` : ""}`);
       } catch (err) {
         alert("포장 상태 저장 오류: " + err.message);
       }
@@ -5600,10 +5696,14 @@
         document.getElementById("fIssueReason").value = record.issueReason || "";
       } else {
         const today = getTodayKst(), seq = String(records.filter(r => r.workDate === today).length + 1).padStart(3, "0");
-        document.getElementById("formModalTitle").textContent = "새 품질 업무 등록"; document.getElementById("editRecordId").value = ""; document.getElementById("fWorkDate").value = today; document.getElementById("fSalesDueDate").value = ""; document.getElementById("fCompletedDate").value = ""; document.getElementById("fWorkNo").value = `Q-${today.replace(/-/g, "")}-${seq}`; document.getElementById("fStatus").value = "작업예정"; document.getElementById("fReportStatus").value = ""; document.getElementById("fCoatingDataStatus").value = ""; document.getElementById("fPackingStatus").value = ""; document.getElementById("fPacker").value = ""; document.getElementById("fPackingNote").value = ""; document.getElementById("fPhotoUpdateStatus").value = ""; document.getElementById("fVendor").value = ""; document.getElementById("fQtyWork").value = ""; document.getElementById("fStockTransferred").checked = false;
+        document.getElementById("formModalTitle").textContent = "새 품질 업무 등록"; document.getElementById("editRecordId").value = ""; document.getElementById("fWorkDate").value = today; document.getElementById("fSalesDueDate").value = ""; document.getElementById("fCompletedDate").value = ""; document.getElementById("fWorkNo").value = `Q-${today.replace(/-/g, "")}-${seq}`; document.getElementById("fStatus").value = "작업예정"; document.getElementById("fReportStatus").value = PENDING_DEFAULTS.fReportStatus; document.getElementById("fCoatingDataStatus").value = PENDING_DEFAULTS.fCoatingDataStatus; document.getElementById("fPackingStatus").value = PENDING_DEFAULTS.fPackingStatus; document.getElementById("fPacker").value = ""; document.getElementById("fPackingNote").value = ""; document.getElementById("fPhotoUpdateStatus").value = PENDING_DEFAULTS.fPhotoUpdateStatus; document.getElementById("fVendor").value = ""; document.getElementById("fQtyWork").value = ""; document.getElementById("fStockTransferred").checked = false;
         document.getElementById("fHadIssue").checked = false; document.getElementById("fIssueDate").value = ""; document.getElementById("fIssueReason").value = "";
         buildSubItemsRows([]); toggleSubItemsSection(false);
       }
+      delete document.getElementById("fCompletedDate").dataset.auto;
+      if (record?.completedDateAuto && record.completedDate) document.getElementById("fCompletedDate").dataset.auto = record.completedDate;
+      formStageMode = record ? "edit" : "auto";
+      formPrevWorker = record ? (record.worker || "").trim() : "";
       checkDuplicateLotNoLive(); syncIssueBoxUI(); syncWorkerPlannedBtn(); syncTitleQuickButtons(); updateLiveDefectPreview(); updateDocCheckButtons("reportBtnGroup", document.getElementById("fReportStatus").value); updateDocCheckButtons("coatingBtnGroup", document.getElementById("fCoatingDataStatus").value); updatePackingButtons(document.getElementById("fPackingStatus").value); updatePhotoStatusButtons(document.getElementById("fPhotoUpdateStatus").value); renderAttachmentsPreview();
       document.getElementById("formModal").classList.remove("hidden"); pushModalHistory("formModal");
     };
@@ -5675,12 +5775,8 @@
       }
       if (![qtyWork, qtyDelivered, qtyStock, qtyDefect].some(v => v !== "")) { alert("필수 항목 안내: [수량 현황] 항목 중 최소 1개 이상 숫자를 입력해 주세요."); document.getElementById("qtySection").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
       const reportStatus = document.getElementById("fReportStatus").value.trim(), coatingDataStatus = document.getElementById("fCoatingDataStatus").value.trim();
-      if (!reportStatus) { alert("필수 항목 안내: [성적서 유무] 버튼을 선택해 주세요."); document.getElementById("docCheckSection").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-      if (!coatingDataStatus) { alert("필수 항목 안내: [코팅데이터 유무] 버튼을 선택해 주세요."); document.getElementById("docCheckSection").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-      const packingStatus = document.getElementById("fPackingStatus").value.trim();
-      if (!packingStatus) { alert("필수 항목 안내: [출하 · 포장 완료] 영역에서 '포장 여부' 버튼을 선택해 주세요."); document.getElementById("packingSection").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
-      const photoUpdateStatus = document.getElementById("fPhotoUpdateStatus").value.trim();
-      if (!photoUpdateStatus) { alert("필수 항목 안내: [현장 사진 및 성적서/데이터 첨부] 영역에서 '사진 여부 확인' 버튼을 선택해 주세요."); document.getElementById("photoStatusSection").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+      const packingStatus = document.getElementById("fPackingStatus").value.trim(), photoUpdateStatus = document.getElementById("fPhotoUpdateStatus").value.trim();
+      syncFormStage();
 
       const editId = document.getElementById("editRecordId").value;
       const lotNoVal = document.getElementById("fLotNo").value.trim();
@@ -5732,7 +5828,7 @@
       const stockChk = document.getElementById("fStockTransferred").checked;
       const stockAt = stockChk ? ((existingLocal?.stockTransferredAt) || getTodayKst()) : "";
 
-      const payload = { id, parentRecordId, workDate: document.getElementById("fWorkDate").value, salesDueDate: salesDueDateVal, completedDate: completedDateVal, workNo: document.getElementById("fWorkNo").value, status: statusVal, hadIssue: hadIssueVal, issueDate: hadIssueVal ? issueDateVal : "", issueReason: hadIssueVal ? issueReasonVal : "", category: document.getElementById("fCategory").value, worker: document.getElementById("fWorker").value.trim(), title: document.getElementById("fTitle").value.trim(), lotNo: document.getElementById("fLotNo").value.trim(), client: document.getElementById("fClient").value.trim(), vendor: document.getElementById("fVendor").value.trim(), productName: document.getElementById("fProductName").value.trim(), partNo: document.getElementById("fPartNo").value.trim(), qtyWork, qtyWorkDone, qtyIncoming, qtyDelivered, qtyStock, qtyDefect, subItems, reportStatus, coatingDataStatus, description: document.getElementById("fDescription").value.trim(), judgment: document.getElementById("fJudgment").value, result: document.getElementById("fResult").value.trim(), remarks: document.getElementById("fRemarks").value.trim(), stockTransferred: stockChk, stockTransferredAt: stockAt, certificateData: existingLocal?.certificateData || null, packingStatus, packer: document.getElementById("fPacker").value.trim(), packingNote: document.getElementById("fPackingNote").value.trim(), photoUpdateStatus, photos: [], photoCount: tempPhotos.length, photoBytes: tempPhotos.reduce((a, s) => a + getByteLength(s), 0), docBytes: totalDocBytes, files: docMetaList, createdAt: existingLocal?.createdAt || nowMs, createdBy: existingLocal?.createdBy || actor, updatedAt: nowMs, updatedBy: actor, version: (existingLocal?.version || 0) + 1 };
+      const payload = { id, parentRecordId, workDate: document.getElementById("fWorkDate").value, salesDueDate: salesDueDateVal, completedDate: completedDateVal, completedDateAuto: Boolean(completedDateVal && document.getElementById("fCompletedDate").dataset.auto === completedDateVal), workNo: document.getElementById("fWorkNo").value, status: statusVal, hadIssue: hadIssueVal, issueDate: hadIssueVal ? issueDateVal : "", issueReason: hadIssueVal ? issueReasonVal : "", category: document.getElementById("fCategory").value, worker: document.getElementById("fWorker").value.trim(), title: document.getElementById("fTitle").value.trim(), lotNo: document.getElementById("fLotNo").value.trim(), client: document.getElementById("fClient").value.trim(), vendor: document.getElementById("fVendor").value.trim(), productName: document.getElementById("fProductName").value.trim(), partNo: document.getElementById("fPartNo").value.trim(), qtyWork, qtyWorkDone, qtyIncoming, qtyDelivered, qtyStock, qtyDefect, subItems, reportStatus, coatingDataStatus, description: document.getElementById("fDescription").value.trim(), judgment: document.getElementById("fJudgment").value, result: document.getElementById("fResult").value.trim(), remarks: document.getElementById("fRemarks").value.trim(), stockTransferred: stockChk, stockTransferredAt: stockAt, certificateData: existingLocal?.certificateData || null, packingStatus, packer: document.getElementById("fPacker").value.trim(), packingNote: document.getElementById("fPackingNote").value.trim(), photoUpdateStatus, photos: [], photoCount: tempPhotos.length, photoBytes: tempPhotos.reduce((a, s) => a + getByteLength(s), 0), docBytes: totalDocBytes, files: docMetaList, createdAt: existingLocal?.createdAt || nowMs, createdBy: existingLocal?.createdBy || actor, updatedAt: nowMs, updatedBy: actor, version: (existingLocal?.version || 0) + 1 };
 
       try {
         if (editId && db) {
@@ -5815,7 +5911,9 @@
         editingBaseRecord = null;
         editingBaseUpdatedAt = 0;
         requestCloseModal("formModal");
-        showToast(isRework ? "추가등록 이력이 원본 목록 아래에 저장되었습니다." : "업무 이력이 안전하게 저장되었습니다.");
+        const savedStageCh = isEdit ? changes.find(c => c.field === "status") : null;
+        const savedStageMsg = savedStageCh ? ` · 단계: ${savedStageCh.before} → ${savedStageCh.after}` : "";
+        showToast((isRework ? "추가등록 이력이 원본 목록 아래에 저장되었습니다." : "업무 이력이 안전하게 저장되었습니다.") + savedStageMsg);
       } catch (err) {
         alert("저장 오류: " + err.message);
       } finally {
@@ -7217,6 +7315,7 @@
           updatedBy: actor,
           version: (base.version || 0) + 1
         };
+        const stageCh = updated.reportStatus !== base.reportStatus ? applyStageTo(updated, nextStageAfterField(updated, "reportStatus")) : [];
         records[idx] = updated;
         if (db) await setDoc(doc(db, "zenops_quality_records", recId), updated);
         else localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
@@ -7225,7 +7324,8 @@
           actionLabel: hadCert ? "성적서 수정" : "성적서 발행",
           actor,
           record: updated,
-          summary: `성적서 번호: ${certData.certNo || "-"}`
+          summary: `성적서 번호: ${certData.certNo || "-"}${stageCh.length ? ` · 단계: ${stageCh[0].before} → ${stageCh[0].after}` : ""}`,
+          changes: stageCh
         });
         renderAll();
 
@@ -7237,7 +7337,8 @@
         if (selectedRecordId === recId && !document.getElementById("detailModal").classList.contains("hidden")) {
           await openDetailModal(recId);
         }
-        showToast(alsoDownload ? "성적서가 업무이력에 저장되고 Word(.docx) 파일이 다운로드되었습니다." : "성적서가 업무이력에 저장되었습니다.");
+        const certStageMsg = stageCh.length ? ` · 단계: ${stageCh[0].before} → ${stageCh[0].after}` : "";
+        showToast((alsoDownload ? "성적서가 업무이력에 저장되고 Word(.docx) 파일이 다운로드되었습니다." : "성적서가 업무이력에 저장되었습니다.") + certStageMsg);
       } catch (err) {
         alert("성적서 저장/생성 오류: " + err.message);
       } finally {
@@ -7501,6 +7602,7 @@
           updatedBy: actor,
           version: (base.version || 0) + 1
         };
+        const stageCh = updated.reportStatus !== base.reportStatus ? applyStageTo(updated, nextStageAfterField(updated, "reportStatus")) : [];
         records[idx] = updated;
         if (db) await setDoc(doc(db, "zenops_quality_records", recordId), updated);
         else localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
@@ -7509,7 +7611,8 @@
           actionLabel: "성적서 삭제",
           actor,
           record: updated,
-          summary: `저장된 성적서 ${certLabel}삭제`
+          summary: `저장된 성적서 ${certLabel}삭제${stageCh.length ? ` · 단계: ${stageCh[0].before} → ${stageCh[0].after}` : ""}`,
+          changes: stageCh
         });
         renderAll();
 
@@ -7519,7 +7622,7 @@
         if (selectedRecordId === recordId && !document.getElementById("detailModal").classList.contains("hidden")) {
           await openDetailModal(recordId);
         }
-        showToast("저장된 성적서가 삭제되었습니다.");
+        showToast(`저장된 성적서가 삭제되었습니다.${stageCh.length ? ` · 단계: ${stageCh[0].before} → ${stageCh[0].after}` : ""}`);
       } catch (err) {
         alert("성적서 삭제 오류: " + err.message);
       }
