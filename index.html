@@ -102,6 +102,15 @@
     body.theme-dark .doc-chip-none .doc-k { color: #64748b; }
     body.theme-dark .doc-chip-none .doc-v { color: #64748b; }
     body.theme-dark .doc-note-line { border-left-color: #475569; color: #94a3b8; }
+    body.theme-dark .bg-indigo-50, body.theme-dark .bg-indigo-50\/60, body.theme-dark .bg-indigo-50\/70 { background-color: rgba(49, 46, 129, 0.24) !important; border-color: rgba(129, 140, 248, 0.36) !important; }
+    body.theme-dark .bg-indigo-100 { background-color: rgba(67, 56, 202, 0.32) !important; }
+    body.theme-dark .text-indigo-950, body.theme-dark .text-indigo-900 { color: #e0e7ff !important; }
+    body.theme-dark .text-indigo-800, body.theme-dark .text-indigo-700 { color: #a5b4fc !important; }
+    body.theme-dark .bg-blue-50, body.theme-dark .bg-blue-50\/80 { background-color: rgba(30, 58, 138, 0.26) !important; border-color: rgba(96, 165, 250, 0.36) !important; }
+    body.theme-dark .bg-blue-100 { background-color: rgba(29, 78, 216, 0.32) !important; }
+    body.theme-dark .text-blue-900, body.theme-dark .text-blue-800, body.theme-dark .text-blue-700 { color: #93c5fd !important; }
+    body.theme-dark .bg-sky-50, body.theme-dark .bg-sky-100 { background-color: rgba(12, 74, 110, 0.30) !important; border-color: rgba(56, 189, 248, 0.35) !important; }
+    body.theme-dark .text-sky-800 { color: #7dd3fc !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -130,6 +139,7 @@
         </div>
       </div>
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="openOperatorModal()" id="operatorHeaderBtn" title="이 기기의 작업자 이름 설정 (수정·삭제·최근 작업 이력에 기록)" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition"><span>👤</span><span id="operatorHeaderLabel" class="hidden sm:inline max-w-[76px] truncate">이름 설정</span></button>
         <button onclick="openGuideModal()" id="guideOpenBtn" title="시스템 사용 가이드 보기" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300 transition"><span>❓</span><span class="hidden sm:inline">사용 가이드</span></button>
         <button onclick="cycleTheme()" id="themeToggleBtn" title="화면 디자인 테마 변경" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-cyan-300 transition"><span>🎨</span><span id="themeLabel" class="hidden md:inline">퍼플 기본</span></button>
         <button onclick="selectPcBaseFolder()" id="pcFolderStatusBtn" title="PC 자동 저장 기준 폴더 선택 (기준폴더 > 오늘날짜 > 관리번호_고객사)" class="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
@@ -164,7 +174,8 @@
       <button onclick="switchTab('defect')" id="tab-defect" class="tab-btn flex-1 min-w-[120px] py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">📉 수량 · 불량률 집계</button>
       <button onclick="switchTab('issue')" id="tab-issue" class="tab-btn flex-1 min-w-[120px] py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1"><span>🚨 이슈건 집계</span><span id="issueTabBadge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-rose-100 text-rose-800 font-bold">0</span></button>
       <button onclick="switchTab('trace')" id="tab-trace" class="tab-btn flex-1 min-w-[120px] py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">🔍 제품/품번별 추적</button>
-      <button onclick="switchTab('stats')" id="tab-stats" class="tab-btn flex-1 min-w-[100px] py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">📊 월별 업무 현황</button>
+      <button onclick="switchTab('stats')" id="tab-stats" class="tab-btn flex-1 min-w-[100px] py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">📊 월별 업무 현황</button>
+      <button onclick="switchTab('activity')" id="tab-activity" class="tab-btn flex-1 min-w-[110px] py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition flex items-center justify-center gap-1 whitespace-nowrap"><span>🕒 최근 작업</span><span id="activityTabBadge" class="text-[10px] px-1.5 py-0.2 rounded-full bg-slate-100 text-slate-700 font-bold">0</span></button>
     </nav>
 
     <section id="view-list" class="space-y-4 animate-fade">
@@ -480,7 +491,10 @@
 
     <section id="view-defect" class="hidden space-y-4 animate-fade">
       <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div><h2 class="text-base font-bold text-slate-900">수량 현황 및 공정 · 외주 업체별 불량률 집계표</h2><p class="text-xs text-slate-500 mt-0.5">수입검사 및 사내 공정(작업수량 기준) 불량률을 자동 산출합니다. (재입고 2차·3차분 자동 합산)</p></div>
+        <div>
+          <h2 class="text-base font-bold text-slate-900">수량 현황 및 공정 · 외주 업체별 불량률 집계표</h2>
+          <p class="text-xs text-slate-500 mt-0.5">재입고 수량을 모수에 중복 합산하지 않고, <strong>1차(초기) 불량률</strong>과 재가공 회수분을 반영한 <strong>최종 불량률</strong>로 분리 집계합니다. <span class="text-slate-400">(예: 100 중 10 불량 → 재입고 10 중 2 불량 = 1차 10.0% / 최종 2.0%)</span></p>
+        </div>
         <div class="flex flex-wrap items-center gap-1.5">
           <button type="button" onclick="setDefectPeriod('ALL')" id="dp-ALL" class="dp-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-purple-700 text-white">전체 기간</button>
           <button type="button" onclick="setDefectPeriod('MONTH')" id="dp-MONTH" class="dp-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200">이번 달</button>
@@ -488,23 +502,24 @@
           <div class="flex items-center gap-1 text-xs"><input type="date" id="defectDateFrom" onchange="setDefectPeriod('CUSTOM')" class="border border-slate-300 rounded-lg px-2 py-1 text-xs" /><span class="text-slate-400">~</span><input type="date" id="defectDateTo" onchange="setDefectPeriod('CUSTOM')" class="border border-slate-300 rounded-lg px-2 py-1 text-xs" /></div>
         </div>
       </div>
-      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
-        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm"><span class="text-[11px] font-bold text-slate-600 block">총 작업수량</span><strong id="sumWorkQty" class="text-xl font-extrabold text-slate-900 mt-1 block">0 ea</strong></div>
+      <div class="grid grid-cols-2 sm:grid-cols-6 gap-2.5">
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm"><span class="text-[11px] font-bold text-slate-600 block">총 1차 작업수량</span><strong id="sumWorkQty" class="text-xl font-extrabold text-slate-900 mt-1 block">0 ea</strong><span id="sumReworkQtySub" class="text-[10px] text-slate-400 block mt-0.5">재입고 0 ea 별도</span></div>
         <div class="bg-white p-3.5 rounded-xl border border-emerald-200 shadow-sm"><span class="text-[11px] font-bold text-emerald-700 block">총 납품수량</span><strong id="sumDelivered" class="text-xl font-extrabold text-emerald-700 mt-1 block">0 ea</strong></div>
         <div class="bg-white p-3.5 rounded-xl border border-indigo-200 shadow-sm"><span class="text-[11px] font-bold text-indigo-700 block">총 재고수량</span><strong id="sumStock" class="text-xl font-extrabold text-indigo-700 mt-1 block">0 ea</strong></div>
-        <div class="bg-white p-3.5 rounded-xl border border-rose-200 shadow-sm"><span class="text-[11px] font-bold text-rose-600 block">총 불량수량</span><strong id="sumDefect" class="text-xl font-extrabold text-rose-600 mt-1 block">0 ea</strong></div>
-        <div class="col-span-2 sm:col-span-1 bg-rose-50 p-3.5 rounded-xl border-2 border-rose-300 shadow-sm"><span class="text-[11px] font-bold text-rose-800 block">전체 평균 불량률</span><strong id="sumDefectRate" class="text-xl font-extrabold text-rose-700 mt-1 block">0.0%</strong><span id="sumBaseInfo" class="text-[10px] text-rose-600/80 block mt-0.5">검사모수 0 ea</span></div>
+        <div class="bg-white p-3.5 rounded-xl border border-rose-200 shadow-sm"><span class="text-[11px] font-bold text-rose-600 block">불량수량 (1차 → 최종)</span><strong id="sumDefect" class="text-xl font-extrabold text-rose-600 mt-1 block">0 → 0 ea</strong><span id="sumRecoveredSub" class="text-[10px] text-emerald-700 block mt-0.5">재입고 회수 0 ea</span></div>
+        <div class="bg-rose-50 p-3.5 rounded-xl border-2 border-rose-300 shadow-sm"><span class="text-[11px] font-bold text-rose-800 block">1차 평균 불량률</span><strong id="sumDefectRate" class="text-xl font-extrabold text-rose-700 mt-1 block">0.0%</strong><span id="sumBaseInfo" class="text-[10px] text-rose-600/80 block mt-0.5">1차 모수 0 ea</span></div>
+        <div class="bg-sky-50/90 p-3.5 rounded-xl border-2 border-blue-200 shadow-sm"><span class="text-[11px] font-bold text-blue-800 block">최종 평균 불량률</span><strong id="sumFinalDefectRate" class="text-xl font-extrabold text-blue-700 mt-1 block">0.0%</strong><span id="sumFinalPassInfo" class="text-[10px] text-blue-700/80 block mt-0.5">재입고 반영 후</span></div>
       </div>
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
         <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50/70">
-          <div><h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5"><span>🏭 외주 업체별 수입검사 불량률 현황</span><span class="text-[11px] px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 font-bold">제목 '수입검사' 기준</span></h3><p class="text-xs text-slate-500 mt-0.5">업무 제목에서 [수입검사]를 선택한 항목의 외주 업체별 작업(검사)수량 대비 불량률(%)만 정확히 집계합니다.</p></div>
+          <div><h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5"><span>🏭 외주 업체별 수입검사 불량률 현황</span><span class="text-[11px] px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 font-bold">1차 / 최종 분리</span></h3><p class="text-xs text-slate-500 mt-0.5">1차 원본 건을 모수로 집계하며, 연결된 재입고 양품 회수분은 기간과 무관하게 해당 건의 최종 불량률에 반영됩니다.</p></div>
           <div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="setVendorScope('INCOMING')" id="vs-INCOMING" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white">수입검사 기준</button><button type="button" onclick="setVendorScope('ALL')" id="vs-ALL" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50">전체 업체 합산</button></div>
         </div>
-        <div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600"><th class="py-3 px-4">순위</th><th class="py-3 px-4">외주 업체 / 협력업체명</th><th class="py-3 px-4 text-right">검사 건수</th><th class="py-3 px-4 text-right">작업(검사)수량</th><th class="py-3 px-4 text-right">불량수량</th><th class="py-3 px-4 text-right">양품률(%)</th><th class="py-3 px-4 w-48">불량률(%)</th></tr></thead><tbody id="vendorDefectTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody></table></div>
+        <div class="overflow-x-auto"><table class="w-full text-left border-collapse min-w-[820px]"><thead><tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600"><th class="py-3 px-3 w-12">순위</th><th class="py-3 px-3">외주 업체 / 협력업체명</th><th class="py-3 px-3 text-right">건수 (재입고)</th><th class="py-3 px-3 text-right">1차 검사수량</th><th class="py-3 px-3 text-right">1차 불량</th><th class="py-3 px-3 text-right">최종 불량</th><th class="py-3 px-3 w-40">1차 불량률(%)</th><th class="py-3 px-3 w-40">최종 불량률(%)</th></tr></thead><tbody id="vendorDefectTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody></table></div>
       </div>
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-        <div class="p-4 border-b border-slate-200 bg-slate-50/70"><h3 class="text-sm font-extrabold text-slate-900">⚙️ 업무 분류(공정)별 수량 및 불량률 집계표</h3><p class="text-xs text-slate-500 mt-0.5">각 공정별 작업, 납품, 재고, 불량 수량 합계 및 공정 불량률(%)을 비교합니다.</p></div>
-        <div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600"><th class="py-3 px-4">업무 분류</th><th class="py-3 px-4 text-right">건수</th><th class="py-3 px-4 text-right">작업수량</th><th class="py-3 px-4 text-right">납품수량</th><th class="py-3 px-4 text-right">재고수량</th><th class="py-3 px-4 text-right">불량수량</th><th class="py-3 px-4 w-44">공정 불량률(%)</th></tr></thead><tbody id="categoryDefectTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody></table></div>
+        <div class="p-4 border-b border-slate-200 bg-slate-50/70"><h3 class="text-sm font-extrabold text-slate-900">⚙️ 업무 분류(공정)별 수량 및 불량률 집계표</h3><p class="text-xs text-slate-500 mt-0.5">각 공정별 1차 작업수량, 납품, 재고, 불량(1차 → 최종) 및 불량률(%)을 비교합니다.</p></div>
+        <div class="overflow-x-auto"><table class="w-full text-left border-collapse min-w-[860px]"><thead><tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600"><th class="py-3 px-3">업무 분류</th><th class="py-3 px-3 text-right">건수</th><th class="py-3 px-3 text-right">1차 작업수량</th><th class="py-3 px-3 text-right">납품수량</th><th class="py-3 px-3 text-right">재고수량</th><th class="py-3 px-3 text-right">1차 → 최종 불량</th><th class="py-3 px-3 w-36">1차 불량률</th><th class="py-3 px-3 w-36">최종 불량률</th></tr></thead><tbody id="categoryDefectTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody></table></div>
       </div>
     </section>
 
@@ -666,6 +681,74 @@
         </div>
       </div>
     </section>
+    <section id="view-activity" class="hidden space-y-4 animate-fade">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2"><span>🕒 최근 작업 기록 (등록 · 수정 · 삭제 · 변경 이력)</span><span id="activitySyncBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">실시간 기록</span></h2>
+            <p class="text-xs text-slate-500 mt-0.5">누가 언제 어떤 업무를 등록·수정·삭제했는지 변경 전/후 내역과 함께 자동 기록합니다. (최신 300건 실시간 보관 · 삭제 건 텍스트 복구 지원)</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" onclick="openOperatorModal()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-bold text-slate-800 transition"><span>👤</span><span id="activityOperatorLabel">작업자 미지정</span></button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <button type="button" onclick="setActivityActionFilter('ALL')" class="text-left bg-slate-50 hover:bg-slate-100 p-3 rounded-xl border border-slate-200 transition">
+            <span class="text-[11px] font-bold text-slate-600 block">전체 기록</span>
+            <strong id="actKpiTotal" class="text-xl font-extrabold text-slate-900 mt-0.5 block">0건</strong>
+          </button>
+          <button type="button" onclick="setActivityTodayFilter()" class="text-left bg-indigo-50/70 hover:bg-indigo-100/70 p-3 rounded-xl border border-indigo-200 transition">
+            <span class="text-[11px] font-bold text-indigo-700 block">오늘 작업</span>
+            <strong id="actKpiToday" class="text-xl font-extrabold text-indigo-700 mt-0.5 block">0건</strong>
+          </button>
+          <button type="button" onclick="setActivityActionFilter('CREATE_GROUP')" class="text-left bg-emerald-50/70 hover:bg-emerald-100/70 p-3 rounded-xl border border-emerald-200 transition">
+            <span class="text-[11px] font-bold text-emerald-700 block">신규 등록 · 재입고</span>
+            <strong id="actKpiCreate" class="text-xl font-extrabold text-emerald-700 mt-0.5 block">0건</strong>
+          </button>
+          <button type="button" onclick="setActivityActionFilter('UPDATE_GROUP')" class="text-left bg-sky-50/90 hover:bg-sky-100 p-3 rounded-xl border border-sky-200 transition">
+            <span class="text-[11px] font-bold text-blue-700 block">수정 · 빠른처리</span>
+            <strong id="actKpiUpdate" class="text-xl font-extrabold text-blue-700 mt-0.5 block">0건</strong>
+          </button>
+          <button type="button" onclick="setActivityActionFilter('DELETE')" class="col-span-2 sm:col-span-1 text-left bg-rose-50/70 hover:bg-rose-100 p-3 rounded-xl border border-rose-200 transition">
+            <span class="text-[11px] font-bold text-rose-700 block">삭제 기록</span>
+            <strong id="actKpiDelete" class="text-xl font-extrabold text-rose-600 mt-0.5 block">0건</strong>
+          </button>
+        </div>
+
+        <div class="flex flex-col lg:flex-row lg:items-center gap-2 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button type="button" onclick="setActivityActionFilter('ALL')" id="aaf-ALL" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition">전체</button>
+            <button type="button" onclick="setActivityActionFilter('CREATE_GROUP')" id="aaf-CREATE_GROUP" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">등록·재입고</button>
+            <button type="button" onclick="setActivityActionFilter('UPDATE')" id="aaf-UPDATE" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">수정</button>
+            <button type="button" onclick="setActivityActionFilter('DELETE')" id="aaf-DELETE" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">삭제</button>
+            <button type="button" onclick="setActivityActionFilter('QUICK')" id="aaf-QUICK" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">포장·이관·성적서</button>
+          </div>
+          <div class="relative flex-1">
+            <input type="text" id="activitySearchInput" oninput="renderActivityLog()" placeholder="작업자, 관리번호, 고객사, 업무 제목, 변경 항목 검색..." class="w-full pl-8 pr-3 py-1.5 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-700" />
+            <span class="absolute left-2.5 top-2 text-slate-400 text-xs">🔎</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0 text-xs">
+            <select id="activityActorSelect" onchange="renderActivityLog()" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-700 cursor-pointer">
+              <option value="">전체 작업자</option>
+            </select>
+            <select id="activityRangeSelect" onchange="renderActivityLog()" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-purple-700 cursor-pointer">
+              <option value="ALL">전체 기간</option>
+              <option value="TODAY">오늘</option>
+              <option value="7D">최근 7일</option>
+              <option value="30D">최근 30일</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="activityLogList" class="space-y-2.5"></div>
+      <div id="activityEmptyState" class="hidden bg-white rounded-xl border border-slate-200 p-10 text-center">
+        <div class="text-3xl mb-2">🕒</div>
+        <p class="text-sm font-bold text-slate-700">표시할 최근 작업 기록이 없습니다.</p>
+        <p class="text-xs text-slate-400 mt-1">업무를 등록·수정·삭제하거나 포장/이관/성적서를 처리하면 이곳에 자동 누적됩니다.</p>
+      </div>
+    </section>
   </main>
   <button onclick="openFormModal()" class="md:hidden fixed bottom-5 right-5 z-30 w-14 h-14 rounded-full bg-purple-700 hover:bg-purple-800 text-white shadow-xl flex items-center justify-center text-2xl font-bold active:scale-95 transition" aria-label="업무 등록">＋</button>
 
@@ -675,7 +758,7 @@
       <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between shrink-0">
         <div>
           <h3 id="formModalTitle" class="text-base font-bold">새 품질 업무 등록</h3>
-          <p class="text-[11px] text-slate-400"><span class="text-rose-400 font-bold">*</span> 표시는 필수 입력 항목입니다.</p>
+          <p class="text-[11px] text-slate-400 flex flex-wrap items-center gap-2"><span><span class="text-rose-400 font-bold">*</span> 표시는 필수 입력 항목입니다.</span><button type="button" onclick="openOperatorModal()" id="formOperatorChip" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sky-300 font-bold transition">👤 기록자: 미지정</button></p>
         </div>
         <button onclick="requestCloseModal('formModal')" class="text-slate-400 hover:text-white text-xl px-2">✕</button>
       </div>
@@ -686,6 +769,11 @@
         <input type="hidden" id="fCoatingDataStatus" value="" />
         <input type="hidden" id="fPackingStatus" value="" />
         <input type="hidden" id="fPhotoUpdateStatus" value="" />
+
+        <div id="concurrentEditBanner" class="hidden bg-amber-50 border-2 border-amber-300 rounded-xl px-3.5 py-2.5 text-xs text-amber-900 font-bold flex flex-wrap items-center justify-between gap-2">
+          <span id="concurrentEditBannerText">⚠️ 다른 사용자가 이 업무를 수정했습니다.</span>
+          <button type="button" onclick="reloadLatestIntoForm()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-extrabold shrink-0 transition">🔄 최신 내용 불러오기</button>
+        </div>
 
         <div id="reworkBanner" class="hidden bg-indigo-50 border border-indigo-200 rounded-xl px-3.5 py-2.5 text-xs text-indigo-900 font-bold flex items-center justify-between gap-2">
           <span id="reworkBannerText">🔄 기존 불량 발생 건에 대한 재연마·재가공 재입고 추가등록입니다.</span>
@@ -1209,6 +1297,11 @@
             </div>
           </div>
         </div>
+        <div class="pt-1 space-y-2 pb-3 border-b border-slate-200">
+          <div class="font-bold text-slate-900 text-xs">👤 내 작업자 이름 (이 기기 전용 · 변경 이력 기록용)</div>
+          <p class="text-[11px] text-slate-500">업무 등록·수정·삭제·빠른 처리 시 <strong>[🕒 최근 작업]</strong> 탭과 동시 수정 알림에 표시되는 이름입니다.</p>
+          <div class="flex gap-2"><input type="text" id="settingsOperatorInput" maxlength="20" placeholder="예: 민경진" class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-xs" /><button type="button" onclick="saveOperatorFromSettings()" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold">이름 저장</button></div>
+        </div>
         <div class="pt-1 space-y-2">
           <div class="font-bold text-slate-900 text-xs">사내 접속 보안 PIN 잠금 (선택 사항)</div>
           <label class="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer"><input type="checkbox" id="pinEnabledCheck" class="rounded text-purple-700" />접속 시 PIN 비밀번호 잠금 사용</label>
@@ -1264,7 +1357,7 @@
               </ul>
             </div>
             <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-1">
-              <div class="font-bold text-slate-900">7개 메뉴 탭 &amp; 상단 요약 카드</div>
+              <div class="font-bold text-slate-900">8개 메뉴 탭 &amp; 상단 요약 카드</div>
               <ul class="space-y-1 text-slate-600 list-disc pl-4">
                 <li><strong>📋 업무 이력 조회:</strong> 통합검색, 포장·재고이관·성적서·코팅데이터 중복체크 필터, 업체명·날짜별 정렬, 페이지 이동</li>
                 <li><strong>📦 포장 예정:</strong> 포장 미완료 업무건만 자동 취합 (고객사별 보기 · 서류 준비 확인 · 바로 포장 완료)</li>
@@ -1272,6 +1365,7 @@
                 <li><strong>📉 수량 · 불량률 집계:</strong> 기간별 수량 및 외주·공정별 불량률 자동 집계</li>
                 <li><strong>🚨 이슈건 집계:</strong> 보류·이슈 이력의 월별·연도별 건수 및 발생률 집계</li>
                 <li><strong>🔍 제품/품번별 추적 / 📊 월별 현황:</strong> Lot 타임라인 및 월별 추이</li>
+                <li><strong>🕒 최근 작업:</strong> 누가 언제 등록·수정·삭제했는지 변경 전/후 기록 확인 및 삭제 건 텍스트 복구</li>
               </ul>
             </div>
           </div>
@@ -1308,7 +1402,8 @@
           <h4 class="text-sm font-extrabold text-slate-900 border-l-4 border-blue-600 pl-2.5">4. 이슈(보류) 관리 및 운영 주의사항</h4>
           <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1.5 text-xs">
             <div><strong class="text-rose-700">🚨 이슈 이력 자동 기록:</strong> 진행상태를 <strong>[보류]</strong>로 변경하면 이슈 발생 이력·발생일이 자동 체크되며, 추후 <strong>[완료]</strong>로 바꿔도 이력이 유지되어 <strong>[🚨 이슈건 집계]</strong> 탭에 월별·연도별로 누적 집계됩니다. (보류 없이 직접 체크 및 사유 입력도 가능)</div>
-            <div><strong class="text-slate-900">📅 날짜 필터 기본값:</strong> 메인 목록 날짜 검색은 기본 <strong>[📅 완료일 기준]</strong>입니다. 작업일 기준으로 조회할 때는 <strong>[🗓 작업일 기준]</strong>으로 변경해 주세요.</div>
+            <div><strong class="text-blue-700">🔄 동시 수정 충돌 방지 &amp; 작업자 이름:</strong> 두 명이 같은 건을 동시에 열어 수정하면 저장 시 충돌 비교 창이 열려 자동 병합·선택 저장할 수 있습니다. 상단 <strong>[👤 이름 설정]</strong>에 본인 이름을 1회 등록해 두면 모든 변경 이력에 자동 기록됩니다.</div>
+            <div><strong class="text-slate-900">📅 날짜 기준 (한국시간 KST):</strong> 모든 자동 날짜(작업일·완료일·오늘의 업무)는 오전 9시 이전에도 한국시간(UTC+9) 기준으로 정확히 계산됩니다. 메인 목록 날짜 필터 기본값은 <strong>[📅 완료일 기준]</strong>입니다.</div>
             <div><strong class="text-slate-900">📎 첨부파일 용량 기준:</strong> 현장 사진은 자동 압축되어 다중 분할 저장되며, 성적서·도면·데이터 파일은 <strong>단일 700KB 이하</strong>일 때 원본 파일이 분할 저장됩니다. (초과 시 파일명만 기록)</div>
           </div>
         </div>
@@ -1455,6 +1550,82 @@
     </div>
   </div>
 
+  <!-- 동시 수정 충돌 해결 모달 -->
+  <div id="conflictModal" class="hidden fixed inset-0 z-[85] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-3xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden animate-fade">
+      <div class="px-5 py-4 bg-amber-600 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold flex items-center gap-2"><span>⚠️ 동시 수정 충돌 감지</span><span id="conflictCountBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-black/20 font-bold">0개 항목</span></h3>
+          <p id="conflictSubtitle" class="text-[11px] text-amber-100 mt-0.5">이 업무를 수정하는 동안 다른 사용자가 먼저 저장했습니다.</p>
+        </div>
+        <button type="button" onclick="cancelConflictModal()" class="text-amber-100 hover:text-white text-xl px-2">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-3 text-xs">
+        <div id="conflictInfoBox" class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-amber-900 leading-relaxed"></div>
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse min-w-[600px]">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600">
+                <th class="py-2 px-2.5 w-[18%]">항목</th>
+                <th class="py-2 px-2.5 w-[20%]">열었을 때 (원본)</th>
+                <th class="py-2 px-2.5 w-[24%]">상대방 최신 저장</th>
+                <th class="py-2 px-2.5 w-[24%]">내 수정 내용</th>
+                <th class="py-2 px-2.5 w-[14%] text-center">반영 선택</th>
+              </tr>
+            </thead>
+            <tbody id="conflictDiffBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="px-5 py-3.5 bg-slate-100 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <button type="button" onclick="resolveConflict('RELOAD_SERVER')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 transition">📥 상대방 최신 내용 불러오기</button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="cancelConflictModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-slate-300 bg-white text-slate-700">취소</button>
+          <button type="button" onclick="resolveConflict('FORCE_MINE')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition">⚠️ 내 내용 전체 덮어쓰기</button>
+          <button type="button" onclick="resolveConflict('MERGE')" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow transition">🔄 선택한 대로 병합 저장</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 작업자(기록자) 이름 설정 모달 -->
+  <div id="operatorModal" onclick="if(event.target.id==='operatorModal') closeOperatorModal()" class="hidden fixed inset-0 z-[88] modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-5 space-y-4 animate-fade">
+      <div class="flex items-center justify-between">
+        <h4 class="text-base font-extrabold text-slate-900">👤 내 작업자 이름 설정</h4>
+        <button type="button" onclick="closeOperatorModal()" class="text-slate-400 hover:text-slate-700 text-lg">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 leading-relaxed">등록·수정·삭제 시 <strong>[🕒 최근 작업]</strong> 기록에 남길 본인 이름을 입력해 주세요. 이 브라우저에 자동 저장됩니다.</p>
+      <input type="text" id="operatorModalInput" maxlength="20" placeholder="예: 민경진" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-blue-600" onkeydown="if(event.key==='Enter') confirmOperatorModal()" />
+      <div id="operatorQuickChips" class="flex flex-wrap gap-1.5"></div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeOperatorModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">취소</button>
+        <button type="button" onclick="confirmOperatorModal()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 삭제된 기록 상세 미리보기 모달 -->
+  <div id="deletedSnapshotModal" onclick="if(event.target.id==='deletedSnapshotModal') requestCloseModal('deletedSnapshotModal')" class="hidden fixed inset-0 z-[75] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[88vh] flex flex-col overflow-hidden animate-fade">
+      <div class="px-5 py-4 bg-rose-700 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold">🗑 삭제된 업무 기록 미리보기</h3>
+          <p id="delSnapSubtitle" class="text-[11px] text-rose-100 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="requestCloseModal('deletedSnapshotModal')" class="text-rose-100 hover:text-white text-xl px-2">✕</button>
+      </div>
+      <div id="delSnapBody" class="p-5 overflow-y-auto space-y-3 text-xs"></div>
+      <div class="px-5 py-3.5 bg-slate-100 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <span class="text-[11px] text-slate-500">※ 복구 시 텍스트·수량·성적서 정보만 복원됩니다. (첨부 사진/파일 제외)</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="requestCloseModal('deletedSnapshotModal')" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700">닫기</button>
+          <button type="button" id="delSnapRestoreBtn" onclick="restoreDeletedRecordFromLog(this.dataset.logId)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow transition">↩ 이 업무 복구</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 사진 확대 라이트박스 -->
   <div id="lightboxModal" onclick="closeLightboxBackdrop(event)" class="hidden fixed inset-0 z-[90] bg-black/95 flex flex-col justify-between p-3 sm:p-4 select-none">
     <div onclick="event.stopPropagation()" class="w-full max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2 text-white z-10">
@@ -1483,7 +1654,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const DEFAULT_FIREBASE_CONFIG = {
       apiKey: "AIzaSyC19E_q6V1GOf6FAIA4byXPLHzvjwrrzFk",
@@ -1495,14 +1666,38 @@
     };
 
     const CALENDAR_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyOU38i7fUGcrs33BQMAeY6jnAmyStLTAC47ykYPooZ0i-F6EanRnFXs1F4tiDsGGloPA/exec";
-    const STORAGE_KEY = "zenops_qc_records_v2", PIN_CFG_KEY = "zenops_qc_pin_cfg", THEME_CFG_KEY = "zenops_qc_theme", FREE_QUOTA_BYTES = 1024 * 1024 * 1024;
+    const STORAGE_KEY = "zenops_qc_records_v2", PIN_CFG_KEY = "zenops_qc_pin_cfg", THEME_CFG_KEY = "zenops_qc_theme", OPERATOR_KEY = "zenops_qc_operator_name", ACTIVITY_LOG_KEY = "zenops_qc_activity_logs_v1", FREE_QUOTA_BYTES = 1024 * 1024 * 1024;
+    const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
-    let records = [], photoCache = {}, currentTab = "list", quickFilterMode = "ALL", selectedRecordId = null, tempPhotos = [], tempDocs = [], db = null;
+    function getKstParts(input = Date.now()) {
+      const ms = input instanceof Date ? input.getTime() : (typeof input === "number" ? input : Date.parse(String(input || "")));
+      const d = new Date((isNaN(ms) ? Date.now() : ms) + KST_OFFSET_MS);
+      const pad = n => String(n).padStart(2, "0");
+      return {
+        y: d.getUTCFullYear(),
+        m: d.getUTCMonth() + 1,
+        m0: d.getUTCMonth(),
+        day: d.getUTCDate(),
+        h: d.getUTCHours(),
+        min: d.getUTCMinutes(),
+        s: d.getUTCSeconds(),
+        ymd: `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`,
+        ym: `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`,
+        hm: `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`,
+        ymdHm: `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`
+      };
+    }
+    function formatKstYmd(input = Date.now()) { return getKstParts(input).ymd; }
+    function formatKstYmdHm(input = Date.now()) { return getKstParts(input).ymdHm; }
+    function getTodayKst(offsetDays = 0) { return formatKstYmd(Date.now() + offsetDays * 86400000); }
+    const _initKst = getKstParts();
+
+    let records = [], activityLogs = [], photoCache = {}, currentTab = "list", quickFilterMode = "ALL", selectedRecordId = null, tempPhotos = [], tempDocs = [], db = null;
     let defectPeriodMode = "ALL", vendorScopeMode = "INCOMING", lightboxPhotos = [], lightboxIndex = 0;
     let zoomScale = 1, panX = 0, panY = 0, isDragging = false, dragStartX = 0, dragStartY = 0, initialPinchDist = 0, initialPinchScale = 1, lastTapTime = 0;
     let modalStack = [], isHandlingPopState = false, lastBackPressTime = 0, toastTimer = null;
     let calendarEvents = [], calendarNames = [], selectedCalendarFilter = "ALL", calRangeMode = "ALL", selectedCalEvent = null;
-    let calDisplayMode = "MONTH", calViewYear = new Date().getFullYear(), calViewMonth = new Date().getMonth(), calSelectedDate = new Date().toISOString().slice(0, 10);
+    let calDisplayMode = "MONTH", calViewYear = _initKst.y, calViewMonth = _initKst.m0, calSelectedDate = _initKst.ymd;
     let expandedReworkParents = new Set(), activeParentIdForRework = "", statsBreakdownMode = "TITLE";
     let selectedReportFilters = new Set(), selectedCoatingFilters = new Set(), selectedPackingFilters = new Set();
     const SORT_CFG_KEY = "zenops_qc_sort_cfg", PAGE_SIZE_CFG_KEY = "zenops_qc_page_size";
@@ -1510,8 +1705,11 @@
     let listPageSize = (() => { const v = localStorage.getItem(PAGE_SIZE_CFG_KEY); return (v !== null && !isNaN(Number(v))) ? Number(v) : 20; })();
     let listSortField = (() => { try { return JSON.parse(localStorage.getItem(SORT_CFG_KEY) || "{}").field || "workDate"; } catch { return "workDate"; } })();
     let listSortDir = (() => { try { return JSON.parse(localStorage.getItem(SORT_CFG_KEY) || "{}").dir || "desc"; } catch { return "desc"; } })();
-    let issueDateBasis = "workDate", issueSelectedYear = String(new Date().getFullYear()), issueSelectedMonth = null, issueDetailStatusFilter = "ALL";
+    let issueDateBasis = "workDate", issueSelectedYear = String(_initKst.y), issueSelectedMonth = null, issueDetailStatusFilter = "ALL";
     let packingStatusFilter = "ALL", packingDisplayMode = "LIST", packingSortMode = "readyFirst";
+    let activityActionFilter = "ALL", activityLogsUnsub = null, activityLogsLocalOnly = false;
+    let editingBaseRecord = null, editingBaseUpdatedAt = 0, isSavingFormRecord = false, tempPhotosChanged = false, tempDocsChanged = false;
+    let pendingConflictCtx = null;
 
     const THEMES = [{ id: "slate", label: "슬레이트 기본", className: "" }, { id: "blue", label: "스틸 블루", className: "theme-blue" }, { id: "dark", label: "다크 모드", className: "theme-dark" }];
 
@@ -1556,11 +1754,11 @@
         const data = await res.json();
         calendarEvents = Array.isArray(data.events) ? data.events : [];
         calendarNames = Array.isArray(data.calendars) ? data.calendars : [];
-        const todayStr = new Date().toISOString().slice(0, 10), todayCount = calendarEvents.filter(e => e.date === todayStr).length;
+        const todayStr = getTodayKst(), todayCount = calendarEvents.filter(e => e.date === todayStr).length;
         const tabBadge = document.getElementById("calTabBadge");
         if (tabBadge) tabBadge.textContent = todayCount > 0 ? `오늘 ${todayCount}` : `${calendarEvents.length}`;
         if (badge) { badge.textContent = `연동 완료 (${calendarEvents.length}건)`; badge.className = "text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold"; }
-        document.getElementById("calLastUpdatedText").textContent = `최근 동기화: ${new Date().toTimeString().slice(0, 5)}`;
+        document.getElementById("calLastUpdatedText").textContent = `최근 동기화: ${getKstParts().hm}`;
         renderCalendarView();
         if (manual) showToast(`구글 캘린더 최신 일정 ${calendarEvents.length}건을 불러왔습니다.`);
       } catch {
@@ -1591,10 +1789,10 @@
     };
 
     window.resetCalendarMonthToday = function () {
-      const now = new Date();
-      calViewYear = now.getFullYear();
-      calViewMonth = now.getMonth();
-      calSelectedDate = now.toISOString().slice(0, 10);
+      const nowK = getKstParts();
+      calViewYear = nowK.y;
+      calViewMonth = nowK.m0;
+      calSelectedDate = nowK.ymd;
       renderCalendarView();
     };
 
@@ -1613,7 +1811,7 @@
     function getKoreanDayLabel(dateStr) {
       const days = ["일", "월", "화", "수", "목", "금", "토"], d = new Date(dateStr + "T00:00:00");
       if (isNaN(d.getTime())) return dateStr;
-      const todayStr = new Date().toISOString().slice(0, 10), tmrStr = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+      const todayStr = getTodayKst(), tmrStr = getTodayKst(1);
       return `${dateStr} (${days[d.getDay()]}요일)${dateStr === todayStr ? " · 오늘" : dateStr === tmrStr ? " · 내일" : ""}`;
     }
 
@@ -1643,7 +1841,7 @@
         return `<button type="button" onclick="setCalSourceFilter('${esc(name)}')" class="px-2.5 py-1 rounded-full text-xs font-bold border transition ${isSel ? "bg-slate-900 text-white border-slate-900" : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"}">${esc(label)}</button>`;
       }).join("");
 
-      const kw = (document.getElementById("calSearchInput")?.value || "").trim().toLowerCase(), now = new Date(), todayStr = now.toISOString().slice(0, 10), tmrStr = new Date(now.getTime() + 86400000).toISOString().slice(0, 10), weekStr = new Date(now.getTime() + 7 * 86400000).toISOString().slice(0, 10);
+      const kw = (document.getElementById("calSearchInput")?.value || "").trim().toLowerCase(), todayStr = getTodayKst(), tmrStr = getTodayKst(1), weekStr = getTodayKst(7);
       const baseFiltered = calendarEvents.filter(ev => {
         if (selectedCalendarFilter !== "ALL" && ev.calendar !== selectedCalendarFilter) return false;
         const cleanDesc = formatCalDescription(ev.description);
@@ -1963,7 +2161,7 @@
       await openFormModal(null);
       const parsed = parseCalendarEventTitle(ev.title);
       const cleanDesc = formatCalDescription(ev.description);
-      document.getElementById("fWorkDate").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("fWorkDate").value = getTodayKst();
       document.getElementById("fLotNo").value = parsed.lotNo;
       document.getElementById("fClient").value = parsed.client;
       document.getElementById("fProductName").value = parsed.productName;
@@ -2131,18 +2329,557 @@
     window.resetLightboxZoom = () => setLightboxTransform(1, 0, 0);
 
     async function init() {
-      applySavedTheme(); syncListSortAndPageUI(); syncPackingFilterUI(); setupPackingFilterDropdownClose(); syncAiOcrSettingsUI(); setupMobileBackNavigation(); setupLightboxGestures(); checkPinLockOnLoad(); fetchGoogleCalendarEvents(false);
+      applySavedTheme(); syncOperatorUI(); syncListSortAndPageUI(); syncPackingFilterUI(); setupPackingFilterDropdownClose(); syncAiOcrSettingsUI(); setupMobileBackNavigation(); setupLightboxGestures(); checkPinLockOnLoad(); fetchGoogleCalendarEvents(false);
       try {
-        const app = initializeApp(DEFAULT_FIREBASE_CONFIG); db = getFirestore(app); subscribeSharedPinConfig();
-        onSnapshot(query(collection(db, "zenops_quality_records"), orderBy("workDate", "desc")), snap => { records = snap.docs.map(d => d.data()); renderAll(); }, () => fallbackToLocal());
+        const app = initializeApp(DEFAULT_FIREBASE_CONFIG); db = getFirestore(app); subscribeSharedPinConfig(); subscribeActivityLogs();
+        onSnapshot(query(collection(db, "zenops_quality_records"), orderBy("workDate", "desc")), snap => {
+          records = snap.docs.map(d => d.data());
+          checkOpenFormConcurrentEdit();
+          renderAll();
+        }, () => fallbackToLocal());
       } catch { fallbackToLocal(); }
     }
 
     function fallbackToLocal() {
       db = null; document.getElementById("syncDot").className = "w-2 h-2 rounded-full bg-amber-400"; document.getElementById("syncLabel").textContent = "로컬 모드";
       try { records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { records = []; }
+      loadLocalActivityLogs();
       renderAll();
     }
+
+
+    // ========================================================
+    // 작업자(기록자) 이름 · 최근 작업 로그 · 동시 수정 충돌 감지
+    // ========================================================
+    function getOperatorName() {
+      try { return (localStorage.getItem(OPERATOR_KEY) || "").trim(); } catch { return ""; }
+    }
+    function setOperatorName(name) {
+      const clean = String(name || "").trim().slice(0, 20);
+      try {
+        if (clean) localStorage.setItem(OPERATOR_KEY, clean);
+        else localStorage.removeItem(OPERATOR_KEY);
+      } catch {}
+      syncOperatorUI();
+    }
+    function syncOperatorUI() {
+      const nm = getOperatorName();
+      const hdrBtn = document.getElementById("operatorHeaderBtn");
+      const hdrLbl = document.getElementById("operatorHeaderLabel");
+      if (hdrLbl) hdrLbl.textContent = nm || "이름 설정";
+      if (hdrBtn) {
+        hdrBtn.className = nm
+          ? "flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-sky-300 transition"
+          : "flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-500/60 text-xs font-bold text-amber-300 transition";
+      }
+      const actLbl = document.getElementById("activityOperatorLabel");
+      if (actLbl) actLbl.textContent = nm ? `내 이름: ${nm}` : "내 이름 설정";
+      const formChip = document.getElementById("formOperatorChip");
+      if (formChip) formChip.textContent = nm ? `👤 기록자: ${nm}` : "👤 기록자: 미지정 (설정)";
+      const setInp = document.getElementById("settingsOperatorInput");
+      if (setInp && document.activeElement !== setInp) setInp.value = nm;
+    }
+
+    function getKnownWorkerNames() {
+      const counts = {};
+      records.forEach(r => {
+        [r.worker, r.packer, r.updatedBy].forEach(w => {
+          const s = String(w || "").trim();
+          if (s && s !== "작업예정" && s !== "미지정") counts[s] = (counts[s] || 0) + 1;
+        });
+      });
+      return Object.entries(counts).sort((a, b) => b[1] - a[1]).map(x => x[0]).slice(0, 8);
+    }
+
+    window.openOperatorModal = function () {
+      const inp = document.getElementById("operatorModalInput");
+      const chips = document.getElementById("operatorQuickChips");
+      if (inp) inp.value = getOperatorName();
+      const names = getKnownWorkerNames();
+      if (chips) {
+        chips.innerHTML = names.length > 0
+          ? `<span class="text-[11px] text-slate-400 w-full">최근 등록 작업자 빠른 선택:</span>` + names.map(n => `<button type="button" onclick="document.getElementById('operatorModalInput').value='${esc(n)}'" class="px-2 py-1 rounded-full text-[11px] font-bold bg-slate-100 hover:bg-blue-50 text-slate-700 hover:text-blue-700 border border-slate-200 transition">${esc(n)}</button>`).join("")
+          : "";
+      }
+      document.getElementById("operatorModal").classList.remove("hidden");
+      setTimeout(() => inp?.focus(), 40);
+    };
+    window.closeOperatorModal = function () {
+      document.getElementById("operatorModal").classList.add("hidden");
+    };
+    window.confirmOperatorModal = function () {
+      const val = (document.getElementById("operatorModalInput")?.value || "").trim();
+      setOperatorName(val);
+      closeOperatorModal();
+      showToast(val ? `작업자 이름이 '${val}'(으)로 설정되었습니다.` : "작업자 이름이 해제되었습니다.");
+    };
+    window.saveOperatorFromSettings = function () {
+      const val = (document.getElementById("settingsOperatorInput")?.value || "").trim();
+      setOperatorName(val);
+      showToast(val ? `작업자 이름이 '${val}'(으)로 저장되었습니다.` : "작업자 이름이 해제되었습니다.");
+    };
+    function resolveActorName(fallback = "") {
+      const op = getOperatorName();
+      if (op) return op;
+      const fb = String(fallback || "").trim();
+      if (fb && fb !== "작업예정") return fb;
+      return "미지정";
+    }
+
+    const TRACKED_DIFF_FIELDS = [
+      { key: "workDate", label: "작업일자" },
+      { key: "completedDate", label: "작업완료날짜" },
+      { key: "status", label: "진행상태" },
+      { key: "category", label: "업무 분류" },
+      { key: "title", label: "업무 제목" },
+      { key: "worker", label: "검사 담당자" },
+      { key: "lotNo", label: "관리번호" },
+      { key: "client", label: "고객사" },
+      { key: "vendor", label: "외주업체" },
+      { key: "productName", label: "제품명" },
+      { key: "partNo", label: "품번" },
+      { key: "qtyWork", label: "작업수량", num: true },
+      { key: "qtyDelivered", label: "납품수량", num: true },
+      { key: "qtyStock", label: "재고수량", num: true },
+      { key: "qtyDefect", label: "불량수량", num: true },
+      { key: "stockTransferred", label: "재고이관", bool: true },
+      { key: "reportStatus", label: "성적서" },
+      { key: "coatingDataStatus", label: "코팅데이터" },
+      { key: "packingStatus", label: "포장 여부" },
+      { key: "packer", label: "포장 담당자" },
+      { key: "packingNote", label: "포장 비고" },
+      { key: "photoUpdateStatus", label: "사진 업데이트" },
+      { key: "judgment", label: "판정 결과" },
+      { key: "description", label: "상세내용" },
+      { key: "result", label: "검사 결과" },
+      { key: "remarks", label: "특이사항" },
+      { key: "hadIssue", label: "이슈 이력", bool: true },
+      { key: "issueDate", label: "이슈 발생일" },
+      { key: "issueReason", label: "이슈 사유" },
+      { key: "photoCount", label: "첨부 사진수", num: true }
+    ];
+
+    function normFieldVal(rec, f) {
+      if (!rec) return "";
+      let v = rec[f.key];
+      if (f.key === "qtyWork") v = getEffectiveWorkQty(rec);
+      if (f.key === "photoCount") v = getRecordPhotoCount(rec);
+      if (f.bool) return v ? "예" : "아니오";
+      if (f.num) return (v === undefined || v === null || String(v).trim() === "") ? "" : String(Number(v));
+      return String(v ?? "").trim();
+    }
+    function shortDiffVal(s, maxLen = 80) {
+      const t = String(s ?? "").replace(/\r?\n+/g, " ").trim();
+      if (!t) return "(비어있음)";
+      return t.length > maxLen ? t.slice(0, maxLen) + "…" : t;
+    }
+    function diffRecordFields(beforeRec, afterRec) {
+      const changes = [];
+      for (const f of TRACKED_DIFF_FIELDS) {
+        const bv = normFieldVal(beforeRec, f);
+        const av = normFieldVal(afterRec, f);
+        if (bv !== av) {
+          changes.push({ field: f.key, label: f.label, before: shortDiffVal(bv), after: shortDiffVal(av) });
+        }
+      }
+      const bSub = JSON.stringify((beforeRec?.subItems) || []);
+      const aSub = JSON.stringify((afterRec?.subItems) || []);
+      if (bSub !== aSub) {
+        changes.push({ field: "subItems", label: "세부 품목 수량", before: `${(beforeRec?.subItems || []).length}종`, after: `${(afterRec?.subItems || []).length}종` });
+      }
+      const bFiles = (beforeRec?.files || []).map(x => x.name).join(", ");
+      const aFiles = (afterRec?.files || []).map(x => x.name).join(", ");
+      if (bFiles !== aFiles) {
+        changes.push({ field: "files", label: "첨부 자료", before: shortDiffVal(bFiles, 60), after: shortDiffVal(aFiles, 60) });
+      }
+      return changes;
+    }
+
+    function makeRecordSnapshot(r) {
+      if (!r) return null;
+      return {
+        ...r,
+        photos: [],
+        photoCount: 0,
+        photoBytes: 0,
+        docBytes: 0,
+        files: (r.files || []).map(f => ({ name: f.name || "", size: f.size || "", dataUrl: "", splitStored: false }))
+      };
+    }
+
+    function loadLocalActivityLogs() {
+      try { activityLogs = JSON.parse(localStorage.getItem(ACTIVITY_LOG_KEY)) || []; } catch { activityLogs = []; }
+      activityLogs.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      updateActivityBadges();
+    }
+    function saveLocalActivityLogs() {
+      try { localStorage.setItem(ACTIVITY_LOG_KEY, JSON.stringify(activityLogs.slice(0, 300))); } catch {}
+    }
+
+    function subscribeActivityLogs() {
+      if (!db || activityLogsUnsub) return;
+      try {
+        const q = query(collection(db, "zenops_activity_logs"), orderBy("ts", "desc"), limit(300));
+        activityLogsUnsub = onSnapshot(q, snap => {
+          activityLogsLocalOnly = false;
+          activityLogs = snap.docs.map(d => d.data()).sort((a, b) => (b.ts || 0) - (a.ts || 0));
+          updateActivityBadges();
+          if (currentTab === "activity") renderActivityLog();
+        }, err => {
+          console.warn("최근 작업 로그 클라우드 구독 실패, 로컬 보관 모드로 전환:", err);
+          activityLogsLocalOnly = true;
+          loadLocalActivityLogs();
+          const badge = document.getElementById("activitySyncBadge");
+          if (badge) { badge.textContent = "이 기기 보관"; badge.className = "text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold"; }
+        });
+      } catch {
+        activityLogsLocalOnly = true;
+        loadLocalActivityLogs();
+      }
+    }
+
+    async function writeActivityLog({ action, actionLabel, actor, record, summary = "", changes = [], includeSnapshot = false }) {
+      const now = Date.now();
+      const id = `log_${now}_${Math.random().toString(36).slice(2, 7)}`;
+      const entry = {
+        id,
+        ts: now,
+        date: formatKstYmd(now),
+        action,
+        actionLabel: actionLabel || action,
+        actor: resolveActorName(actor),
+        recordId: record?.id || "",
+        workNo: record?.workNo || "",
+        lotNo: record?.lotNo || "",
+        client: record?.client || "",
+        title: record?.title || "",
+        summary: String(summary || "").slice(0, 240),
+        changes: Array.isArray(changes) ? changes.slice(0, 20) : [],
+        snapshot: includeSnapshot ? makeRecordSnapshot(record) : null
+      };
+      if (db && !activityLogsLocalOnly) {
+        try {
+          await setDoc(doc(db, "zenops_activity_logs", id), entry);
+          return;
+        } catch (err) {
+          console.warn("활동 로그 클라우드 저장 실패, 로컬 저장:", err);
+          activityLogsLocalOnly = true;
+        }
+      }
+      activityLogs.unshift(entry);
+      if (activityLogs.length > 300) activityLogs = activityLogs.slice(0, 300);
+      saveLocalActivityLogs();
+      updateActivityBadges();
+      if (currentTab === "activity") renderActivityLog();
+    }
+
+    function updateActivityBadges() {
+      const todayStr = getTodayKst();
+      const todayCnt = activityLogs.filter(l => l.date === todayStr).length;
+      const badge = document.getElementById("activityTabBadge");
+      if (badge) badge.textContent = todayCnt > 0 ? `오늘 ${todayCnt}` : String(activityLogs.length);
+    }
+
+    function formatRelativeTimeKst(ts) {
+      if (!ts) return "";
+      const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diffSec < 60) return "방금 전";
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}분 전`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr}시간 전`;
+      const diffDay = Math.floor(diffHr / 24);
+      if (diffDay < 7) return `${diffDay}일 전`;
+      return formatKstYmd(ts);
+    }
+
+    function activityActionBadgeHtml(action, label) {
+      const map = {
+        CREATE: "bg-emerald-100 text-emerald-800 border border-emerald-200",
+        REWORK: "bg-indigo-100 text-indigo-800 border border-indigo-200",
+        RESTORE: "bg-emerald-100 text-emerald-800 border border-emerald-200",
+        UPDATE: "bg-blue-100 text-blue-800 border border-blue-200",
+        DELETE: "bg-rose-100 text-rose-800 border border-rose-200",
+        PACK: "bg-teal-50/80 text-teal-800 border border-teal-200",
+        STOCK: "bg-sky-100 text-sky-800 border border-sky-200",
+        CERT: "bg-purple-100 text-purple-800 border border-purple-200",
+        IMPORT: "bg-amber-100 text-amber-800 border border-amber-200"
+      };
+      const cls = map[action] || "bg-slate-100 text-slate-700 border border-slate-200";
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-extrabold whitespace-nowrap ${cls}">${esc(label || action)}</span>`;
+    }
+
+    window.setActivityActionFilter = function (mode) {
+      activityActionFilter = mode;
+      ["ALL", "CREATE_GROUP", "UPDATE", "DELETE", "QUICK"].forEach(k => {
+        const b = document.getElementById(`aaf-${k}`);
+        if (b) b.className = k === mode
+          ? "px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition"
+          : "px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+      });
+      renderActivityLog();
+    };
+    window.setActivityTodayFilter = function () {
+      activityActionFilter = "ALL";
+      const sel = document.getElementById("activityRangeSelect");
+      if (sel) sel.value = "TODAY";
+      setActivityActionFilter("ALL");
+    };
+
+    window.renderActivityLog = function () {
+      const todayStr = getTodayKst();
+      const d7 = getTodayKst(-7);
+      const d30 = getTodayKst(-30);
+
+      document.getElementById("actKpiTotal").textContent = `${activityLogs.length}건`;
+      document.getElementById("actKpiToday").textContent = `${activityLogs.filter(l => l.date === todayStr).length}건`;
+      document.getElementById("actKpiCreate").textContent = `${activityLogs.filter(l => ["CREATE", "REWORK", "RESTORE"].includes(l.action)).length}건`;
+      document.getElementById("actKpiUpdate").textContent = `${activityLogs.filter(l => ["UPDATE", "PACK", "STOCK", "CERT", "IMPORT"].includes(l.action)).length}건`;
+      document.getElementById("actKpiDelete").textContent = `${activityLogs.filter(l => l.action === "DELETE").length}건`;
+
+      const actorSel = document.getElementById("activityActorSelect");
+      if (actorSel) {
+        const prev = actorSel.value;
+        const actors = [...new Set(activityLogs.map(l => l.actor).filter(Boolean))].sort((a, b) => a.localeCompare(b, "ko"));
+        actorSel.innerHTML = `<option value="">전체 작업자</option>` + actors.map(a => `<option value="${esc(a)}" ${a === prev ? "selected" : ""}>${esc(a)}</option>`).join("");
+      }
+
+      const kw = (document.getElementById("activitySearchInput")?.value || "").trim().toLowerCase();
+      const actorFilter = actorSel?.value || "";
+      const range = document.getElementById("activityRangeSelect")?.value || "ALL";
+
+      const filtered = activityLogs.filter(l => {
+        if (activityActionFilter === "CREATE_GROUP" && !["CREATE", "REWORK", "RESTORE"].includes(l.action)) return false;
+        if (activityActionFilter === "UPDATE" && l.action !== "UPDATE") return false;
+        if (activityActionFilter === "UPDATE_GROUP" && !["UPDATE", "PACK", "STOCK", "CERT", "IMPORT"].includes(l.action)) return false;
+        if (activityActionFilter === "DELETE" && l.action !== "DELETE") return false;
+        if (activityActionFilter === "QUICK" && !["PACK", "STOCK", "CERT", "IMPORT"].includes(l.action)) return false;
+        if (actorFilter && l.actor !== actorFilter) return false;
+        if (range === "TODAY" && l.date !== todayStr) return false;
+        if (range === "7D" && (l.date || "") < d7) return false;
+        if (range === "30D" && (l.date || "") < d30) return false;
+        if (kw) {
+          const chTxt = (l.changes || []).map(c => `${c.label} ${c.before} ${c.after}`).join(" ");
+          const hay = `${l.actor} ${l.actionLabel} ${l.workNo} ${l.lotNo} ${l.client} ${l.title} ${l.summary} ${chTxt}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      const listEl = document.getElementById("activityLogList");
+      const emptyEl = document.getElementById("activityEmptyState");
+      if (filtered.length === 0) {
+        listEl.innerHTML = "";
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+      emptyEl.classList.add("hidden");
+
+      const existingIds = new Set(records.map(r => r.id));
+      listEl.innerHTML = filtered.map(l => {
+        const exists = l.recordId && existingIds.has(l.recordId);
+        const canRestore = l.action === "DELETE" && l.snapshot && !exists;
+        const changesHtml = (Array.isArray(l.changes) && l.changes.length > 0)
+          ? `<div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-1.5">${l.changes.map(c => `<div class="text-[11px] bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 flex flex-wrap items-center gap-1 leading-snug"><span class="font-bold text-slate-700">${esc(c.label)}:</span><span class="text-slate-400 line-through break-all">${esc(c.before)}</span><span class="text-slate-400">→</span><span class="font-bold text-slate-900 break-all">${esc(c.after)}</span></div>`).join("")}</div>`
+          : "";
+        return `<div class="bg-white rounded-xl border ${l.action === "DELETE" ? "border-rose-200" : "border-slate-200"} shadow-xs p-3.5 sm:p-4 text-xs">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${activityActionBadgeHtml(l.action, l.actionLabel)}
+                <span class="font-bold text-slate-800">👤 ${esc(l.actor || "미지정")}</span>
+                <span class="text-slate-400">·</span>
+                <span class="font-mono text-[11px] text-slate-500" title="${esc(formatKstYmdHm(l.ts))}">${esc(formatKstYmdHm(l.ts))}</span>
+                <span class="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-slate-100 text-slate-500">${esc(formatRelativeTimeKst(l.ts))}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm">
+                ${l.lotNo ? `<span class="font-extrabold text-indigo-700">${esc(l.lotNo)}</span>` : ""}
+                ${l.client ? `<span class="font-semibold text-slate-600">${esc(l.client)}</span>` : ""}
+                <span class="font-bold text-slate-900 break-words">${esc(l.title || l.workNo || "(제목 없음)")}</span>
+                ${l.workNo ? `<span class="text-[10px] font-mono text-slate-400">${esc(l.workNo)}</span>` : ""}
+              </div>
+              ${l.summary ? `<div class="text-xs text-slate-600 break-words">${esc(l.summary)}</div>` : ""}
+              ${changesHtml}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0 self-start">
+              ${exists ? `<button type="button" onclick="openDetailModal('${esc(l.recordId)}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-blue-50 border border-slate-200 hover:border-blue-200 text-[11px] font-bold text-slate-700 hover:text-blue-700 transition whitespace-nowrap">상세 보기 →</button>` : ""}
+              ${l.action === "DELETE" && l.snapshot ? `<button type="button" onclick="openDeletedSnapshotModal('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-[11px] font-bold text-rose-700 transition whitespace-nowrap">삭제 전 보기</button>` : ""}
+              ${canRestore ? `<button type="button" onclick="restoreDeletedRecordFromLog('${esc(l.id)}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold transition whitespace-nowrap">↩ 복구</button>` : ""}
+              ${l.action === "DELETE" && exists ? `<span class="text-[10px] font-bold px-2 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">복구됨</span>` : ""}
+            </div>
+          </div>
+        </div>`;
+      }).join("");
+    };
+
+    window.openDeletedSnapshotModal = function (logId) {
+      const log = activityLogs.find(l => l.id === logId);
+      if (!log || !log.snapshot) return;
+      const r = log.snapshot;
+      document.getElementById("delSnapSubtitle").textContent = `삭제 시각: ${formatKstYmdHm(log.ts)} · 삭제자: ${log.actor || "미지정"}`;
+      const exists = records.some(x => x.id === r.id);
+      const btn = document.getElementById("delSnapRestoreBtn");
+      if (btn) {
+        btn.dataset.logId = logId;
+        btn.classList.toggle("hidden", exists);
+      }
+      const rows = [
+        ["작업일자 / 완료일", `${r.workDate || "-"} / ${r.completedDate || "-"}`],
+        ["고유번호 / 상태", `${r.workNo || "-"} / ${r.status || "-"}`],
+        ["업무 분류 / 제목", `${normalizeCategory(r.category)} / ${r.title || "-"}`],
+        ["관리번호 / 고객사", `${r.lotNo || "-"} / ${r.client || "-"}`],
+        ["외주업체 / 품번", `${r.vendor || "-"} / ${r.partNo || "-"}`],
+        ["제품명", r.productName || "-"],
+        ["수량 현황", formatQtyInline(r) || "-"],
+        ["검사 / 포장 담당자", `${r.worker || "-"} / ${r.packer || "-"}`],
+        ["성적서 / 코팅", `${r.reportStatus || "-"} / ${r.coatingDataStatus || "-"}`],
+        ["포장 / 사진", `${r.packingStatus || "-"} / ${r.photoUpdateStatus || "-"}`],
+        ["상세내용", r.description || "-"],
+        ["검사 결과", r.result || "-"],
+        ["특이사항", r.remarks || "-"],
+        ["포장 비고", r.packingNote || "-"]
+      ];
+      document.getElementById("delSnapBody").innerHTML = `<div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">${rows.map(([k, v]) => `<div class="grid grid-cols-3 gap-2 px-3 py-2 bg-white"><span class="font-bold text-slate-500">${esc(k)}</span><span class="col-span-2 text-slate-800 whitespace-pre-line break-words">${esc(v)}</span></div>`).join("")}</div>`;
+      document.getElementById("deletedSnapshotModal").classList.remove("hidden");
+      pushModalHistory("deletedSnapshotModal");
+    };
+
+    window.restoreDeletedRecordFromLog = async function (logId) {
+      const log = activityLogs.find(l => l.id === logId);
+      if (!log || !log.snapshot) return;
+      if (records.some(x => x.id === log.snapshot.id)) {
+        showToast("이미 복구되어 목록에 존재하는 업무입니다.");
+        return;
+      }
+      if (!confirm(`[${log.snapshot.title || log.snapshot.lotNo || log.snapshot.workNo}] 삭제된 업무를 복구할까요?\n(텍스트·수량·성적서 정보만 복원되며 첨부 사진/파일은 포함되지 않습니다.)`)) return;
+      const actor = resolveActorName();
+      const restored = {
+        ...log.snapshot,
+        updatedAt: Date.now(),
+        updatedBy: actor,
+        version: (log.snapshot.version || 0) + 1
+      };
+      try {
+        if (db) await setDoc(doc(db, "zenops_quality_records", restored.id), restored);
+        else { records.unshift(restored); localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); renderAll(); }
+        await writeActivityLog({ action: "RESTORE", actionLabel: "삭제 복구", actor, record: restored, summary: `${formatKstYmdHm(log.ts)} 삭제 건 복구` });
+        if (!document.getElementById("deletedSnapshotModal").classList.contains("hidden")) requestCloseModal("deletedSnapshotModal");
+        showToast("삭제된 업무가 목록으로 복구되었습니다.");
+      } catch (err) {
+        alert("복구 오류: " + err.message);
+      }
+    };
+
+    function checkOpenFormConcurrentEdit() {
+      if (isSavingFormRecord) return;
+      const modal = document.getElementById("formModal");
+      if (!modal || modal.classList.contains("hidden")) return;
+      const editId = document.getElementById("editRecordId")?.value || "";
+      const banner = document.getElementById("concurrentEditBanner");
+      const textEl = document.getElementById("concurrentEditBannerText");
+      if (!editId || !banner) return;
+      const latest = records.find(x => x.id === editId);
+      if (!latest) {
+        textEl.textContent = "⚠️ 주의: 이 업무가 다른 사용자에 의해 삭제되었습니다. 저장하면 새 이력으로 다시 생성됩니다.";
+        banner.classList.remove("hidden");
+        return;
+      }
+      if ((latest.updatedAt || 0) > editingBaseUpdatedAt) {
+        textEl.textContent = `⚠️ 주의: ${latest.updatedBy || "다른 사용자"}님이 ${formatKstYmdHm(latest.updatedAt)}에 이 업무를 수정했습니다.`;
+        banner.classList.remove("hidden");
+      }
+    }
+
+    window.reloadLatestIntoForm = async function () {
+      const editId = document.getElementById("editRecordId")?.value || "";
+      const latest = records.find(x => x.id === editId);
+      if (!latest) { showToast("최신 업무를 찾을 수 없습니다(삭제됨)."); return; }
+      if (!confirm("현재 입력 중인 내용을 버리고 최신 저장 내용으로 다시 불러올까요?")) return;
+      requestCloseModal("formModal");
+      setTimeout(() => openFormModal(latest), 60);
+    };
+
+    function openConflictModal(ctx) {
+      pendingConflictCtx = ctx;
+      const { baseRec, serverRec, mineRec, rows } = ctx;
+      document.getElementById("conflictCountBadge").textContent = `변경 ${rows.length}개 · 충돌 ${rows.filter(r => r.isConflict).length}개`;
+      document.getElementById("conflictSubtitle").textContent = `${serverRec.updatedBy || "다른 사용자"}님이 ${formatKstYmdHm(serverRec.updatedAt)}에 먼저 저장했습니다.`;
+      const conflictCnt = rows.filter(r => r.isConflict).length;
+      document.getElementById("conflictInfoBox").innerHTML = conflictCnt > 0
+        ? `같은 항목을 둘 다 다르게 수정한 <strong>충돌 항목이 ${conflictCnt}건</strong> 있습니다. 아래 표에서 각 항목별로 <strong>상대방 값</strong> 또는 <strong>내 값</strong>을 선택한 뒤 <strong>[🔄 선택한 대로 병합 저장]</strong>을 눌러주세요.`
+        : `서로 <strong>다른 항목</strong>만 수정되어 자동 병합이 가능합니다! 내용을 확인한 뒤 <strong>[🔄 선택한 대로 병합 저장]</strong>을 누르면 두 사람의 수정이 모두 보존됩니다.`;
+
+      document.getElementById("conflictDiffBody").innerHTML = rows.map(row => {
+        const rowCls = row.isConflict ? "bg-rose-50/60" : (row.serverChanged ? "bg-sky-50/40" : "");
+        const defaultChoice = row.isConflict ? "mine" : (row.serverChanged ? "server" : "mine");
+        const tag = row.isConflict ? `<span class="inline-block ml-1 text-[10px] font-extrabold px-1 py-0.2 rounded bg-rose-100 text-rose-700">충돌</span>` : (row.serverChanged ? `<span class="inline-block ml-1 text-[10px] font-bold px-1 py-0.2 rounded bg-sky-100 text-sky-800">상대변경</span>` : `<span class="inline-block ml-1 text-[10px] font-bold px-1 py-0.2 rounded bg-emerald-100 text-emerald-800">내변경</span>`);
+        const choiceHtml = row.isConflict
+          ? `<div class="flex flex-col items-start gap-1 text-[11px] font-bold">
+              <label class="inline-flex items-center gap-1 cursor-pointer text-blue-700"><input type="radio" name="cf_${row.key}" value="server" class="text-blue-600" />상대값</label>
+              <label class="inline-flex items-center gap-1 cursor-pointer text-rose-700"><input type="radio" name="cf_${row.key}" value="mine" checked class="text-rose-600" />내 값</label>
+            </div>`
+          : `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${defaultChoice === "server" ? "bg-sky-100 text-sky-800" : "bg-emerald-100 text-emerald-800"}">${defaultChoice === "server" ? "상대값 유지" : "내 값 적용"}</span><input type="hidden" name="cf_${row.key}" value="${defaultChoice}" />`;
+        return `<tr class="${rowCls}">
+          <td class="py-2 px-2.5 font-bold text-slate-800 align-top">${esc(row.label)}${tag}</td>
+          <td class="py-2 px-2.5 text-slate-400 break-words align-top">${esc(shortDiffVal(row.baseVal, 70))}</td>
+          <td class="py-2 px-2.5 ${row.serverChanged ? "font-bold text-blue-800" : "text-slate-500"} break-words align-top">${esc(shortDiffVal(row.serverVal, 70))}</td>
+          <td class="py-2 px-2.5 ${row.mineChanged ? "font-bold text-rose-800" : "text-slate-500"} break-words align-top">${esc(shortDiffVal(row.mineVal, 70))}</td>
+          <td class="py-2 px-2.5 text-center align-top">${choiceHtml}</td>
+        </tr>`;
+      }).join("");
+
+      document.getElementById("conflictModal").classList.remove("hidden");
+    }
+
+    window.cancelConflictModal = function () {
+      document.getElementById("conflictModal").classList.add("hidden");
+      pendingConflictCtx = null;
+    };
+
+    window.resolveConflict = async function (strategy) {
+      const ctx = pendingConflictCtx;
+      if (!ctx) return;
+      document.getElementById("conflictModal").classList.add("hidden");
+      pendingConflictCtx = null;
+
+      if (strategy === "RELOAD_SERVER") {
+        requestCloseModal("formModal");
+        setTimeout(() => openFormModal(ctx.serverRec), 60);
+        showToast("상대방이 저장한 최신 내용을 불러왔습니다.");
+        return;
+      }
+
+      const actor = ctx.actor;
+      let finalPayload;
+      if (strategy === "FORCE_MINE") {
+        finalPayload = { ...ctx.mineRec, updatedAt: Date.now(), updatedBy: actor, version: Math.max(ctx.serverRec.version || 0, ctx.mineRec.version || 0) + 1 };
+      } else {
+        // 3-way merge based on serverRec + selected mine fields
+        finalPayload = { ...ctx.serverRec };
+        for (const row of ctx.rows) {
+          const el = document.querySelector(`input[name="cf_${row.key}"]:checked`) || document.querySelector(`input[name="cf_${row.key}"][type="hidden"]`);
+          const pick = el ? el.value : (row.isConflict ? "mine" : (row.serverChanged ? "server" : "mine"));
+          if (pick === "mine") {
+            finalPayload[row.key] = ctx.mineRec[row.key];
+            if (row.key === "qtyWork") { finalPayload.qtyWorkDone = ""; finalPayload.qtyIncoming = ""; }
+            if (row.key === "stockTransferred") finalPayload.stockTransferredAt = ctx.mineRec.stockTransferredAt;
+          }
+        }
+        if (ctx.mineSubChanged) finalPayload.subItems = ctx.mineRec.subItems;
+        finalPayload.updatedAt = Date.now();
+        finalPayload.updatedBy = actor;
+        finalPayload.version = Math.max(ctx.serverRec.version || 0, ctx.mineRec.version || 0) + 1;
+      }
+
+      await commitFormPayload(finalPayload, {
+        isEdit: true,
+        beforeForLog: ctx.serverRec,
+        fullDocs: ctx.fullDocs,
+        uploadPhotos: tempPhotosChanged || strategy === "FORCE_MINE",
+        uploadDocs: tempDocsChanged || strategy === "FORCE_MINE",
+        summaryPrefix: strategy === "FORCE_MINE" ? "[동시수정 덮어쓰기] " : "[동시수정 병합] "
+      });
+    };
 
     const SHARED_PIN_DOC_REF_PATH = ["zenops_shared_config", "pin_lock"];
     let sharedPinCfg = { enabled: false, pin: "0000" };
@@ -2304,19 +3041,19 @@
       }
       if (chk.checked) {
         const dEl = document.getElementById("fIssueDate");
-        if (dEl && !dEl.value) dEl.value = new Date().toISOString().slice(0, 10);
+        if (dEl && !dEl.value) dEl.value = getTodayKst();
       }
       syncIssueBoxUI();
     };
 
     window.handleStatusChange = v => {
       const el = document.getElementById("fCompletedDate");
-      if (v === "완료" && !el.value) el.value = new Date().toISOString().slice(0, 10);
+      if (v === "완료" && !el.value) el.value = getTodayKst();
       if (v === "보류") {
         const chk = document.getElementById("fHadIssue");
         const dEl = document.getElementById("fIssueDate");
         if (chk) chk.checked = true;
-        if (dEl && !dEl.value) dEl.value = new Date().toISOString().slice(0, 10);
+        if (dEl && !dEl.value) dEl.value = getTodayKst();
       }
       syncIssueBoxUI();
     };
@@ -2574,7 +3311,7 @@
     }
 
     function getFilteredRecords() {
-      const kw = document.getElementById("filterKeyword").value.trim().toLowerCase(), catFilter = document.getElementById("filterCategory").value, titleFilter = document.getElementById("filterTitleType").value, st = document.getElementById("filterStatus").value, photoSt = document.getElementById("filterPhotoStatus").value, wk = document.getElementById("filterWorker").value.trim().toLowerCase(), dateField = document.getElementById("filterDateType").value || "completedDate", dFrom = document.getElementById("filterDateFrom").value, dTo = document.getElementById("filterDateTo").value, todayStr = new Date().toISOString().slice(0, 10);
+      const kw = document.getElementById("filterKeyword").value.trim().toLowerCase(), catFilter = document.getElementById("filterCategory").value, titleFilter = document.getElementById("filterTitleType").value, st = document.getElementById("filterStatus").value, photoSt = document.getElementById("filterPhotoStatus").value, wk = document.getElementById("filterWorker").value.trim().toLowerCase(), dateField = document.getElementById("filterDateType").value || "completedDate", dFrom = document.getElementById("filterDateFrom").value, dTo = document.getElementById("filterDateTo").value, todayStr = getTodayKst();
       const packFilterVals = [...selectedPackingFilters].filter(v => ["포장 완료", "포장 미완료", "해당없음"].includes(v));
       const stockFilterVals = [...selectedPackingFilters].filter(v => ["재고 이관대기", "재고 이관완료"].includes(v));
       return records.filter(r => {
@@ -2971,7 +3708,7 @@
 
     window.renderAll = function () {
       updateStorageUI();
-      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayStr = getTodayKst();
       document.getElementById("statTotal").textContent = records.length;
       document.getElementById("statToday").textContent = records.filter(r => r.workDate === todayStr).length;
       document.getElementById("statProgress").textContent = records.filter(r => r.status === "진행 중").length;
@@ -3078,6 +3815,8 @@
       if (currentTab === "issue") renderIssueDashboard();
       if (currentTab === "trace") renderTrace();
       if (currentTab === "stats") renderStats();
+      if (currentTab === "activity") renderActivityLog();
+      updateActivityBadges();
     };
 
     function statusBadge(st) { return st === "완료" ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800 whitespace-nowrap">완료</span>` : st === "보류" ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800 whitespace-nowrap">보류</span>` : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 whitespace-nowrap">진행 중</span>`; }
@@ -3112,17 +3851,33 @@
         : `[${cur.title}] '재고 이관완료' 체크를 해제할까요?`;
       if (!confirm(msg)) return;
 
-      const updated = {
-        ...cur,
-        stockTransferred: nextState,
-        stockTransferredAt: nextState ? new Date().toISOString().slice(0, 10) : "",
-        updatedAt: Date.now()
-      };
-      records[idx] = updated;
-      renderAll();
+      const actor = resolveActorName(cur.worker);
       try {
+        let base = cur;
+        if (db) {
+          const snap = await getDoc(doc(db, "zenops_quality_records", recordId));
+          if (!snap.exists()) { alert("다른 사용자에 의해 삭제된 업무입니다."); return; }
+          base = snap.data();
+        }
+        const updated = {
+          ...base,
+          stockTransferred: nextState,
+          stockTransferredAt: nextState ? getTodayKst() : "",
+          updatedAt: Date.now(),
+          updatedBy: actor,
+          version: (base.version || 0) + 1
+        };
+        records[idx] = updated;
         if (db) await setDoc(doc(db, "zenops_quality_records", recordId), updated);
-        else localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        else { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); renderAll(); }
+        await writeActivityLog({
+          action: "STOCK",
+          actionLabel: nextState ? "재고 이관완료" : "재고 이관해제",
+          actor,
+          record: updated,
+          summary: `재고 ${stk > 0 ? stk + "ea " : ""}${nextState ? "이관 완료 처리" : "이관 완료 해제"}`,
+          changes: [{ field: "stockTransferred", label: "재고이관", before: base.stockTransferred ? "예" : "아니오", after: nextState ? "예" : "아니오" }]
+        });
         showToast(nextState ? "재고 이관 완료 처리되었습니다." : "재고 이관 체크가 해제되었습니다.");
       } catch (err) {
         alert("이관 상태 저장 오류: " + err.message);
@@ -3131,10 +3886,10 @@
 
     window.switchTab = function (tab) {
       currentTab = tab;
-      ["list", "packing", "calendar", "defect", "issue", "trace", "stats"].forEach(t => {
+      ["list", "packing", "calendar", "defect", "issue", "trace", "stats", "activity"].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`tab-${t}`);
-        btn.className = (t === tab ? "tab-btn flex-1 min-w-[105px] py-2 px-3 rounded-lg text-xs sm:text-sm font-bold bg-slate-900 text-white transition whitespace-nowrap" : "tab-btn flex-1 min-w-[105px] py-2 px-3 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap") + ((t === "packing" || t === "calendar" || t === "issue") ? " flex items-center justify-center gap-1" : "");
+        btn.className = (t === tab ? "tab-btn flex-1 min-w-[100px] py-2 px-2.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-900 text-white transition whitespace-nowrap" : "tab-btn flex-1 min-w-[100px] py-2 px-2.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap") + ((t === "packing" || t === "calendar" || t === "issue" || t === "activity") ? " flex items-center justify-center gap-1" : "");
       });
       if (tab === "packing") renderPackingQueue();
       if (tab === "calendar") renderCalendarView();
@@ -3142,6 +3897,7 @@
       if (tab === "issue") renderIssueDashboard();
       if (tab === "trace") renderTrace();
       if (tab === "stats") renderStats();
+      if (tab === "activity") renderActivityLog();
     };
 
     // ========================================================
@@ -3419,17 +4175,36 @@
       const input = prompt(`[${cur.client || "-"} / ${cur.lotNo || cur.title}]\n포장 완료 처리할까요?\n\n포장 담당자 이름을 입력(또는 확인)해 주세요:`, defaultPacker);
       if (input === null) return;
 
-      const updated = {
-        ...cur,
-        packingStatus: "포장 완료",
-        packer: input.trim() || cur.packer || "",
-        updatedAt: Date.now()
-      };
-      records[idx] = updated;
-      renderAll();
+      const actor = resolveActorName(input.trim() || cur.packer || cur.worker);
       try {
+        let base = cur;
+        if (db) {
+          const snap = await getDoc(doc(db, "zenops_quality_records", recordId));
+          if (!snap.exists()) { alert("다른 사용자에 의해 삭제된 업무입니다."); return; }
+          base = snap.data();
+        }
+        const nextPacker = input.trim() || base.packer || "";
+        const updated = {
+          ...base,
+          packingStatus: "포장 완료",
+          packer: nextPacker,
+          updatedAt: Date.now(),
+          updatedBy: actor,
+          version: (base.version || 0) + 1
+        };
+        records[idx] = updated;
         if (db) await setDoc(doc(db, "zenops_quality_records", recordId), updated);
-        else localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        else { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); renderAll(); }
+        const ch = [{ field: "packingStatus", label: "포장 여부", before: base.packingStatus || "(비어있음)", after: "포장 완료" }];
+        if ((base.packer || "") !== nextPacker) ch.push({ field: "packer", label: "포장 담당자", before: base.packer || "(비어있음)", after: nextPacker });
+        await writeActivityLog({
+          action: "PACK",
+          actionLabel: "포장 완료",
+          actor,
+          record: updated,
+          summary: `포장 예정 탭에서 빠른 포장 완료 처리`,
+          changes: ch
+        });
         showToast("포장 완료 처리되었습니다.");
       } catch (err) {
         alert("포장 상태 저장 오류: " + err.message);
@@ -3444,7 +4219,7 @@
       }
       const totalDeliv = filtered.reduce((s, r) => s + toNum(r.qtyDelivered), 0);
       const lines = [
-        `[ZENOPS 포장 예정 목록 - ${new Date().toISOString().slice(0, 10)}]`,
+        `[ZENOPS 포장 예정 목록 - ${getTodayKst()}]`,
         `총 ${filtered.length}건 / 납품 예정 합계 ${totalDeliv.toLocaleString()}ea`,
         ``
       ];
@@ -3482,7 +4257,7 @@
     };
 
     function getDefectPeriodRecords() {
-      const now = new Date(), ymPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`, d30 = new Date(now.getTime() - 30 * 86400000).toISOString().slice(0, 10), cf = document.getElementById("defectDateFrom").value, ct = document.getElementById("defectDateTo").value;
+      const nowK = getKstParts(), ymPrefix = nowK.ym, d30 = getTodayKst(-30), cf = document.getElementById("defectDateFrom").value, ct = document.getElementById("defectDateTo").value;
       return records.filter(r => defectPeriodMode === "MONTH" ? (r.workDate || "").startsWith(ymPrefix) : defectPeriodMode === "30D" ? (r.workDate || "") >= d30 : defectPeriodMode === "CUSTOM" ? ((!cf || (r.workDate || "") >= cf) && (!ct || (r.workDate || "") <= ct)) : true);
     }
 
@@ -3491,23 +4266,81 @@
       return `<div class="flex items-center gap-2"><div class="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden min-w-[60px]"><div class="h-full ${bc} rounded-full" style="width:${c}%"></div></div><span class="font-extrabold ${tc} w-12 text-right">${rate.toFixed(1)}%</span></div>`;
     }
 
+    function calcLotDefectStats(rootRec, allChildrenMap) {
+      const info = calcRecordDefectInfo(rootRec);
+      const firstBase = info ? info.base : 0;
+      const firstDefect = toNum(rootRec.qtyDefect);
+      const children = allChildrenMap.get(rootRec.id) || [];
+      let reworkWork = 0, reworkPass = 0, reworkDel = 0, reworkStk = 0;
+      children.forEach(c => {
+        const cInfo = calcRecordDefectInfo(c);
+        const cBase = cInfo ? cInfo.base : 0;
+        const cDef = toNum(c.qtyDefect);
+        reworkWork += toNum(getEffectiveWorkQty(c));
+        reworkPass += Math.max(0, cBase - cDef);
+        reworkDel += toNum(c.qtyDelivered);
+        reworkStk += toNum(c.qtyStock);
+      });
+      const recovered = Math.min(firstDefect, reworkPass);
+      const finalDefect = Math.max(0, firstDefect - recovered);
+      return {
+        firstBase,
+        firstWork: toNum(getEffectiveWorkQty(rootRec)),
+        firstDefect,
+        finalDefect,
+        recovered,
+        reworkWork,
+        reworkCount: children.length,
+        totalDel: toNum(rootRec.qtyDelivered) + reworkDel,
+        totalStk: toNum(rootRec.qtyStock) + reworkStk
+      };
+    }
+
     window.renderDefectDashboard = function () {
-      const list = getDefectPeriodRecords();
-      let totalWQ = 0, totalDel = 0, totalStk = 0, totalDef = 0, totalBase = 0;
-      list.forEach(r => { totalWQ += toNum(getEffectiveWorkQty(r)); totalDel += toNum(r.qtyDelivered); totalStk += toNum(r.qtyStock); totalDef += toNum(r.qtyDefect); const info = calcRecordDefectInfo(r); if (info) totalBase += info.base; });
-      document.getElementById("sumWorkQty").textContent = `${totalWQ.toLocaleString()} ea`;
+      const periodList = getDefectPeriodRecords();
+      const allIds = new Set(records.map(r => r.id));
+      const allChildrenMap = new Map();
+      records.forEach(r => {
+        if (r.parentRecordId && allIds.has(r.parentRecordId)) {
+          if (!allChildrenMap.has(r.parentRecordId)) allChildrenMap.set(r.parentRecordId, []);
+          allChildrenMap.get(r.parentRecordId).push(r);
+        }
+      });
+
+      // 기간 내 1차 원본 건만 집계 모수로 사용 (부모가 삭제된 고아 재입고건은 단독 처리)
+      const rootList = periodList.filter(r => !r.parentRecordId || !allIds.has(r.parentRecordId));
+
+      let totalFirstWQ = 0, totalReworkWQ = 0, totalDel = 0, totalStk = 0, totalFirstDef = 0, totalFinalDef = 0, totalRecovered = 0, totalBase = 0;
+      rootList.forEach(r => {
+        const st = calcLotDefectStats(r, allChildrenMap);
+        totalFirstWQ += st.firstWork;
+        totalReworkWQ += st.reworkWork;
+        totalDel += st.totalDel;
+        totalStk += st.totalStk;
+        totalFirstDef += st.firstDefect;
+        totalFinalDef += st.finalDefect;
+        totalRecovered += st.recovered;
+        totalBase += st.firstBase;
+      });
+      const firstAvgRate = totalBase > 0 ? (totalFirstDef / totalBase) * 100 : 0;
+      const finalAvgRate = totalBase > 0 ? (totalFinalDef / totalBase) * 100 : 0;
+
+      document.getElementById("sumWorkQty").textContent = `${totalFirstWQ.toLocaleString()} ea`;
+      document.getElementById("sumReworkQtySub").textContent = `재입고 ${totalReworkWQ.toLocaleString()} ea 별도`;
       document.getElementById("sumDelivered").textContent = `${totalDel.toLocaleString()} ea`;
       document.getElementById("sumStock").textContent = `${totalStk.toLocaleString()} ea`;
-      document.getElementById("sumDefect").textContent = `${totalDef.toLocaleString()} ea`;
-      document.getElementById("sumDefectRate").textContent = `${(totalBase > 0 ? (totalDef / totalBase) * 100 : 0).toFixed(1)}%`;
-      document.getElementById("sumBaseInfo").textContent = `검사·작업 모수 ${totalBase.toLocaleString()} ea`;
+      document.getElementById("sumDefect").textContent = `${totalFirstDef.toLocaleString()} → ${totalFinalDef.toLocaleString()} ea`;
+      document.getElementById("sumRecoveredSub").textContent = `재입고 양품 회수 ${totalRecovered.toLocaleString()} ea`;
+      document.getElementById("sumDefectRate").textContent = `${firstAvgRate.toFixed(1)}%`;
+      document.getElementById("sumBaseInfo").textContent = `1차 모수 ${totalBase.toLocaleString()} ea`;
+      document.getElementById("sumFinalDefectRate").textContent = `${finalAvgRate.toFixed(1)}%`;
+      document.getElementById("sumFinalPassInfo").textContent = `최종 양품률 ${(totalBase > 0 ? Math.max(0, 100 - finalAvgRate) : 100).toFixed(1)}%`;
 
       const vendorMap = {};
-      list.forEach(r => {
+      rootList.forEach(r => {
         if (vendorScopeMode === "INCOMING" && !isIncomingInspectionTitle(r)) return;
-        const wk = toNum(getEffectiveWorkQty(r)), def = toNum(r.qtyDefect);
-        const baseQty = wk > 0 ? wk : toNum(r.qtyDelivered);
-        if (baseQty <= 0 && def <= 0) return;
+        const st = calcLotDefectStats(r, allChildrenMap);
+        if (st.firstBase <= 0 && st.firstDefect <= 0) return;
 
         let vn = (r.vendor || "").trim();
         if (!vn) {
@@ -3518,20 +4351,63 @@
         }
         vn = vn || "(외주업체 미기재)";
 
-        if (!vendorMap[vn]) vendorMap[vn] = { name: vn, count: 0, base: 0, defect: 0 };
-        vendorMap[vn].count += 1; vendorMap[vn].base += Math.max(baseQty, def); vendorMap[vn].defect += def;
+        if (!vendorMap[vn]) vendorMap[vn] = { name: vn, count: 0, reworkCount: 0, base: 0, firstDefect: 0, finalDefect: 0 };
+        vendorMap[vn].count += 1;
+        vendorMap[vn].reworkCount += st.reworkCount;
+        vendorMap[vn].base += st.firstBase;
+        vendorMap[vn].firstDefect += st.firstDefect;
+        vendorMap[vn].finalDefect += st.finalDefect;
       });
-      const vRows = Object.values(vendorMap).map(v => ({ ...v, rate: v.base > 0 ? (v.defect / v.base) * 100 : 0, passRate: v.base > 0 ? Math.max(0, ((v.base - v.defect) / v.base) * 100) : 100 })).sort((a, b) => b.rate - a.rate || b.defect - a.defect || b.base - a.base);
-      document.getElementById("vendorDefectTableBody").innerHTML = vRows.length === 0 ? `<tr><td colspan="7" class="py-8 text-center text-xs text-slate-400">제목에 [수입검사]가 포함된 외주 업체 검사 이력이 없습니다.</td></tr>` : vRows.map((v, i) => `<tr onclick="filterByVendor('${esc(v.name === "(외주업체 미기재)" ? "" : v.name)}')" class="hover:bg-purple-50/50 cursor-pointer transition"><td class="py-3 px-4 font-bold text-slate-500">${i + 1}</td><td class="py-3 px-4 font-extrabold text-slate-900">${esc(v.name)}</td><td class="py-3 px-4 text-right text-slate-600">${v.count}건</td><td class="py-3 px-4 text-right font-bold text-blue-700">${v.base.toLocaleString()} ea</td><td class="py-3 px-4 text-right font-extrabold ${v.defect > 0 ? "text-rose-600" : "text-slate-500"}">${v.defect.toLocaleString()} ea</td><td class="py-3 px-4 text-right font-semibold text-emerald-700">${v.passRate.toFixed(1)}%</td><td class="py-3 px-4">${rateBarHtml(v.rate)}</td></tr>`).join("");
+      const vRows = Object.values(vendorMap).map(v => ({
+        ...v,
+        firstRate: v.base > 0 ? (v.firstDefect / v.base) * 100 : 0,
+        finalRate: v.base > 0 ? (v.finalDefect / v.base) * 100 : 0
+      })).sort((a, b) => b.firstRate - a.firstRate || b.finalRate - a.finalRate || b.firstDefect - a.firstDefect || b.base - a.base);
+
+      document.getElementById("vendorDefectTableBody").innerHTML = vRows.length === 0
+        ? `<tr><td colspan="8" class="py-8 text-center text-xs text-slate-400">제목에 [수입검사]가 포함된 외주 업체 검사 이력이 없습니다.</td></tr>`
+        : vRows.map((v, i) => `<tr onclick="filterByVendor('${esc(v.name === "(외주업체 미기재)" ? "" : v.name)}')" class="hover:bg-purple-50/50 cursor-pointer transition">
+            <td class="py-3 px-3 font-bold text-slate-500">${i + 1}</td>
+            <td class="py-3 px-3 font-extrabold text-slate-900">${esc(v.name)}</td>
+            <td class="py-3 px-3 text-right text-slate-600 whitespace-nowrap">${v.count}건${v.reworkCount > 0 ? ` <span class="text-[11px] text-indigo-700 font-bold">(+${v.reworkCount})</span>` : ""}</td>
+            <td class="py-3 px-3 text-right font-bold text-blue-700 whitespace-nowrap">${v.base.toLocaleString()} ea</td>
+            <td class="py-3 px-3 text-right font-extrabold ${v.firstDefect > 0 ? "text-rose-600" : "text-slate-500"} whitespace-nowrap">${v.firstDefect.toLocaleString()} ea</td>
+            <td class="py-3 px-3 text-right font-extrabold ${v.finalDefect > 0 ? "text-amber-700" : "text-emerald-700"} whitespace-nowrap">${v.finalDefect.toLocaleString()} ea</td>
+            <td class="py-3 px-3">${rateBarHtml(v.firstRate)}</td>
+            <td class="py-3 px-3">${rateBarHtml(v.finalRate)}</td>
+          </tr>`).join("");
+
       const catMap = {};
-      list.forEach(r => {
+      rootList.forEach(r => {
         const cat = normalizeCategory(r.category) || "기타";
-        if (!catMap[cat]) catMap[cat] = { cat, count: 0, wq: 0, del: 0, stk: 0, def: 0, base: 0 };
-        catMap[cat].count += 1; catMap[cat].wq += toNum(getEffectiveWorkQty(r)); catMap[cat].del += toNum(r.qtyDelivered); catMap[cat].stk += toNum(r.qtyStock); catMap[cat].def += toNum(r.qtyDefect);
-        const info = calcRecordDefectInfo(r); if (info) catMap[cat].base += info.base;
+        const st = calcLotDefectStats(r, allChildrenMap);
+        if (!catMap[cat]) catMap[cat] = { cat, count: 0, wq: 0, del: 0, stk: 0, firstDef: 0, finalDef: 0, base: 0 };
+        catMap[cat].count += 1;
+        catMap[cat].wq += st.firstWork;
+        catMap[cat].del += st.totalDel;
+        catMap[cat].stk += st.totalStk;
+        catMap[cat].firstDef += st.firstDefect;
+        catMap[cat].finalDef += st.finalDefect;
+        catMap[cat].base += st.firstBase;
       });
-      const cRows = Object.values(catMap).map(c => ({ ...c, rate: c.base > 0 ? (c.def / c.base) * 100 : 0 })).sort((a, b) => b.count - a.count);
-      document.getElementById("categoryDefectTableBody").innerHTML = cRows.length === 0 ? `<tr><td colspan="7" class="py-8 text-center text-xs text-slate-400">해당 기간에 등록된 업무 데이터가 없습니다.</td></tr>` : cRows.map(c => `<tr class="hover:bg-slate-50"><td class="py-3 px-4 font-bold text-slate-800 whitespace-nowrap">${esc(c.cat)}</td><td class="py-3 px-4 text-right text-slate-600">${c.count}건</td><td class="py-3 px-4 text-right font-bold text-purple-900">${c.wq.toLocaleString()} ea</td><td class="py-3 px-4 text-right font-semibold text-emerald-700">${c.del.toLocaleString()} ea</td><td class="py-3 px-4 text-right font-semibold text-indigo-700">${c.stk.toLocaleString()} ea</td><td class="py-3 px-4 text-right font-extrabold ${c.def > 0 ? "text-rose-600" : "text-slate-500"}">${c.def.toLocaleString()} ea</td><td class="py-3 px-4">${rateBarHtml(c.rate)}</td></tr>`).join("");
+      const cRows = Object.values(catMap).map(c => ({
+        ...c,
+        firstRate: c.base > 0 ? (c.firstDef / c.base) * 100 : 0,
+        finalRate: c.base > 0 ? (c.finalDef / c.base) * 100 : 0
+      })).sort((a, b) => b.count - a.count);
+
+      document.getElementById("categoryDefectTableBody").innerHTML = cRows.length === 0
+        ? `<tr><td colspan="8" class="py-8 text-center text-xs text-slate-400">해당 기간에 등록된 업무 데이터가 없습니다.</td></tr>`
+        : cRows.map(c => `<tr class="hover:bg-slate-50">
+            <td class="py-3 px-3 font-bold text-slate-800 whitespace-nowrap">${esc(c.cat)}</td>
+            <td class="py-3 px-3 text-right text-slate-600">${c.count}건</td>
+            <td class="py-3 px-3 text-right font-bold text-purple-900 whitespace-nowrap">${c.wq.toLocaleString()} ea</td>
+            <td class="py-3 px-3 text-right font-semibold text-emerald-700 whitespace-nowrap">${c.del.toLocaleString()} ea</td>
+            <td class="py-3 px-3 text-right font-semibold text-indigo-700 whitespace-nowrap">${c.stk.toLocaleString()} ea</td>
+            <td class="py-3 px-3 text-right font-extrabold whitespace-nowrap"><span class="${c.firstDef > 0 ? "text-rose-600" : "text-slate-400"}">${c.firstDef.toLocaleString()}</span> <span class="text-slate-400 font-normal">→</span> <span class="${c.finalDef > 0 ? "text-amber-700" : "text-emerald-700"}">${c.finalDef.toLocaleString()} ea</span></td>
+            <td class="py-3 px-3">${rateBarHtml(c.firstRate)}</td>
+            <td class="py-3 px-3">${rateBarHtml(c.finalRate)}</td>
+          </tr>`).join("");
     };
 
     window.filterByVendor = function (vn) { if (!vn) return; document.getElementById("filterKeyword").value = vn; listCurrentPage = 1; switchTab("list"); renderAll(); showToast(`'${vn}' 업체 이력으로 필터링되었습니다.`); };
@@ -3602,7 +4478,7 @@
     };
 
     window.renderIssueDashboard = function () {
-      const currentYearStr = String(new Date().getFullYear());
+      const currentYearStr = String(getKstParts().y);
       const yearSet = new Set([currentYearStr]);
       records.forEach(r => {
         const d = getIssueEffectiveDate(r, issueDateBasis);
@@ -3776,7 +4652,7 @@
     };
 
     window.renderStats = function () {
-      const now = new Date(), currentYm = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      const nowK = getKstParts(), now = new Date(nowK.y, nowK.m0, nowK.day), currentYm = nowK.ym;
       const packDoneCount = records.filter(r => r.packingStatus === "포장 완료").length, packPendingCount = records.filter(r => r.packingStatus === "포장 미완료").length, packNoneCount = Math.max(0, records.length - packDoneCount - packPendingCount);
       const packMonthCount = records.filter(r => r.packingStatus === "포장 완료" && (r.workDate || "").startsWith(currentYm)).length;
       document.getElementById("statsPackDoneTotal").textContent = `${packDoneCount}건`;
@@ -3906,8 +4782,20 @@
 
     window.openFormModal = async function (record = null) {
       document.getElementById("recordForm").reset(); tempPhotos = []; tempDocs = [];
+      tempPhotosChanged = false; tempDocsChanged = false;
       activeParentIdForRework = record ? (record.parentRecordId || "") : "";
+      editingBaseRecord = record ? JSON.parse(JSON.stringify({
+        ...record,
+        photos: [],
+        photoCount: getRecordPhotoCount(record),
+        photoBytes: getRecordPhotoBytes(record),
+        docBytes: getRecordDocBytes(record),
+        files: (record.files || []).map(f => ({ name: f.name || "", size: f.size || "", dataUrl: "", splitStored: Boolean(f.splitStored || f.dataUrl) }))
+      })) : null;
+      editingBaseUpdatedAt = record ? (record.updatedAt || 0) : 0;
+      document.getElementById("concurrentEditBanner")?.classList.add("hidden");
       document.getElementById("reworkBanner").classList.add("hidden");
+      syncOperatorUI();
       resetOrderScanUI(); resetCalendarPasteUI();
 
       if (record) {
@@ -3929,7 +4817,7 @@
         document.getElementById("fIssueDate").value = record.issueDate || (recHasIssue ? (record.workDate || "") : "");
         document.getElementById("fIssueReason").value = record.issueReason || "";
       } else {
-        const today = new Date().toISOString().slice(0, 10), seq = String(records.filter(r => r.workDate === today).length + 1).padStart(3, "0");
+        const today = getTodayKst(), seq = String(records.filter(r => r.workDate === today).length + 1).padStart(3, "0");
         document.getElementById("formModalTitle").textContent = "새 품질 업무 등록"; document.getElementById("editRecordId").value = ""; document.getElementById("fWorkDate").value = today; document.getElementById("fCompletedDate").value = ""; document.getElementById("fWorkNo").value = `Q-${today.replace(/-/g, "")}-${seq}`; document.getElementById("fStatus").value = "진행 중"; document.getElementById("fReportStatus").value = ""; document.getElementById("fCoatingDataStatus").value = ""; document.getElementById("fPackingStatus").value = ""; document.getElementById("fPacker").value = ""; document.getElementById("fPackingNote").value = ""; document.getElementById("fPhotoUpdateStatus").value = ""; document.getElementById("fVendor").value = ""; document.getElementById("fQtyWork").value = ""; document.getElementById("fStockTransferred").checked = false;
         document.getElementById("fHadIssue").checked = false; document.getElementById("fIssueDate").value = ""; document.getElementById("fIssueReason").value = "";
         buildSubItemsRows([]); toggleSubItemsSection(false);
@@ -3940,6 +4828,7 @@
 
     window.handlePhotoSelect = async function (e) {
       const files = Array.from(e.target.files || []);
+      if (files.length > 0) tempPhotosChanged = true;
       for (const f of files) tempPhotos.push(await compressImage(f, 960, 0.7));
       renderAttachmentsPreview(); e.target.value = "";
     };
@@ -3950,6 +4839,7 @@
 
     window.handleDocSelect = async function (e) {
       const files = Array.from(e.target.files || []);
+      if (files.length > 0) tempDocsChanged = true;
       let oversized = [];
 
       for (const f of files) {
@@ -3982,8 +4872,8 @@
       document.getElementById("previewPhotos").innerHTML = tempPhotos.map((src, i) => `<div class="relative w-16 h-16 rounded-lg overflow-hidden border border-slate-300"><img src="${src}" class="w-full h-full object-cover" /><button type="button" onclick="removeTempPhoto(${i})" class="absolute top-0.5 right-0.5 bg-black/70 text-white text-[10px] w-4 h-4 rounded-full">✕</button></div>`).join("");
       document.getElementById("previewDocs").innerHTML = tempDocs.map((d, i) => `<div class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs"><span class="truncate">📎 ${esc(d.name)} <span class="text-slate-400">(${esc(d.size)})</span>${d.dataUrl ? ` <span class="text-[10px] text-emerald-700 font-semibold">· 분할저장 준비</span>` : ` <span class="text-[10px] text-amber-700 font-semibold">· 파일명만 기록</span>`}</span><button type="button" onclick="removeTempDoc(${i})" class="text-rose-600 font-bold ml-2">삭제</button></div>`).join("");
     }
-    window.removeTempPhoto = i => { tempPhotos.splice(i, 1); renderAttachmentsPreview(); };
-    window.removeTempDoc = i => { tempDocs.splice(i, 1); renderAttachmentsPreview(); };
+    window.removeTempPhoto = i => { tempPhotos.splice(i, 1); tempPhotosChanged = true; renderAttachmentsPreview(); };
+    window.removeTempDoc = i => { tempDocs.splice(i, 1); tempDocsChanged = true; renderAttachmentsPreview(); };
 
     async function savePhotosToSubcollection(recordId, photosArr) {
       const photosCol = collection(db, "zenops_quality_records", recordId, "photos"), existingSnap = await getDocs(photosCol);
@@ -4031,10 +4921,10 @@
       btn.textContent = splitStatusParts.length > 0 ? `${splitStatusParts.join(" · ")} 분할 저장 중...` : "저장 중...";
 
       const id = editId || ("rec_" + Date.now()), statusVal = document.getElementById("fStatus").value;
-      let completedDateVal = document.getElementById("fCompletedDate").value; if (statusVal === "완료" && !completedDateVal) completedDateVal = new Date().toISOString().slice(0, 10);
+      let completedDateVal = document.getElementById("fCompletedDate").value; if (statusVal === "완료" && !completedDateVal) completedDateVal = getTodayKst();
       const hadIssueVal = Boolean(document.getElementById("fHadIssue")?.checked) || statusVal === "보류";
       let issueDateVal = (document.getElementById("fIssueDate")?.value || "").trim();
-      if (hadIssueVal && !issueDateVal) issueDateVal = new Date().toISOString().slice(0, 10);
+      if (hadIssueVal && !issueDateVal) issueDateVal = getTodayKst();
       const issueReasonVal = (document.getElementById("fIssueReason")?.value || "").trim();
       const existingParentId = editId ? (records.find(x => x.id === editId)?.parentRecordId || "") : "";
       const parentRecordId = activeParentIdForRework || existingParentId || "";
@@ -4053,11 +4943,74 @@
       }));
       const totalDocBytes = fullDocs.reduce((a, d) => a + getByteLength(d.dataUrl || ""), 0);
 
-      const payload = { id, parentRecordId, workDate: document.getElementById("fWorkDate").value, completedDate: completedDateVal, workNo: document.getElementById("fWorkNo").value, status: statusVal, hadIssue: hadIssueVal, issueDate: hadIssueVal ? issueDateVal : "", issueReason: hadIssueVal ? issueReasonVal : "", category: document.getElementById("fCategory").value, worker: document.getElementById("fWorker").value.trim(), title: document.getElementById("fTitle").value.trim(), lotNo: document.getElementById("fLotNo").value.trim(), client: document.getElementById("fClient").value.trim(), vendor: document.getElementById("fVendor").value.trim(), productName: document.getElementById("fProductName").value.trim(), partNo: document.getElementById("fPartNo").value.trim(), qtyWork, qtyWorkDone, qtyIncoming, qtyDelivered, qtyStock, qtyDefect, subItems, reportStatus, coatingDataStatus, description: document.getElementById("fDescription").value.trim(), judgment: document.getElementById("fJudgment").value, result: document.getElementById("fResult").value.trim(), remarks: document.getElementById("fRemarks").value.trim(), stockTransferred: document.getElementById("fStockTransferred").checked, stockTransferredAt: editId ? (records.find(x => x.id === editId)?.stockTransferredAt || "") : "", certificateData: editId ? (records.find(x => x.id === editId)?.certificateData || null) : null, packingStatus, packer: document.getElementById("fPacker").value.trim(), packingNote: document.getElementById("fPackingNote").value.trim(), photoUpdateStatus, photos: [], photoCount: tempPhotos.length, photoBytes: tempPhotos.reduce((a, s) => a + getByteLength(s), 0), docBytes: totalDocBytes, files: docMetaList, updatedAt: Date.now() };
+      const existingLocal = editId ? records.find(x => x.id === editId) : null;
+      const actor = resolveActorName(document.getElementById("fWorker").value.trim());
+      const nowMs = Date.now();
+      const stockChk = document.getElementById("fStockTransferred").checked;
+      const stockAt = stockChk ? ((existingLocal?.stockTransferredAt) || getTodayKst()) : "";
+
+      const payload = { id, parentRecordId, workDate: document.getElementById("fWorkDate").value, completedDate: completedDateVal, workNo: document.getElementById("fWorkNo").value, status: statusVal, hadIssue: hadIssueVal, issueDate: hadIssueVal ? issueDateVal : "", issueReason: hadIssueVal ? issueReasonVal : "", category: document.getElementById("fCategory").value, worker: document.getElementById("fWorker").value.trim(), title: document.getElementById("fTitle").value.trim(), lotNo: document.getElementById("fLotNo").value.trim(), client: document.getElementById("fClient").value.trim(), vendor: document.getElementById("fVendor").value.trim(), productName: document.getElementById("fProductName").value.trim(), partNo: document.getElementById("fPartNo").value.trim(), qtyWork, qtyWorkDone, qtyIncoming, qtyDelivered, qtyStock, qtyDefect, subItems, reportStatus, coatingDataStatus, description: document.getElementById("fDescription").value.trim(), judgment: document.getElementById("fJudgment").value, result: document.getElementById("fResult").value.trim(), remarks: document.getElementById("fRemarks").value.trim(), stockTransferred: stockChk, stockTransferredAt: stockAt, certificateData: existingLocal?.certificateData || null, packingStatus, packer: document.getElementById("fPacker").value.trim(), packingNote: document.getElementById("fPackingNote").value.trim(), photoUpdateStatus, photos: [], photoCount: tempPhotos.length, photoBytes: tempPhotos.reduce((a, s) => a + getByteLength(s), 0), docBytes: totalDocBytes, files: docMetaList, createdAt: existingLocal?.createdAt || nowMs, createdBy: existingLocal?.createdBy || actor, updatedAt: nowMs, updatedBy: actor, version: (existingLocal?.version || 0) + 1 };
+
+      try {
+        if (editId && db) {
+          btn.textContent = "동시 수정 여부 확인 중...";
+          const serverSnap = await getDoc(doc(db, "zenops_quality_records", editId));
+          if (!serverSnap.exists()) {
+            btn.disabled = false; btn.textContent = "업무 이력 저장";
+            if (!confirm("⚠️ 이 업무가 다른 사용자에 의해 삭제되었습니다.\n현재 입력한 내용으로 새 이력으로 다시 저장할까요?")) return;
+            await commitFormPayload({ ...payload, version: 1 }, { isEdit: false, beforeForLog: null, fullDocs, uploadPhotos: true, uploadDocs: true, summaryPrefix: "[삭제 후 재등록] " });
+            return;
+          }
+          const serverRec = serverSnap.data();
+          if ((serverRec.updatedAt || 0) > editingBaseUpdatedAt && editingBaseRecord) {
+            const rows = [];
+            for (const f of TRACKED_DIFF_FIELDS) {
+              if (f.key === "photoCount") continue;
+              const bv = normFieldVal(editingBaseRecord, f);
+              const sv = normFieldVal(serverRec, f);
+              const mv = normFieldVal(payload, f);
+              const serverChanged = sv !== bv;
+              const mineChanged = mv !== bv;
+              if (serverChanged || mineChanged) {
+                rows.push({ key: f.key, label: f.label, baseVal: bv, serverVal: sv, mineVal: mv, serverChanged, mineChanged, isConflict: serverChanged && mineChanged && sv !== mv });
+              }
+            }
+            const mineSubChanged = JSON.stringify(editingBaseRecord.subItems || []) !== JSON.stringify(payload.subItems || []);
+            if (rows.length > 0 || mineSubChanged) {
+              btn.disabled = false; btn.textContent = "업무 이력 저장";
+              openConflictModal({ baseRec: editingBaseRecord, serverRec, mineRec: payload, rows, mineSubChanged, fullDocs, actor });
+              return;
+            }
+            // No substantive field diff (e.g. only timestamp/certificateData changed on server) -> preserve server certificateData & version
+            payload.certificateData = serverRec.certificateData || null;
+            payload.version = (serverRec.version || 0) + 1;
+          }
+        }
+        await commitFormPayload(payload, { isEdit: Boolean(editId), beforeForLog: editingBaseRecord || existingLocal, fullDocs, uploadPhotos: !editId || tempPhotosChanged, uploadDocs: !editId || tempDocsChanged });
+      } catch (err) {
+        alert("저장 오류: " + err.message);
+        btn.disabled = false; btn.textContent = "업무 이력 저장";
+      }
+    };
+
+    async function commitFormPayload(payload, { isEdit, beforeForLog, fullDocs, uploadPhotos, uploadDocs, summaryPrefix = "" }) {
+      const btn = document.getElementById("submitBtn");
+      isSavingFormRecord = true;
+      btn.disabled = true;
+      btn.textContent = "저장 중...";
+      const id = payload.id;
       try {
         if (db) {
-          await savePhotosToSubcollection(id, tempPhotos);
-          await saveDocsToSubcollection(id, fullDocs);
+          if (uploadPhotos) await savePhotosToSubcollection(id, tempPhotos);
+          else if (beforeForLog) {
+            payload.photoCount = getRecordPhotoCount(beforeForLog);
+            payload.photoBytes = getRecordPhotoBytes(beforeForLog);
+          }
+          if (uploadDocs) await saveDocsToSubcollection(id, fullDocs);
+          else if (beforeForLog && Array.isArray(beforeForLog.files)) {
+            payload.files = beforeForLog.files;
+            payload.docBytes = getRecordDocBytes(beforeForLog);
+          }
           await setDoc(doc(db, "zenops_quality_records", id), payload);
         } else {
           const lp = { ...payload, photos: [...tempPhotos], files: fullDocs }, idx = records.findIndex(r => r.id === id);
@@ -4065,11 +5018,29 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
           renderAll();
         }
-        if (parentRecordId) expandedReworkParents.add(parentRecordId);
+        const changes = isEdit ? diffRecordFields(beforeForLog, payload) : [];
+        const isRework = !isEdit && Boolean(payload.parentRecordId);
+        const action = isEdit ? "UPDATE" : (isRework ? "REWORK" : "CREATE");
+        const actionLabel = isEdit ? "수정" : (isRework ? "재입고 추가" : "신규 등록");
+        const summary = summaryPrefix + (isEdit
+          ? (changes.length > 0 ? `${changes.length}개 항목 변경` : "내용 저장 (변경 항목 없음)")
+          : (isRework ? `추가등록 (${formatQtyInline(payload) || "수량 미입력"})` : `신규 등록 (${formatQtyInline(payload) || "수량 미입력"})`));
+        await writeActivityLog({ action, actionLabel, actor: payload.updatedBy, record: payload, summary, changes });
+
+        if (payload.parentRecordId) expandedReworkParents.add(payload.parentRecordId);
         activeParentIdForRework = "";
-        requestCloseModal("formModal"); showToast(parentRecordId ? "추가등록 이력이 원본 목록 아래에 저장되었습니다." : "업무 이력과 사진이 안전하게 저장되었습니다.");
-      } catch (err) { alert("저장 오류: " + err.message); } finally { btn.disabled = false; btn.textContent = "업무 이력 저장"; }
-    };
+        editingBaseRecord = null;
+        editingBaseUpdatedAt = 0;
+        requestCloseModal("formModal");
+        showToast(isRework ? "추가등록 이력이 원본 목록 아래에 저장되었습니다." : "업무 이력이 안전하게 저장되었습니다.");
+      } catch (err) {
+        alert("저장 오류: " + err.message);
+      } finally {
+        isSavingFormRecord = false;
+        btn.disabled = false;
+        btn.textContent = "업무 이력 저장";
+      }
+    }
 
     window.openDetailModal = async function (id) {
       const r = records.find(item => item.id === id); if (!r) return; selectedRecordId = id;
@@ -4115,7 +5086,13 @@
       const initialPhotosArea = pCnt > 0 ? `<div id="detailPhotosContainer" class="pt-1"><div class="text-xs font-bold text-slate-500 py-4 text-center bg-slate-50 rounded-xl border border-slate-200 animate-pulse">📷 첨부 현장 사진 ${pCnt}장 불러오는 중...</div></div>` : "";
 
       const issueDetailCardHtml = hasIssueHistory(r) ? `<div class="bg-rose-50/70 p-3.5 rounded-xl border border-rose-200 space-y-1.5 text-xs"><div class="flex flex-wrap items-center justify-between gap-2"><span class="font-extrabold text-rose-800">🚨 이슈 발생 이력 (${r.status === "보류" ? "현재 보류 중" : r.status === "완료" ? "이슈 해소 후 완료" : "진행 중 · 이슈 이력"})</span>${r.issueDate ? `<span class="font-mono font-bold text-rose-700">발생일: ${esc(r.issueDate)}</span>` : ""}</div>${r.issueReason ? `<div class="text-rose-950 font-medium whitespace-pre-line break-words leading-relaxed">${esc(r.issueReason)}</div>` : `<div class="text-rose-700/80">기록된 별도 이슈 사유 없음</div>`}</div>` : "";
-      document.getElementById("detailBody").innerHTML = `<div class="flex items-start justify-between gap-2"><h4 class="text-lg font-extrabold text-slate-900 leading-snug break-words">${esc(r.title)}</h4><div class="shrink-0 flex items-center gap-1">${statusBadgeWithIssue(r)}</div></div>${issueDetailCardHtml}${reworkSummaryHtml}${renderQtyCards(r)}${renderDetailSubItemsTable(r)}<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs"><div><span class="text-slate-400 block">작업일자</span><strong class="text-slate-800">${esc(r.workDate)}</strong></div><div><span class="text-slate-400 block">작업완료날짜</span><strong class="${r.completedDate ? "text-emerald-700" : "text-slate-400"}">${esc(r.completedDate || "-")}</strong></div><div><span class="text-slate-400 block">판정 결과</span><strong class="text-purple-800">${esc(r.judgment || "해당없음")}</strong></div><div><span class="text-slate-400 block">검사 / 작업 담당자</span><strong class="text-slate-800">${esc(r.worker)}</strong></div><div><span class="text-slate-400 block">포장 담당자</span><strong class="text-teal-700">${esc(r.packer || "-")}</strong></div><div><span class="text-slate-400 block">포장 여부 (출하)</span>${packBadgeText}</div><div><span class="text-slate-400 block">관리번호 / Lot</span><strong class="text-indigo-700 break-all">${esc(r.lotNo || "-")}</strong></div><div><span class="text-slate-400 block">고객사 (납품처)</span><strong class="text-slate-800 break-words">${esc(r.client || "-")}</strong></div><div><span class="text-slate-400 block">외주(협력)업체명</span><strong class="text-purple-800 break-words">${esc(r.vendor || "-")}</strong></div><div><span class="text-slate-400 block">제품명 (품명)</span><strong class="text-slate-800 break-words">${esc(r.productName || "-")}</strong></div><div><span class="text-slate-400 block">품번 (Part No.)</span><strong class="text-slate-800 break-all">${esc(r.partNo || "-")}</strong></div><div><span class="text-slate-400 block">성적서 유무</span><strong class="text-blue-700">${esc(r.reportStatus || "해당없음")}</strong></div><div><span class="text-slate-400 block">코팅데이터 유무</span><strong class="text-purple-700">${esc(r.coatingDataStatus || "해당없음")}</strong></div><div><span class="text-slate-400 block">사진 업데이트 여부</span>${photoUpdateText}</div></div>${r.description ? `<div><div class="text-xs font-bold text-slate-700 mb-1">작업 및 검사 상세내용</div><div class="bg-white p-3 rounded-xl border border-slate-200 text-slate-800 break-all whitespace-pre-line leading-relaxed">${esc(r.description)}</div></div>` : ""}${r.result ? `<div><div class="text-xs font-bold text-slate-700 mb-1">검사 및 작업 결과</div><div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200 text-emerald-950 font-medium break-all whitespace-pre-line leading-relaxed">${esc(r.result)}</div></div>` : ""}${r.remarks ? `<div><div class="text-xs font-bold text-slate-700 mb-1">특이사항 / 공유 메모</div><div class="bg-amber-50/80 p-3 rounded-xl border border-amber-200 text-amber-950 break-all whitespace-pre-line leading-relaxed">${esc(r.remarks)}</div></div>` : ""}${r.packingNote ? `<div><div class="text-xs font-bold text-teal-900 mb-1">📦 포장 / 출하 비고 (작업자 코멘트)</div><div class="bg-teal-50/80 p-3 rounded-xl border border-teal-200 text-teal-950 break-all whitespace-pre-line leading-relaxed">${esc(r.packingNote)}</div></div>` : ""}${savedCertHtml}${initialPhotosArea}${filesHtml}`;
+      const metaAuditParts = [];
+      if (r.createdAt) metaAuditParts.push(`최초 등록: ${formatKstYmdHm(r.createdAt)}${r.createdBy ? ` (${r.createdBy})` : ""}`);
+      if (r.updatedAt) metaAuditParts.push(`최근 수정: ${formatKstYmdHm(r.updatedAt)}${r.updatedBy ? ` (${r.updatedBy})` : ""}`);
+      const auditMetaHtml = metaAuditParts.length > 0 ? `<div class="text-[11px] text-slate-400 flex flex-wrap items-center gap-x-3 gap-y-0.5">${metaAuditParts.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : "";
+      const recLogs = activityLogs.filter(l => l.recordId === r.id).slice(0, 6);
+      const recLogsHtml = recLogs.length > 0 ? `<div class="bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-1.5 text-xs"><div class="flex items-center justify-between"><span class="font-bold text-slate-700">🕒 이 업무의 최근 변경 이력 (${recLogs.length}건)</span><button type="button" onclick="requestCloseModal('detailModal'); document.getElementById('activitySearchInput').value='${esc(r.lotNo || r.workNo || "")}'; switchTab('activity');" class="text-[11px] font-bold text-blue-700 hover:underline">전체 보기 →</button></div><div class="divide-y divide-slate-200/70">${recLogs.map(l => `<div class="py-1.5 flex flex-wrap items-start justify-between gap-1 text-[11px]"><div class="min-w-0 flex-1">${activityActionBadgeHtml(l.action, l.actionLabel)} <strong class="text-slate-800 ml-1">${esc(l.actor)}</strong> <span class="text-slate-600 ml-1">${esc(l.summary)}</span>${(l.changes && l.changes.length > 0) ? `<div class="text-[10px] text-slate-500 mt-0.5 truncate">${l.changes.map(c => `${c.label}: ${c.before}→${c.after}`).join(" · ")}</div>` : ""}</div><span class="font-mono text-[10px] text-slate-400 shrink-0">${esc(formatKstYmdHm(l.ts))}</span></div>`).join("")}</div></div>` : "";
+      document.getElementById("detailBody").innerHTML = `<div class="flex items-start justify-between gap-2"><h4 class="text-lg font-extrabold text-slate-900 leading-snug break-words">${esc(r.title)}</h4><div class="shrink-0 flex items-center gap-1">${statusBadgeWithIssue(r)}</div></div>${auditMetaHtml}${issueDetailCardHtml}${reworkSummaryHtml}${renderQtyCards(r)}${renderDetailSubItemsTable(r)}<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs"><div><span class="text-slate-400 block">작업일자</span><strong class="text-slate-800">${esc(r.workDate)}</strong></div><div><span class="text-slate-400 block">작업완료날짜</span><strong class="${r.completedDate ? "text-emerald-700" : "text-slate-400"}">${esc(r.completedDate || "-")}</strong></div><div><span class="text-slate-400 block">판정 결과</span><strong class="text-purple-800">${esc(r.judgment || "해당없음")}</strong></div><div><span class="text-slate-400 block">검사 / 작업 담당자</span><strong class="text-slate-800">${esc(r.worker)}</strong></div><div><span class="text-slate-400 block">포장 담당자</span><strong class="text-teal-700">${esc(r.packer || "-")}</strong></div><div><span class="text-slate-400 block">포장 여부 (출하)</span>${packBadgeText}</div><div><span class="text-slate-400 block">관리번호 / Lot</span><strong class="text-indigo-700 break-all">${esc(r.lotNo || "-")}</strong></div><div><span class="text-slate-400 block">고객사 (납품처)</span><strong class="text-slate-800 break-words">${esc(r.client || "-")}</strong></div><div><span class="text-slate-400 block">외주(협력)업체명</span><strong class="text-purple-800 break-words">${esc(r.vendor || "-")}</strong></div><div><span class="text-slate-400 block">제품명 (품명)</span><strong class="text-slate-800 break-words">${esc(r.productName || "-")}</strong></div><div><span class="text-slate-400 block">품번 (Part No.)</span><strong class="text-slate-800 break-all">${esc(r.partNo || "-")}</strong></div><div><span class="text-slate-400 block">성적서 유무</span><strong class="text-blue-700">${esc(r.reportStatus || "해당없음")}</strong></div><div><span class="text-slate-400 block">코팅데이터 유무</span><strong class="text-purple-700">${esc(r.coatingDataStatus || "해당없음")}</strong></div><div><span class="text-slate-400 block">사진 업데이트 여부</span>${photoUpdateText}</div></div>${r.description ? `<div><div class="text-xs font-bold text-slate-700 mb-1">작업 및 검사 상세내용</div><div class="bg-white p-3 rounded-xl border border-slate-200 text-slate-800 break-all whitespace-pre-line leading-relaxed">${esc(r.description)}</div></div>` : ""}${r.result ? `<div><div class="text-xs font-bold text-slate-700 mb-1">검사 및 작업 결과</div><div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200 text-emerald-950 font-medium break-all whitespace-pre-line leading-relaxed">${esc(r.result)}</div></div>` : ""}${r.remarks ? `<div><div class="text-xs font-bold text-slate-700 mb-1">특이사항 / 공유 메모</div><div class="bg-amber-50/80 p-3 rounded-xl border border-amber-200 text-amber-950 break-all whitespace-pre-line leading-relaxed">${esc(r.remarks)}</div></div>` : ""}${r.packingNote ? `<div><div class="text-xs font-bold text-teal-900 mb-1">📦 포장 / 출하 비고 (작업자 코멘트)</div><div class="bg-teal-50/80 p-3 rounded-xl border border-teal-200 text-teal-950 break-all whitespace-pre-line leading-relaxed">${esc(r.packingNote)}</div></div>` : ""}${savedCertHtml}${initialPhotosArea}${filesHtml}${recLogsHtml}`;
       document.getElementById("detailModal").classList.remove("hidden"); pushModalHistory("detailModal");
 
       if (pCnt > 0) {
@@ -4133,12 +5110,24 @@
       const expectedPin = (cfg && String(cfg.pin || "").trim()) || "0000";
       if (document.getElementById("deleteConfirmInput").value.trim() !== expectedPin) { alert("삭제 비밀번호(PIN)가 일치하지 않습니다."); document.getElementById("deleteConfirmInput")?.focus(); return; }
       requestCloseModal("deleteConfirmModal"); if (!selectedRecordId) return;
+      const targetRec = records.find(r => r.id === selectedRecordId);
+      const actor = resolveActorName();
       if (db) {
         try { const snap = await getDocs(collection(db, "zenops_quality_records", selectedRecordId, "photos")); for (const d of snap.docs) await deleteDoc(d.ref); } catch {}
         try { const dSnap = await getDocs(collection(db, "zenops_quality_records", selectedRecordId, "docs")); for (const d of dSnap.docs) await deleteDoc(d.ref); } catch {}
         delete photoCache[selectedRecordId]; delete docCache[selectedRecordId]; await deleteDoc(doc(db, "zenops_quality_records", selectedRecordId));
       } else { records = records.filter(r => r.id !== selectedRecordId); localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); renderAll(); }
-      requestCloseModal("detailModal"); showToast("업무 이력과 첨부 사진이 모두 삭제되었습니다.");
+      if (targetRec) {
+        await writeActivityLog({
+          action: "DELETE",
+          actionLabel: "삭제",
+          actor,
+          record: targetRec,
+          summary: `업무 이력 삭제 (사진 ${getRecordPhotoCount(targetRec)}장 · 자료 ${(targetRec.files || []).length}건 포함)`,
+          includeSnapshot: true
+        });
+      }
+      requestCloseModal("detailModal"); showToast("업무 이력이 삭제되었습니다. (최근 작업 탭에서 텍스트 복구 가능)");
     };
 
     function buildPhotoFilename(r, i) { return `사진${i + 1}.jpg`; }
@@ -4202,7 +5191,7 @@
     window.downloadCurrentLightboxPhoto = async () => { const r = records.find(x => x.id === selectedRecordId); if (lightboxPhotos[lightboxIndex]) await saveFileWithAutoFolder(lightboxPhotos[lightboxIndex], buildPhotoFilename(r, lightboxIndex), r, true); };
     window.closeLightboxBackdrop = e => { if (e.target.id === "lightboxModal") requestCloseModal("lightboxModal"); };
     window.editCurrentRecord = () => { const r = records.find(x => x.id === selectedRecordId); requestCloseModal("detailModal"); if (r) setTimeout(() => openFormModal(r), 50); };
-    window.openSettingsModal = () => { updateStorageUI(); syncAiOcrSettingsUI(); document.getElementById("settingsModal").classList.remove("hidden"); pushModalHistory("settingsModal"); };
+    window.openSettingsModal = () => { updateStorageUI(); syncOperatorUI(); syncAiOcrSettingsUI(); document.getElementById("settingsModal").classList.remove("hidden"); pushModalHistory("settingsModal"); };
     window.openGuideModal = () => {
       document.getElementById("guideModal").classList.remove("hidden");
       const bodyEl = document.getElementById("guideModalBody");
@@ -4285,7 +5274,7 @@
 
     window.setWeeklyRangePreset = function (preset, shouldRender = true) {
       wrPresetMode = preset;
-      const today = new Date();
+      const today = parseLocalYmd(getTodayKst());
       let fromD, toD;
       if (preset === "THIS_WEEK") {
         fromD = getMondayOfWeek(today);
@@ -4307,8 +5296,8 @@
     window.shiftWeeklyRange = function (deltaDays) {
       const fromEl = document.getElementById("wrDateFrom");
       const toEl = document.getElementById("wrDateTo");
-      const f = parseLocalYmd(fromEl.value || formatLocalYmd(new Date()));
-      const t = parseLocalYmd(toEl.value || formatLocalYmd(new Date()));
+      const f = parseLocalYmd(fromEl.value || getTodayKst());
+      const t = parseLocalYmd(toEl.value || getTodayKst());
       f.setDate(f.getDate() + deltaDays);
       t.setDate(t.getDate() + deltaDays);
       fromEl.value = formatLocalYmd(f);
@@ -4717,7 +5706,7 @@
       return {
         dFrom, dTo, dateField, includeRework,
         weekLabel: getKoreanWeekLabel(dFrom, dTo),
-        metaLabel: `보고 기간: ${dFrom || "-"} ~ ${dTo || "-"} | 추출 기준: ${scopeName} · ${statusName} (${dateBasisName}) | 작성일: ${formatLocalYmd(new Date())}`,
+        metaLabel: `보고 기간: ${dFrom || "-"} ~ ${dTo || "-"} | 추출 기준: ${scopeName} · ${statusName} (${dateBasisName}) | 작성일: ${getTodayKst()}`,
         rows,
         summary: { count: rows.length, sumWork, sumDeliv, sumStock, sumDefect, sumBase, totalRate, packedCount }
       };
@@ -5099,14 +6088,14 @@
         return [r.workDate, r.completedDate || "", roundLabel, r.workNo, r.lotNo || "", r.client || "", r.vendor || "", (r.productName || "").replace(/\n/g, " "), r.partNo || "", r.category, r.status, hasIssueHistory(r) ? (r.status === "완료" ? "이슈 후 완료" : r.status === "보류" ? "보류(이슈)" : "이슈이력") : "", r.issueDate || "", (r.issueReason || "").replace(/\n/g, " "), r.worker, r.packingStatus || "해당없음", r.packer || "", (r.packingNote || "").replace(/\n/g, " "), toNum(r.qtyStock) > 0 ? (r.stockTransferred ? "재고 이관완료" : "재고 이관대기") : "재고없음", r.photoUpdateStatus || "해당없음", r.title, getEffectiveWorkQty(r), r.qtyDelivered ?? "", r.qtyStock ?? "", r.qtyDefect ?? "", rs, st, r.reportStatus || "해당없음", r.coatingDataStatus || "해당없음", (r.description || "").replace(/\n/g, " "), r.judgment || "", (r.result || "").replace(/\n/g, " "), (r.remarks || "").replace(/\n/g, " ")].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",");
       });
       const blob = new Blob(["\uFEFF" + [headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" }), a = document.createElement("a");
-      a.href = URL.createObjectURL(blob); a.download = `ZENOPS_품질팀_업무이력_${new Date().toISOString().slice(0, 10)}.csv`; a.click();
+      a.href = URL.createObjectURL(blob); a.download = `ZENOPS_품질팀_업무이력_${getTodayKst()}.csv`; a.click();
     };
 
     window.exportJSON = async function () {
       showToast("백업 파일을 생성하고 있습니다...");
       const full = []; for (const r of records) full.push({ ...r, photos: await loadRecordPhotos(r), files: await loadRecordDocs(r) });
       const blob = new Blob([JSON.stringify(full, null, 2)], { type: "application/json" }), a = document.createElement("a");
-      a.href = URL.createObjectURL(blob); a.download = `ZENOPS_QC_Backup_${new Date().toISOString().slice(0, 10)}.json`; a.click();
+      a.href = URL.createObjectURL(blob); a.download = `ZENOPS_QC_Backup_${getTodayKst()}.json`; a.click();
     };
 
     window.importJSON = function (e) {
@@ -5117,6 +6106,7 @@
           const imp = JSON.parse(ev.target.result); if (!Array.isArray(imp)) throw new Error("배열 형식이 아닙니다.");
           if (db) { for (const it of imp) { const ip = Array.isArray(it.photos) ? it.photos : []; const idocs = Array.isArray(it.files) ? it.files : []; await savePhotosToSubcollection(it.id, ip); await saveDocsToSubcollection(it.id, idocs); await setDoc(doc(db, "zenops_quality_records", it.id), { ...it, photos: [], photoCount: ip.length, photoBytes: ip.reduce((a, s) => a + getByteLength(s), 0), docBytes: idocs.reduce((a, d) => a + getByteLength(d.dataUrl || ""), 0), files: idocs.map(d => ({ name: d.name, size: d.size, dataUrl: "", splitStored: Boolean(d.dataUrl) })) }); } }
           else { records = imp; localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); renderAll(); }
+          await writeActivityLog({ action: "IMPORT", actionLabel: "백업 복원", actor: resolveActorName(), record: { title: `JSON 백업 파일 (${file.name})` }, summary: `총 ${imp.length}건 일괄 복원` });
           alert(`총 ${imp.length}건의 이력과 사진을 복원했습니다.`);
         } catch (err) { alert("백업 파일 읽기 오류: " + err.message); }
       };
@@ -5428,17 +6418,32 @@
       const certData = collectCertDataFromModal();
       const autoReportDone = document.getElementById("cAutoMarkReportDone").checked;
       const cur = records[idx];
-      const updated = {
-        ...cur,
-        certificateData: certData,
-        reportStatus: autoReportDone ? "성적서 완료" : (cur.reportStatus || "성적서 완료"),
-        updatedAt: Date.now()
-      };
-
+      const actor = resolveActorName(cur.worker);
       try {
+        let base = cur;
+        if (db) {
+          const snap = await getDoc(doc(db, "zenops_quality_records", recId));
+          if (snap.exists()) base = snap.data();
+        }
+        const hadCert = Boolean(base.certificateData);
+        const updated = {
+          ...base,
+          certificateData: certData,
+          reportStatus: autoReportDone ? "성적서 완료" : (base.reportStatus || "성적서 완료"),
+          updatedAt: Date.now(),
+          updatedBy: actor,
+          version: (base.version || 0) + 1
+        };
         records[idx] = updated;
         if (db) await setDoc(doc(db, "zenops_quality_records", recId), updated);
         else localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        await writeActivityLog({
+          action: "CERT",
+          actionLabel: hadCert ? "성적서 수정" : "성적서 발행",
+          actor,
+          record: updated,
+          summary: `성적서 번호: ${certData.certNo || "-"}`
+        });
         renderAll();
 
         if (alsoDownload) {
@@ -5698,17 +6703,31 @@
       const statusNotice = cur.reportStatus === "성적서 완료" ? "\n※ [성적서 유무] 상태도 '성적서 미완료'로 변경됩니다." : "";
       if (!confirm(`저장된 성적서 ${certLabel}데이터를 삭제할까요?\n(업무 이력 본문은 그대로 유지되며 성적서 정보만 삭제됩니다.)${statusNotice}`)) return;
 
-      const updated = {
-        ...cur,
-        certificateData: null,
-        reportStatus: cur.reportStatus === "성적서 완료" ? "성적서 미완료" : cur.reportStatus,
-        updatedAt: Date.now()
-      };
-
+      const actor = resolveActorName();
       try {
+        let base = cur;
+        if (db) {
+          const snap = await getDoc(doc(db, "zenops_quality_records", recordId));
+          if (snap.exists()) base = snap.data();
+        }
+        const updated = {
+          ...base,
+          certificateData: null,
+          reportStatus: base.reportStatus === "성적서 완료" ? "성적서 미완료" : base.reportStatus,
+          updatedAt: Date.now(),
+          updatedBy: actor,
+          version: (base.version || 0) + 1
+        };
         records[idx] = updated;
         if (db) await setDoc(doc(db, "zenops_quality_records", recordId), updated);
         else localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        await writeActivityLog({
+          action: "CERT",
+          actionLabel: "성적서 삭제",
+          actor,
+          record: updated,
+          summary: `저장된 성적서 ${certLabel}삭제`
+        });
         renderAll();
 
         if (closeCertModalAfter && !document.getElementById("certModal").classList.contains("hidden")) {
@@ -5732,7 +6751,7 @@
     function renderSavedCertCard(r) {
       const c = r.certificateData;
       if (!c) return "";
-      const savedDateStr = c.savedAt ? c.savedAt.slice(0, 16).replace("T", " ") : "";
+      const savedDateStr = c.savedAt ? formatKstYmdHm(c.savedAt) : "";
       return `<div class="bg-indigo-50/70 p-3.5 rounded-xl border border-indigo-200 space-y-2.5 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-1.5">
@@ -5860,13 +6879,7 @@
         .replace(/[. ]+$/g, "");
     }
 
-    function getTodayCompactStr() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-      return `${y}${m}${d}`;
-    }
+    function getTodayCompactStr() { return getTodayKst().replace(/-/g, ""); }
 
     function buildRecordSubfolderName(r) {
       if (!r) return "기타_업무자료";
@@ -6361,7 +7374,7 @@
 
         if (document.getElementById("fAttachScannedOrderPhoto")?.checked) {
           const photoDataUrl = await compressImage(file, 960, 0.72);
-          tempPhotos.push(photoDataUrl);
+          tempPhotos.push(photoDataUrl); tempPhotosChanged = true;
           renderAttachmentsPreview();
         }
 
