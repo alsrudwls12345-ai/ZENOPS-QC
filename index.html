@@ -381,7 +381,7 @@
         <div class="flex items-baseline gap-2 min-w-0">
           <span class="font-extrabold tracking-wide text-[15px] sm:text-base leading-none whitespace-nowrap">ZENOPS</span>
           <span class="hidden sm:inline text-xs text-white/85 font-medium whitespace-nowrap">품질팀</span>
-          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v43</span>
+          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v44</span>
         </div>
         <div class="flex lg:hidden items-center gap-1.5 shrink-0">
           <button onclick="lockScreenNow()" id="headerLockBtnMobile" class="hidden items-center justify-center px-2 py-1 rounded-[3px] border border-white/30 bg-white/10 hover:bg-white/20 text-xs text-white transition shrink-0" title="화면 잠금">🔒</button>
@@ -512,7 +512,7 @@
           <select id="filterTitleType" onchange="onListFilterChange()" class="dense-input font-semibold">
             <option value="">전체 업무 제목</option>
             <option value="생산 출고품">생산 출고품</option><option value="재고 출고품">재고 출고품</option><option value="조립 출고품">조립 출고품</option><option value="외주 출고품">외주 출고품</option>
-            <option value="수입검사">수입검사</option><option value="자이고 측정건">자이고 측정건</option><option value="분광기 측정건">분광기 측정건</option><option value="현미경 측정건">현미경 측정건</option><option value="제품 분석건">제품 분석건</option><option value="사내 코팅">사내 코팅</option>
+            <option value="수입검사">수입검사</option><option value="자이고 측정건">자이고 측정건</option><option value="분광기 측정건">분광기 측정건</option><option value="현미경 측정건">현미경 측정건</option><option value="제품 분석건">제품 분석건</option><option value="사내 코팅">사내 코팅</option><option value="외주 코팅">외주 코팅</option>
           </select>
           <select id="filterStatus" onchange="onListFilterChange()" class="dense-input"><option value="">전체 진행단계</option><option value="작업예정">작업예정</option><option value="진행중">진행중</option><option value="서류대기">서류대기</option><option value="포장대기">포장대기</option><option value="완료">완료</option><option value="보류">보류</option><option value="ACTIVE_ONLY">미완료 전체</option><option value="ISSUE_ALL">이슈 이력건 전체</option><option value="ISSUE_DONE">이슈 후 완료건</option></select>
           <div id="filterPackingWrap" class="relative" onclick="event.stopPropagation()">
@@ -1283,6 +1283,7 @@
               <span class="w-14 text-[11px] font-bold text-slate-700 shrink-0">검사·코팅</span>
               <button type="button" data-title="수입검사" onclick="toggleQuickTitle('수입검사')" class="title-quick-btn px-2.5 py-1.5 rounded-[3px] text-xs font-semibold border border-[#cbd5e1] bg-white text-slate-800 hover:bg-slate-50 transition whitespace-nowrap">수입검사</button>
               <button type="button" data-title="사내 코팅" onclick="toggleQuickTitle('사내 코팅')" class="title-quick-btn px-2.5 py-1.5 rounded-[3px] text-xs font-semibold border border-[#cbd5e1] bg-white text-slate-800 hover:bg-slate-50 transition whitespace-nowrap">사내 코팅</button>
+              <button type="button" data-title="외주 코팅" onclick="toggleQuickTitle('외주 코팅')" class="title-quick-btn px-2.5 py-1.5 rounded-[3px] text-xs font-semibold border border-[#cbd5e1] bg-white text-slate-800 hover:bg-slate-50 transition whitespace-nowrap">외주 코팅</button>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="w-14 text-[11px] font-bold text-slate-700 shrink-0">측정·분석</span>
@@ -1372,7 +1373,7 @@
               <div class="grid grid-cols-3 gap-1.5" id="reportBtnGroup">
                 <button type="button" data-val="성적서 완료" onclick="selectDocCheck('report', '성적서 완료')" class="doc-check-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">성적서 완료</button>
                 <button type="button" data-val="성적서 미완료" onclick="selectDocCheck('report', '성적서 미완료')" class="doc-check-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">미완료</button>
-                <button type="button" data-val="성적서 없음" onclick="selectDocCheck('report', '성적서 없음')" class="doc-check-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">성적서 없음</button>
+                <button type="button" data-val="성적서 없음" onclick="selectDocCheck('report', '성적서 없음')" class="doc-check-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">해당없음</button>
               </div>
             </div>
             <div>
@@ -1380,7 +1381,7 @@
               <div class="grid grid-cols-3 gap-1.5" id="coatingBtnGroup">
                 <button type="button" data-val="코팅데이터 있음" onclick="selectDocCheck('coating', '코팅데이터 있음')" class="doc-check-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">데이터 있음</button>
                 <button type="button" data-val="코팅데이터 대기" onclick="selectDocCheck('coating', '코팅데이터 대기')" class="doc-check-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">미확보/대기</button>
-                <button type="button" data-val="코팅데이터 없음" onclick="selectDocCheck('coating', '코팅데이터 없음')" class="doc-check-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">데이터 없음</button>
+                <button type="button" data-val="코팅데이터 없음" onclick="selectDocCheck('coating', '코팅데이터 없음')" class="doc-check-btn py-2 px-2 rounded-lg text-xs font-bold border border-slate-300 bg-white text-slate-600 transition">해당없음</button>
               </div>
             </div>
           </div>
@@ -1815,7 +1816,7 @@
           <h4 class="text-sm font-extrabold text-slate-900 border-l-4 border-blue-600 pl-2.5">4. 이슈(보류) 관리 및 운영 주의사항</h4>
           <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1.5 text-xs">
             <div><strong class="text-rose-700">🚨 이슈 이력 자동 기록:</strong> 진행상태를 <strong>[보류]</strong>로 변경하면 이슈 발생 이력·발생일이 자동 체크되며, 추후 <strong>[완료]</strong>로 바꿔도 이력이 유지되어 <strong>[🚨 이슈건 집계]</strong> 탭에 월별·연도별로 누적 집계됩니다. (보류 없이 직접 체크 및 사유 입력도 가능)</div>
-            <div><strong class="text-blue-700">진행단계 자동 이동:</strong> 업무 제목을 고르면 성적서·코팅데이터·포장·사진이 자동 선택됩니다. (출고품·사내 코팅: 모두 미완료 / 수입검사: 성적서 완료·포장 해당없음 / 측정·분석: 없음·해당없음) 다른 것만 누르세요. 서류가 남으면 <strong>서류대기</strong>, 포장이 남으면 <strong>포장대기</strong>, 남은 것이 없으면 <strong>완료</strong>로 자동 이동합니다. 완료됐지만 사진이 남은 건은 상단 <strong>사진정리</strong> 칸에 모입니다.</div>
+            <div><strong class="text-blue-700">진행단계 자동 이동:</strong> 업무 제목을 고르면 성적서·코팅데이터·포장·사진이 자동 선택됩니다. (생산·재고·조립 출고품, 외주 출고품+코팅/수입검사, 분광기 측정건 등 제목별 기본값 자동 선택) 다른 것만 누르세요. 서류가 남으면 <strong>서류대기</strong>, 포장이 남으면 <strong>포장대기</strong>, 남은 것이 없으면 <strong>완료</strong>로 자동 이동합니다. 완료됐지만 사진이 남은 건은 상단 <strong>사진정리</strong> 칸에 모입니다.</div>
             <div><strong class="text-blue-700">🔄 동시 수정 충돌 방지 &amp; 작업자 이름:</strong> 두 명이 같은 건을 동시에 열어 수정하면 저장 시 충돌 비교 창이 열려 자동 병합·선택 저장할 수 있습니다. 상단 <strong>[👤 이름 설정]</strong>에 본인 이름을 1회 등록해 두면 모든 변경 이력에 자동 기록됩니다.</div>
             <div><strong class="text-slate-900">📅 날짜 기준 (한국시간 KST):</strong> 모든 자동 날짜(작업일·완료일·오늘의 업무)는 오전 9시 이전에도 한국시간(UTC+9) 기준으로 정확히 계산됩니다. 메인 목록 날짜 필터 기본값은 <strong>[📅 완료일 기준]</strong>입니다.</div>
             <div><strong class="text-slate-900">📎 첨부파일 용량 기준:</strong> 현장 사진은 자동 압축되어 다중 분할 저장되며, 성적서·도면·데이터 파일은 <strong>단일 700KB 이하</strong>일 때 원본 파일이 분할 저장됩니다. (초과 시 파일명만 기록)</div>
@@ -2183,10 +2184,28 @@
     const DOC_FIELD_IDS = ["fReportStatus", "fCoatingDataStatus", "fPackingStatus", "fPhotoUpdateStatus"];
     const TITLE_TYPE_DEFAULTS = {
       SHIP:     { fReportStatus: "성적서 미완료", fCoatingDataStatus: "코팅데이터 대기", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" }, // 생산·재고·조립·외주 출고품
-      COATING:  { fReportStatus: "성적서 미완료", fCoatingDataStatus: "코팅데이터 대기", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" }, // 사내 코팅
+      COATING:  { fReportStatus: "성적서 미완료", fCoatingDataStatus: "코팅데이터 대기", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" }, // 사내·외주 코팅
       INCOMING: { fReportStatus: "성적서 완료",   fCoatingDataStatus: "코팅데이터 대기", fPackingStatus: "해당없음",    fPhotoUpdateStatus: "사진 미완료" }, // 수입검사
       MEASURE:  { fReportStatus: "성적서 없음",   fCoatingDataStatus: "코팅데이터 없음", fPackingStatus: "해당없음",    fPhotoUpdateStatus: "해당없음" }     // 측정건·분석건
     };
+    // 세부 업무 제목별 기본값 (내부 저장값은 기존 DB 호환을 위해 '성적서 없음'·'코팅데이터 없음' 유지, 화면 표시는 '해당없음')
+    const TITLE_PRESET_DEFAULTS = {
+      "생산 출고품":   { fReportStatus: "성적서 완료",   fCoatingDataStatus: "코팅데이터 없음", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" },
+      "재고 출고품":   { fReportStatus: "성적서 완료",   fCoatingDataStatus: "코팅데이터 없음", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" },
+      "조립 출고품":   { fReportStatus: "성적서 없음",   fCoatingDataStatus: "코팅데이터 있음", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" },
+      "외주 출고품":   { fReportStatus: "성적서 미완료", fCoatingDataStatus: "코팅데이터 대기", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" },
+      "수입검사":      { fReportStatus: "성적서 완료",   fCoatingDataStatus: "코팅데이터 대기", fPackingStatus: "해당없음",    fPhotoUpdateStatus: "사진 미완료" },
+      "사내 코팅":     { fReportStatus: "성적서 미완료", fCoatingDataStatus: "코팅데이터 대기", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" },
+      "외주 코팅":     { fReportStatus: "성적서 미완료", fCoatingDataStatus: "코팅데이터 대기", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" },
+      "분광기 측정건": { fReportStatus: "성적서 없음",   fCoatingDataStatus: "코팅데이터 있음", fPackingStatus: "해당없음",    fPhotoUpdateStatus: "해당없음" },
+      "자이고 측정건": { fReportStatus: "성적서 없음",   fCoatingDataStatus: "코팅데이터 없음", fPackingStatus: "해당없음",    fPhotoUpdateStatus: "해당없음" },
+      "현미경 측정건": { fReportStatus: "성적서 없음",   fCoatingDataStatus: "코팅데이터 없음", fPackingStatus: "해당없음",    fPhotoUpdateStatus: "해당없음" },
+      "제품 분석건":   { fReportStatus: "성적서 없음",   fCoatingDataStatus: "코팅데이터 없음", fPackingStatus: "해당없음",    fPhotoUpdateStatus: "해당없음" }
+    };
+    const TITLE_COMBO_DEFAULTS = [
+      { match: t => t.includes("외주 출고품") && (t.includes("사내 코팅") || t.includes("외주 코팅") || t.includes("수입검사")),
+        defaults: { fReportStatus: "성적서 완료", fCoatingDataStatus: "코팅데이터 있음", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" } }
+    ];
     // 제목을 여러 개 고르면 할 일이 더 남는 쪽(앞쪽 값)을 따름
     const DOC_VALUE_PRIORITY = {
       fReportStatus: ["성적서 미완료", "성적서 완료", "성적서 없음"], fCoatingDataStatus: ["코팅데이터 대기", "코팅데이터 있음", "코팅데이터 없음"],
@@ -2197,14 +2216,21 @@
       if (t.includes("출고품")) out.push("SHIP");
       if (t.includes("수입검사")) out.push("INCOMING");
       if (["자이고 측정건", "분광기 측정건", "현미경 측정건", "제품 분석건"].some(x => t.includes(x))) out.push("MEASURE");
-      if (t.includes("사내 코팅")) out.push("COATING");
+      if (t.includes("사내 코팅") || t.includes("외주 코팅")) out.push("COATING");
       return out;
     }
     function getTitleDefaults(title, planned) {
-      const types = getTitleTypes(title);
-      if (types.length === 0) return { ...PENDING_DEFAULTS };
-      const out = {};
-      DOC_FIELD_IDS.forEach(id => { const vals = types.map(t => TITLE_TYPE_DEFAULTS[t][id]); out[id] = DOC_VALUE_PRIORITY[id].find(v => vals.includes(v)); });
+      const t = String(title || "");
+      const combo = TITLE_COMBO_DEFAULTS.find(c => c.match(t));
+      let out;
+      if (combo) {
+        out = { ...combo.defaults };
+      } else {
+        const matched = Object.keys(TITLE_PRESET_DEFAULTS).filter(k => t.includes(k));
+        if (matched.length === 0) return { ...PENDING_DEFAULTS };
+        out = {};
+        DOC_FIELD_IDS.forEach(id => { const vals = matched.map(k => TITLE_PRESET_DEFAULTS[k][id]); out[id] = DOC_VALUE_PRIORITY[id].find(v => vals.includes(v)); });
+      }
       if (planned && out.fReportStatus === "성적서 완료") out.fReportStatus = "성적서 미완료"; // 아직 검사 전이면 성적서도 미완료
       return out;
     }
@@ -3752,7 +3778,7 @@
       syncIssueBoxUI();
     };
 
-    const TITLE_PRESETS = ["생산 출고품", "재고 출고품", "조립 출고품", "외주 출고품", "수입검사", "자이고 측정건", "분광기 측정건", "현미경 측정건", "제품 분석건", "사내 코팅"];
+    const TITLE_PRESETS = ["생산 출고품", "재고 출고품", "조립 출고품", "외주 출고품", "수입검사", "사내 코팅", "외주 코팅", "자이고 측정건", "분광기 측정건", "현미경 측정건", "제품 분석건"];
     window.toggleQuickTitle = function (preset) {
       const input = document.getElementById("fTitle"), cur = input.value.trim();
       let tokens = cur ? cur.split(/\s*\+\s*/).map(s => s.trim()).filter(Boolean) : [];
