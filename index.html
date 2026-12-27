@@ -381,7 +381,7 @@
         <div class="flex items-baseline gap-2 min-w-0">
           <span class="font-extrabold tracking-wide text-[15px] sm:text-base leading-none whitespace-nowrap">ZENOPS</span>
           <span class="hidden sm:inline text-xs text-white/85 font-medium whitespace-nowrap">품질팀</span>
-          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v46</span>
+          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v48</span>
         </div>
         <div class="flex lg:hidden items-center gap-1.5 shrink-0">
           <button onclick="lockScreenNow()" id="headerLockBtnMobile" class="hidden items-center justify-center px-2 py-1 rounded-[3px] border border-white/30 bg-white/10 hover:bg-white/20 text-xs text-white transition shrink-0" title="화면 잠금">🔒</button>
@@ -471,12 +471,12 @@
           <button type="button" onclick="setDueFilter('OVERDUE')" id="due-OVERDUE" class="due-pill due-pill-btn shrink-0"><span class="due-dot" style="background:#b42313"></span>지연 <span id="dueCntOverdue" class="font-bold">0</span></button>
           <button type="button" onclick="setDueFilter('TODAY')" id="due-TODAY" class="due-pill due-pill-btn shrink-0"><span class="due-dot" style="background:#ea580c"></span>오늘 <span id="dueCntToday" class="font-bold">0</span></button>
           <button type="button" onclick="setDueFilter('SOON')" id="due-SOON" class="due-pill due-pill-btn shrink-0"><span class="due-dot" style="background:#d18a00"></span>임박(3일) <span id="dueCntSoon" class="font-bold">0</span></button>
-          <button type="button" onclick="setDueFilter('SAFE')" id="due-SAFE" class="due-pill due-pill-btn shrink-0"><span class="due-dot" style="background:#2c8a56"></span>여유 <span id="dueCntSafe" class="font-bold">0</span></button>
+          <button type="button" onclick="setDueFilter('SAFE')" id="due-SAFE" class="due-pill due-pill-btn shrink-0"><span class="due-dot" style="background:#2c8a56"></span>예정 <span id="dueCntSafe" class="font-bold">0</span></button>
           <button type="button" onclick="setDueFilter('NONE')" id="due-NONE" class="due-pill due-pill-btn shrink-0"><span class="due-dot" style="background:#94a3b8"></span>납기 미정 <span id="dueCntNone" class="font-bold">0</span></button>
         </div>
         <div class="flex items-center gap-1.5 shrink-0 ml-auto">
           <button type="button" onclick="quickFilter('TODAY')" id="kpi-TODAY" class="kpi-card due-pill-btn">오늘 작업 <span id="statToday" class="font-bold">0</span></button>
-          <button type="button" onclick="toggleGroupByDue()" id="groupByDueBtn" title="목록을 지연 → 오늘 → 임박 → 여유 → 납기 미정 → 완료 그룹으로 분리 표시" class="due-pill-btn">납기별 그룹 보기</button>
+          <button type="button" onclick="toggleGroupByDue()" id="groupByDueBtn" title="목록을 지연 → 오늘 → 임박 → 예정 → 납기 미정 → 완료 그룹으로 분리 표시" class="due-pill-btn">납기별 그룹 보기</button>
         </div>
       </div>
     </section>
@@ -2207,7 +2207,9 @@
         defaults: { fReportStatus: "성적서 완료", fCoatingDataStatus: "코팅데이터 대기", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" } },
       { match: s => s.includes("생산출고품") && s.includes("외주코팅"),
         defaults: { fReportStatus: "성적서 완료", fCoatingDataStatus: "코팅데이터 있음", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" } },
-      { match: s => s.includes("외주출고품") && (s.includes("사내코팅") || s.includes("외주코팅") || s.includes("수입검사")),
+      { match: s => s.includes("외주출고품") && s.includes("사내코팅"),
+        defaults: { fReportStatus: "성적서 완료", fCoatingDataStatus: "코팅데이터 대기", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" } },
+      { match: s => s.includes("외주출고품") && (s.includes("외주코팅") || s.includes("수입검사")),
         defaults: { fReportStatus: "성적서 완료", fCoatingDataStatus: "코팅데이터 있음", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" } }
     ];
     // 신규 등록·작업예정 배정 시 제목별 기본 진행단계 (서류 완료·있음이어도 초기 단계를 서류대기로 시작)
@@ -2302,7 +2304,7 @@
       OVERDUE: { rank: 0, label: "🔴 영업납기 지연 (최우선)", rowCls: "bg-rose-50/90 text-rose-800 border-rose-200", pillCls: "bg-rose-100 text-rose-800 border border-rose-300 font-extrabold" },
       TODAY:   { rank: 1, label: "🟠 오늘 납기 (D-Day)", rowCls: "bg-orange-50/90 text-orange-800 border-orange-200", pillCls: "bg-orange-100 text-orange-800 border border-orange-300 font-extrabold" },
       SOON:    { rank: 2, label: "🟡 납기 임박 (3일 이내)", rowCls: "bg-amber-50/90 text-amber-800 border-amber-200", pillCls: "bg-amber-100 text-amber-800 border border-amber-300 font-bold" },
-      SAFE:    { rank: 3, label: "🟢 납기 여유 (4일 이상)", rowCls: "bg-emerald-50/70 text-emerald-800 border-emerald-200", pillCls: "bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold" },
+      SAFE:    { rank: 3, label: "🟢 납기 예정 (4일 이상)", rowCls: "bg-emerald-50/70 text-emerald-800 border-emerald-200", pillCls: "bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold" },
       NONE:    { rank: 4, label: "⚪ 영업납기 미정 (별도 분리)", rowCls: "bg-slate-100 text-slate-700 border-slate-200", pillCls: "bg-slate-100 text-slate-500 border border-slate-200 font-medium" },
       DONE:    { rank: 5, label: "✅ 완료", rowCls: "bg-slate-50 text-slate-500 border-slate-200", pillCls: "bg-slate-50 text-slate-400 border border-slate-200 font-medium" }
     };
