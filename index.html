@@ -381,7 +381,7 @@
         <div class="flex items-baseline gap-2 min-w-0">
           <span class="font-extrabold tracking-wide text-[15px] sm:text-base leading-none whitespace-nowrap">ZENOPS</span>
           <span class="hidden sm:inline text-xs text-white/85 font-medium whitespace-nowrap">품질팀</span>
-          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v44</span>
+          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v46</span>
         </div>
         <div class="flex lg:hidden items-center gap-1.5 shrink-0">
           <button onclick="lockScreenNow()" id="headerLockBtnMobile" class="hidden items-center justify-center px-2 py-1 rounded-[3px] border border-white/30 bg-white/10 hover:bg-white/20 text-xs text-white transition shrink-0" title="화면 잠금">🔒</button>
@@ -2190,8 +2190,8 @@
     };
     // 세부 업무 제목별 기본값 (내부 저장값은 기존 DB 호환을 위해 '성적서 없음'·'코팅데이터 없음' 유지, 화면 표시는 '해당없음')
     const TITLE_PRESET_DEFAULTS = {
-      "생산 출고품":   { fReportStatus: "성적서 완료",   fCoatingDataStatus: "코팅데이터 없음", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" },
-      "재고 출고품":   { fReportStatus: "성적서 완료",   fCoatingDataStatus: "코팅데이터 없음", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" },
+      "생산 출고품":   { fReportStatus: "성적서 완료",   fCoatingDataStatus: "코팅데이터 대기", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" },
+      "재고 출고품":   { fReportStatus: "성적서 완료",   fCoatingDataStatus: "코팅데이터 대기", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" },
       "조립 출고품":   { fReportStatus: "성적서 없음",   fCoatingDataStatus: "코팅데이터 있음", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" },
       "외주 출고품":   { fReportStatus: "성적서 미완료", fCoatingDataStatus: "코팅데이터 대기", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" },
       "수입검사":      { fReportStatus: "성적서 완료",   fCoatingDataStatus: "코팅데이터 대기", fPackingStatus: "해당없음",    fPhotoUpdateStatus: "사진 미완료" },
@@ -2203,9 +2203,20 @@
       "제품 분석건":   { fReportStatus: "성적서 없음",   fCoatingDataStatus: "코팅데이터 없음", fPackingStatus: "해당없음",    fPhotoUpdateStatus: "해당없음" }
     };
     const TITLE_COMBO_DEFAULTS = [
-      { match: t => t.includes("외주 출고품") && (t.includes("사내 코팅") || t.includes("외주 코팅") || t.includes("수입검사")),
+      { match: s => s.includes("생산출고품") && s.includes("사내코팅"),
+        defaults: { fReportStatus: "성적서 완료", fCoatingDataStatus: "코팅데이터 대기", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" } },
+      { match: s => s.includes("생산출고품") && s.includes("외주코팅"),
+        defaults: { fReportStatus: "성적서 완료", fCoatingDataStatus: "코팅데이터 있음", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" } },
+      { match: s => s.includes("외주출고품") && (s.includes("사내코팅") || s.includes("외주코팅") || s.includes("수입검사")),
         defaults: { fReportStatus: "성적서 완료", fCoatingDataStatus: "코팅데이터 있음", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" } }
     ];
+    // 신규 등록·작업예정 배정 시 제목별 기본 진행단계 (서류 완료·있음이어도 초기 단계를 서류대기로 시작)
+    function getTitleDefaultStage(title) {
+      const s = String(title || "").replace(/\s+/g, "");
+      if (s.includes("재고출고품") || s.includes("생산출고품") || s.includes("조립출고품")) return "서류대기";
+      if (s.includes("외주출고품") && (s.includes("수입검사") || s.includes("사내코팅"))) return "서류대기";
+      return "";
+    }
     // 제목을 여러 개 고르면 할 일이 더 남는 쪽(앞쪽 값)을 따름
     const DOC_VALUE_PRIORITY = {
       fReportStatus: ["성적서 미완료", "성적서 완료", "성적서 없음"], fCoatingDataStatus: ["코팅데이터 대기", "코팅데이터 있음", "코팅데이터 없음"],
@@ -2220,8 +2231,8 @@
       return out;
     }
     function getTitleDefaults(title, planned) {
-      const t = String(title || "");
-      const combo = TITLE_COMBO_DEFAULTS.find(c => c.match(t));
+      const t = String(title || ""), ts = t.replace(/\s+/g, "");
+      const combo = TITLE_COMBO_DEFAULTS.find(c => c.match(ts));
       let out;
       if (combo) {
         out = { ...combo.defaults };
@@ -3717,10 +3728,14 @@
         if (formDocTouched.has(id) || document.getElementById(id).value === d[id]) return;
         setDocFieldValue(id, d[id]); changed.push(id);
       });
-      if (changed.length === 0) return;
-      const key = { fReportStatus: "reportStatus", fCoatingDataStatus: "coatingDataStatus", fPackingStatus: "packingStatus" };
-      if (formStageMode === "edit") changed.forEach(id => { if (key[id]) syncFormStage(key[id]); });
-      else syncFormStage();
+      if (formStageMode === "edit") {
+        if (changed.length === 0) return;
+        const key = { fReportStatus: "reportStatus", fCoatingDataStatus: "coatingDataStatus", fPackingStatus: "packingStatus" };
+        changed.forEach(id => { if (key[id]) syncFormStage(key[id]); });
+      } else {
+        if (changed.length === 0 && formStageMode !== "auto") return;
+        syncFormStage();
+      }
       renderFormStagePreview();
     }
     // 버튼을 눌렀을 때의 값: 자동 선택된 값을 누르면 그대로 확정, 직접 고른 값을 다시 누르면 기본값으로 되돌림
@@ -3734,7 +3749,15 @@
     }
     function readFormStageRec() {
       const g = id => document.getElementById(id).value.trim();
-      return { status: g("fStatus"), worker: g("fWorker"), reportStatus: g("fReportStatus"), coatingDataStatus: g("fCoatingDataStatus"), packingStatus: g("fPackingStatus") };
+      return { status: g("fStatus"), worker: g("fWorker"), title: g("fTitle"), reportStatus: g("fReportStatus"), coatingDataStatus: g("fCoatingDataStatus"), packingStatus: g("fPackingStatus") };
+    }
+    function computeFormStage(rec) {
+      const base = computeAutoStage(rec);
+      if (formPresetOn && base === "포장대기") {
+        const defStage = getTitleDefaultStage(rec.title);
+        if (defStage) return defStage;
+      }
+      return base;
     }
     function setFormStageValue(stage) {
       const sel = document.getElementById("fStatus"), d = document.getElementById("fCompletedDate");
@@ -3742,12 +3765,12 @@
       if (stage !== "완료" && d.dataset.auto && d.value === d.dataset.auto) { d.value = ""; delete d.dataset.auto; }
     }
     function syncFormStage(field) {
-      if (formStageMode === "auto") setFormStageValue(computeAutoStage(readFormStageRec()));
+      if (formStageMode === "auto") setFormStageValue(computeFormStage(readFormStageRec()));
       else if (formStageMode === "edit" && field === "worker") {
         // 작업예정이던 업무에 담당자 이름을 넣으면 남은 항목에 맞는 단계로 이동
         const rec = readFormStageRec();
         if (rec.worker === "작업예정" && rec.status !== "보류") setFormStageValue("작업예정");
-        else if (rec.worker && rec.worker !== "작업예정" && rec.status === "작업예정" && (formPrevWorker === "작업예정" || (editingBaseRecord?.worker || "").trim() === "작업예정")) setFormStageValue(computeAutoStage(rec));
+        else if (rec.worker && rec.worker !== "작업예정" && rec.status === "작업예정" && (formPrevWorker === "작업예정" || (editingBaseRecord?.worker || "").trim() === "작업예정")) setFormStageValue(computeFormStage(rec));
         if (rec.worker) formPrevWorker = rec.worker;
       }
       else if (formStageMode === "edit" && field) setFormStageValue(nextStageAfterField(readFormStageRec(), field));
