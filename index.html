@@ -381,7 +381,7 @@
         <div class="flex items-baseline gap-2 min-w-0">
           <span class="font-extrabold tracking-wide text-[15px] sm:text-base leading-none whitespace-nowrap">ZENOPS</span>
           <span class="hidden sm:inline text-xs text-white/85 font-medium whitespace-nowrap">품질팀</span>
-          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v42</span>
+          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v43</span>
         </div>
         <div class="flex lg:hidden items-center gap-1.5 shrink-0">
           <button onclick="lockScreenNow()" id="headerLockBtnMobile" class="hidden items-center justify-center px-2 py-1 rounded-[3px] border border-white/30 bg-white/10 hover:bg-white/20 text-xs text-white transition shrink-0" title="화면 잠금">🔒</button>
@@ -4737,7 +4737,66 @@
       }
     };
 
+    function formatQuickConfirmTarget(r) {
+      const parts = [r?.lotNo, r?.client, r?.title].map(v => String(v || "").trim()).filter(Boolean);
+      return parts.length > 0 ? parts.join(" · ") : (r?.workNo || "선택한 업무");
+    }
+
+    function buildQuickUpdatePlan(base, field, nextVal, fieldLabel, actor) {
+      const updated = { ...base, [field]: nextVal, updatedAt: Date.now(), updatedBy: actor, version: (base.version || 0) + 1 };
+      const changes = [{
+        field,
+        label: fieldLabel,
+        before: field === "status" ? normalizeStatus(base.status) : (base[field] || "(비어있음)"),
+        after: nextVal
+      }];
+      let issueAutoAdded = false;
+
+      if (field === "status") {
+        if (!isCompletedStatus(nextVal) && isCompletedStatus(base.status) && base.completedDateAuto) {
+          updated.completedDate = ""; updated.completedDateAuto = false;
+          changes.push({ field: "completedDate", label: "작업완료날짜", before: base.completedDate || "(비어있음)", after: "(비어있음)" });
+        }
+        if (isCompletedStatus(nextVal) && !base.completedDate) {
+          updated.completedDate = getTodayKst(); updated.completedDateAuto = true;
+          changes.push({ field: "completedDate", label: "작업완료날짜", before: "(비어있음)", after: updated.completedDate });
+        }
+        if (isHoldStatus(nextVal)) {
+          if (!base.hadIssue) { updated.hadIssue = true; issueAutoAdded = true; }
+          if (!base.issueDate) updated.issueDate = getTodayKst();
+        }
+      } else if (field === "packingStatus" && nextVal === "포장 완료" && !(base.packer || "").trim()) {
+        const op = getOperatorName();
+        if (op) {
+          updated.packer = op;
+          changes.push({ field: "packer", label: "포장 담당자", before: "(비어있음)", after: op });
+        }
+      }
+      let stageMsg = "";
+      if (field !== "status") {
+        markDocTouched(base, updated, field);
+        const sc = applyStageTo(updated, nextStageAfterField(updated, field));
+        if (sc.length) { changes.push(...sc); stageMsg = ` · 단계: ${sc[0].before} → ${sc[0].after}`; }
+      }
+      return { updated, changes, stageMsg, issueAutoAdded };
+    }
+
+    function buildQuickConfirmMessage(cur, field, fieldLabel, shortMap, plan, options = {}) {
+      const lines = plan.changes.map((c, i) => {
+        const b = (c.field === field && shortMap) ? (shortMap[c.before] || c.before) : c.before;
+        const a = (c.field === field && shortMap) ? (shortMap[c.after] || c.after) : c.after;
+        let suffix = "";
+        if (i > 0 && (c.field === "status" || c.field === "completedDate")) suffix = a === "(비어있음)" ? " (자동 해제)" : " (자동)";
+        else if (c.field === "completedDate" && field === "status") suffix = a === "(비어있음)" ? " (자동 해제)" : " (자동)";
+        else if (c.field === "status" && options.isAutoStage) suffix = " (자동 맞춤)";
+        return `• ${c.label}: ${b} → ${a}${suffix}`;
+      });
+      if (plan.issueAutoAdded) lines.push(`• 이슈 이력: 자동 기록 (${plan.updated.issueDate})`);
+      return `[${formatQuickConfirmTarget(cur)}]\n\n${lines.join("\n")}\n\n변경하시겠습니까?`;
+    }
+
     window.cycleQuickField = async function (recordId, field) {
+      closeQuickStatusPopover();
       const cfg = QUICK_FIELD_CYCLES[field];
       if (!cfg) return;
       const cur = records.find(x => x.id === recordId);
@@ -4748,12 +4807,12 @@
       await quickUpdateRecordField(recordId, field, nextVal, cfg.label, cfg.short);
     };
 
-    window.applyQuickStatus = async function (recordId, nextStatus) {
+    window.applyQuickStatus = async function (recordId, nextStatus, options = {}) {
       closeQuickStatusPopover();
       const cur = records.find(x => x.id === recordId);
       if (!cur) return;
       if (normalizeStatus(cur.status) === nextStatus) return;
-      await quickUpdateRecordField(recordId, "status", nextStatus, "진행단계", null);
+      await quickUpdateRecordField(recordId, "status", nextStatus, "진행단계", null, options);
     };
 
     // 서류·포장 상태를 보고 단계를 한 번에 맞춤 (보류를 풀거나 예전 업무를 정리할 때)
@@ -4762,19 +4821,23 @@
       if (!cur) return;
       const next = computeAutoStage(cur);
       if (normalizeStatus(cur.status) === next) { closeQuickStatusPopover(); showToast(`이미 맞는 단계입니다: ${next}`); return; }
-      await applyQuickStatus(recordId, next);
+      await applyQuickStatus(recordId, next, { isAutoStage: true });
     };
 
-    async function quickUpdateRecordField(recordId, field, nextVal, fieldLabel, shortMap) {
+    async function quickUpdateRecordField(recordId, field, nextVal, fieldLabel, shortMap, options = {}) {
       const lockKey = `${recordId}:${field}`;
       if (inFlightQuickUpdates.has(lockKey)) return;
       const idx = records.findIndex(x => x.id === recordId);
       if (idx < 0) return;
 
-      inFlightQuickUpdates.add(lockKey);
       const cur = records[idx];
       const actor = resolveActorName(cur.worker);
       const prevDisplay = field === "status" ? normalizeStatus(cur.status) : (cur[field] || "(비어있음)");
+
+      const previewPlan = buildQuickUpdatePlan(cur, field, nextVal, fieldLabel, actor);
+      if (!confirm(buildQuickConfirmMessage(cur, field, fieldLabel, shortMap, previewPlan, options))) return;
+
+      inFlightQuickUpdates.add(lockKey);
 
       try {
         let base = cur;
@@ -4783,40 +4846,7 @@
           if (!snap.exists()) { alert("다른 사용자에 의해 삭제된 업무입니다."); return; }
           base = snap.data();
         }
-        const updated = { ...base, [field]: nextVal, updatedAt: Date.now(), updatedBy: actor, version: (base.version || 0) + 1 };
-        const changes = [{
-          field,
-          label: fieldLabel,
-          before: field === "status" ? normalizeStatus(base.status) : (base[field] || "(비어있음)"),
-          after: nextVal
-        }];
-
-        if (field === "status") {
-          if (!isCompletedStatus(nextVal) && isCompletedStatus(base.status) && base.completedDateAuto) {
-            updated.completedDate = ""; updated.completedDateAuto = false;
-            changes.push({ field: "completedDate", label: "작업완료날짜", before: base.completedDate || "(비어있음)", after: "(비어있음)" });
-          }
-          if (isCompletedStatus(nextVal) && !base.completedDate) {
-            updated.completedDate = getTodayKst(); updated.completedDateAuto = true;
-            changes.push({ field: "completedDate", label: "작업완료날짜", before: "(비어있음)", after: updated.completedDate });
-          }
-          if (isHoldStatus(nextVal)) {
-            if (!base.hadIssue) updated.hadIssue = true;
-            if (!base.issueDate) updated.issueDate = getTodayKst();
-          }
-        } else if (field === "packingStatus" && nextVal === "포장 완료" && !(base.packer || "").trim()) {
-          const op = getOperatorName();
-          if (op) {
-            updated.packer = op;
-            changes.push({ field: "packer", label: "포장 담당자", before: "(비어있음)", after: op });
-          }
-        }
-        let stageMsg = "";
-        if (field !== "status") {
-          markDocTouched(base, updated, field);
-          const sc = applyStageTo(updated, nextStageAfterField(updated, field));
-          if (sc.length) { changes.push(...sc); stageMsg = ` · 단계: ${sc[0].before} → ${sc[0].after}`; }
-        }
+        const { updated, changes, stageMsg } = buildQuickUpdatePlan(base, field, nextVal, fieldLabel, actor);
 
         const rIdx = records.findIndex(x => x.id === recordId);
         if (rIdx >= 0) records[rIdx] = updated;
@@ -4856,14 +4886,14 @@
     }
 
     window.toggleStockTransfer = async function (recordId) {
+      closeQuickStatusPopover();
       const idx = records.findIndex(x => x.id === recordId);
       if (idx < 0) return;
       const cur = records[idx];
       const stk = toNum(cur.qtyStock);
       const nextState = !cur.stockTransferred;
-      const msg = nextState
-        ? `[${cur.title}] 잔여 재고 ${stk > 0 ? stk + "ea " : ""}재고 이관 완료로 체크할까요?`
-        : `[${cur.title}] '재고 이관완료' 체크를 해제할까요?`;
+      const qtyTxt = stk > 0 ? ` (${stk}ea)` : "";
+      const msg = `[${formatQuickConfirmTarget(cur)}]\n\n• 재고 이관${qtyTxt}: ${nextState ? "대기 → 이관완료" : "이관완료 → 대기 (해제)"}\n\n변경하시겠습니까?`;
       if (!confirm(msg)) return;
 
       const actor = resolveActorName(cur.worker);
