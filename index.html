@@ -381,7 +381,7 @@
         <div class="flex items-baseline gap-2 min-w-0">
           <span class="font-extrabold tracking-wide text-[15px] sm:text-base leading-none whitespace-nowrap">ZENOPS</span>
           <span class="hidden sm:inline text-xs text-white/85 font-medium whitespace-nowrap">품질팀</span>
-          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v48</span>
+          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v49</span>
         </div>
         <div class="flex lg:hidden items-center gap-1.5 shrink-0">
           <button onclick="lockScreenNow()" id="headerLockBtnMobile" class="hidden items-center justify-center px-2 py-1 rounded-[3px] border border-white/30 bg-white/10 hover:bg-white/20 text-xs text-white transition shrink-0" title="화면 잠금">🔒</button>
@@ -755,7 +755,7 @@
         <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
           <div>
             <h2 class="text-[15px] font-extrabold text-slate-900 flex items-center gap-2"><span>구글 캘린더 실시간 출고 · 생산 일정</span><span id="calSyncStatusBadge" class="dense-count-chip dense-count-chip-green">동기화 대기</span></h2>
-            <p class="text-[11.5px] text-slate-500 mt-0.5">향후 6개월(2027년 포함) 일정을 월별 달력 또는 목록형으로 선택해 확인하고 바로 업무 등록할 수 있습니다.</p>
+            <p class="text-[11.5px] text-slate-500 mt-0.5">향후 6개월(2027년 포함) 일정을 월별 달력 또는 목록형으로 확인하고 바로 업무 등록할 수 있으며, 일정 변경 시 관리번호가 일치하는 미완료 업무의 영업납기일이 자동 반영됩니다.</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <div class="dense-seg">
@@ -1224,9 +1224,9 @@
           <div>
             <div class="flex items-center justify-between mb-1">
               <label class="block text-xs font-bold text-[#c2410c]">영업납기일</label>
-              <button type="button" onclick="document.getElementById('fSalesDueDate').value=''" class="text-[10px] font-bold text-slate-400 hover:text-rose-600 transition">미정</button>
+              <button type="button" onclick="clearFormSalesDueDate()" class="text-[10px] font-bold text-slate-400 hover:text-rose-600 transition">미정</button>
             </div>
-            <input type="date" id="fSalesDueDate" class="w-full border border-orange-300 rounded-lg px-2.5 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+            <input type="date" id="fSalesDueDate" oninput="delete this.dataset.manualClear; this.dataset.manualEdit='1'" onchange="delete this.dataset.manualClear; this.dataset.manualEdit='1'" class="w-full border border-orange-300 rounded-lg px-2.5 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
           </div>
           <div class="col-span-2 sm:col-span-1"><label class="block text-xs font-bold text-slate-700 mb-1">작업완료날짜</label><input type="date" id="fCompletedDate" onchange="delete this.dataset.auto" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-xs sm:text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" /></div>
         </div>
@@ -1299,7 +1299,7 @@
         <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-3">
           <div class="text-xs font-bold text-slate-700">제품 및 추적 정보 (관리번호 → 고객사 → 외주업체 → 품명 → 품번)</div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div><label class="block text-[11px] font-bold text-indigo-700 mb-1">1. 관리번호 / Lot No.</label><input type="text" id="fLotNo" oninput="checkDuplicateLotNoLive()" placeholder="예: 5553NO04LA 261456" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-purple-700 focus:outline-none" /><p id="lotDuplicateHint" class="hidden text-[11px] font-bold text-amber-700 mt-1"></p></div>
+            <div><label class="block text-[11px] font-bold text-indigo-700 mb-1">1. 관리번호 / Lot No.</label><input type="text" id="fLotNo" oninput="checkDuplicateLotNoLive()" onblur="autoFillDueDateFromCalendar()" placeholder="예: 5553NO04LA 261456" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-purple-700 focus:outline-none" /><p id="lotDuplicateHint" class="hidden text-[11px] font-bold text-amber-700 mt-1"></p></div>
             <div><label class="block text-[11px] font-bold text-slate-600 mb-1">2. 고객사 (납품처)</label><input type="text" id="fClient" placeholder="예: 인레이저, 인엘씨테크놀러지" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-purple-700 focus:outline-none" /></div>
             <div><label class="block text-[11px] font-bold text-slate-700 mb-1">3. 외주(협력)업체명 <span class="font-normal text-purple-600">· 불량률 집계</span></label><input type="text" id="fVendor" placeholder="예: 프라임광학, 프리시젼" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" /></div>
             <div class="sm:col-span-2">
@@ -2111,7 +2111,10 @@
     let defectPeriodMode = "ALL", vendorScopeMode = "INCOMING", lightboxPhotos = [], lightboxIndex = 0;
     let zoomScale = 1, panX = 0, panY = 0, isDragging = false, dragStartX = 0, dragStartY = 0, initialPinchDist = 0, initialPinchScale = 1, lastTapTime = 0;
     let modalStack = [], isHandlingPopState = false, lastBackPressTime = 0, toastTimer = null;
+    const CAL_AUTO_SYNC_INTERVAL_MS = 180000, CAL_FOCUS_SYNC_COOLDOWN_MS = 60000;
     let calendarEvents = [], calendarNames = [], selectedCalendarFilter = "ALL", calRangeMode = "ALL", selectedCalEvent = null;
+    let calendarEventsLoaded = false, recordsLoaded = false, lastCalendarFetchAt = 0, isFetchingCalendar = false, isSyncingCalendarDue = false;
+    let activeCalendarLink = null;
     let calDisplayMode = "MONTH", calViewYear = _initKst.y, calViewMonth = _initKst.m0, calSelectedDate = _initKst.ymd;
     let expandedReworkParents = new Set(), activeParentIdForRework = "", statsBreakdownMode = "TITLE";
     let selectedReportFilters = new Set(), selectedCoatingFilters = new Set(), selectedPackingFilters = new Set();
@@ -2381,27 +2384,185 @@
       return s.trim();
     }
 
+    function isValidYmd(str) {
+      return /^20\d{2}-\d{2}-\d{2}$/.test(String(str || "").trim());
+    }
+    function normalizeLotKey(raw) {
+      return String(raw || "").trim().toUpperCase().replace(/\s+/g, "");
+    }
+    function escapeRegexStr(str) {
+      return String(str || "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+    function buildCalendarEventIndex(events) {
+      const byId = new Map();
+      const byLot = new Map();
+      const validEvents = [];
+      for (const ev of (events || [])) {
+        if (!ev || !isValidYmd(ev.date)) continue;
+        validEvents.push(ev);
+        if (ev.id) byId.set(String(ev.id), ev);
+        const parsed = parseCalendarEventTitle(ev.title);
+        const lotKey = normalizeLotKey(parsed.lotNo);
+        if (lotKey.length >= 5 && /\d/.test(lotKey)) {
+          if (!byLot.has(lotKey)) byLot.set(lotKey, []);
+          byLot.get(lotKey).push({ ev, parsed });
+        }
+      }
+      return { byId, byLot, validEvents };
+    }
+    function findCalendarEventForRecord(rec, index = null) {
+      if (!rec) return null;
+      const idx = index || buildCalendarEventIndex(calendarEvents);
+      if (rec.calendarEventId && idx.byId.has(String(rec.calendarEventId))) {
+        return idx.byId.get(String(rec.calendarEventId));
+      }
+      const rawLot = String(rec.lotNo || "").trim();
+      const lotKey = normalizeLotKey(rawLot);
+      if (lotKey.length < 5 || !/\d/.test(lotKey)) return null;
+      let candidates = (idx.byLot.get(lotKey) || []).map(x => x.ev);
+      // 괄호 없는 접두어 등으로 parseCalendarEventTitle이 관리번호를 못 잡은 경우, 2토큰 전체 관리번호(예: 5639KDC 261590)만 경계 일치로 보조 탐색
+      if (candidates.length === 0 && /^[A-Z0-9._\-\/]+\s+[0-9]{4,}$/i.test(rawLot)) {
+        const re = new RegExp(`(?:^|[^A-Z0-9])` + escapeRegexStr(rawLot).replace(/\\\s\+|\s+/g, "\\s+") + `(?:$|[^A-Z0-9])`, "i");
+        candidates = idx.validEvents.filter(ev => re.test(String(ev.title || "")));
+      }
+      if (candidates.length === 0) return null;
+      const uniqueDates = [...new Set(candidates.map(e => e.date))];
+      if (uniqueDates.length === 1) {
+        if (rec.calendarName) {
+          const sameCal = candidates.find(e => e.calendar === rec.calendarName);
+          if (sameCal) return sameCal;
+        }
+        return candidates[0];
+      }
+      // 동일 관리번호에 서로 다른 날짜가 여러 개 있으면: 동일 캘린더 → 완료/취소 제외 → 품번 일치 → 가장 최근/늦은 날짜 순으로 결정
+      let pool = candidates;
+      if (rec.calendarName) {
+        const sameCal = pool.filter(e => e.calendar === rec.calendarName);
+        if (sameCal.length > 0) pool = sameCal;
+      }
+      const activePool = pool.filter(e => !/^\s*[\(\[]\s*(?:완료|출고완료|취소)\s*[\)\]]/.test(String(e.title || "")));
+      if (activePool.length > 0) pool = activePool;
+      const pNo = String(rec.partNo || "").trim().toUpperCase();
+      if (pNo.length >= 3) {
+        const partPool = pool.filter(e => String(e.title || "").toUpperCase().includes(pNo));
+        if (partPool.length > 0) pool = partPool;
+      }
+      return pool.slice().sort((a, b) => String(b.date).localeCompare(String(a.date)))[0];
+    }
+
+    async function syncCalendarDueDatesToRecords({ silent = false } = {}) {
+      if (isSyncingCalendarDue || !calendarEventsLoaded || !recordsLoaded || calendarEvents.length === 0) return 0;
+      if (isSavingFormRecord) return 0;
+      isSyncingCalendarDue = true;
+      let updatedCount = 0;
+      try {
+        const formModal = document.getElementById("formModal");
+        const openEditId = (formModal && !formModal.classList.contains("hidden")) ? (document.getElementById("editRecordId")?.value || "") : "";
+        const calIdx = buildCalendarEventIndex(calendarEvents);
+        const snapshotList = records.slice();
+
+        for (const r of snapshotList) {
+          if (!r || !r.id || r.id === openEditId) continue;
+          if (isCompletedStatus(r.status)) continue;
+          const ev = findCalendarEventForRecord(r, calIdx);
+          if (!ev || !isValidYmd(ev.date)) continue;
+          const targetDate = ev.date;
+          const curDue = String(r.salesDueDate || "").trim();
+          const lastSynced = String(r.calendarSyncedDueDate || "").trim();
+          // 이미 동일 날짜이거나, 사용자가 같은 캘린더 날짜를 보고 수동으로 다른 날짜/미정으로 수정한 경우 덮어쓰지 않음
+          if (curDue === targetDate || (lastSynced && lastSynced === targetDate)) continue;
+
+          try {
+            let base = r;
+            if (db) {
+              const snap = await getDoc(doc(db, "zenops_quality_records", r.id));
+              if (!snap.exists()) continue;
+              base = snap.data();
+              if (isCompletedStatus(base.status)) continue;
+              const srvDue = String(base.salesDueDate || "").trim();
+              const srvSynced = String(base.calendarSyncedDueDate || "").trim();
+              if (srvDue === targetDate || (srvSynced && srvSynced === targetDate)) {
+                const li = records.findIndex(x => x.id === r.id);
+                if (li >= 0) records[li] = base;
+                continue;
+              }
+            }
+            const beforeDue = String(base.salesDueDate || "").trim() || "(비어있음)";
+            const updated = {
+              ...base,
+              salesDueDate: targetDate,
+              calendarEventId: ev.id || base.calendarEventId || "",
+              calendarName: ev.calendar || base.calendarName || "",
+              calendarSyncedDueDate: targetDate,
+              updatedAt: Date.now(),
+              updatedBy: "캘린더 자동연동",
+              version: (base.version || 0) + 1
+            };
+            const li = records.findIndex(x => x.id === r.id);
+            if (li >= 0) records[li] = updated;
+            if (db) {
+              await setDoc(doc(db, "zenops_quality_records", r.id), updated);
+            }
+            await writeActivityLog({
+              action: "UPDATE",
+              actionLabel: "납기 자동동기화",
+              actor: "캘린더 자동연동",
+              record: updated,
+              summary: `캘린더(${ev.calendar || "일정"}) 변경 반영: 영업납기 ${beforeDue} → ${targetDate}`,
+              changes: [{ field: "salesDueDate", label: "영업납기일", before: beforeDue, after: targetDate }],
+              customId: `log_calsync_${r.id}_${targetDate}`
+            });
+            updatedCount += 1;
+          } catch (recErr) {
+            console.warn("영업납기 자동동기화 개별 건 오류:", r.id, recErr);
+          }
+        }
+        if (updatedCount > 0) {
+          if (!db) localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+          renderAll();
+          if (!silent) showToast(`캘린더 일정 변경 반영: 영업납기일 ${updatedCount}건 자동 업데이트`);
+        }
+      } finally {
+        isSyncingCalendarDue = false;
+      }
+      return updatedCount;
+    }
+
     window.fetchGoogleCalendarEvents = async function (manual = false) {
+      if (isFetchingCalendar) return 0;
+      isFetchingCalendar = true;
       const badge = document.getElementById("calSyncStatusBadge"), btn = document.getElementById("calRefreshBtn");
       if (badge) { badge.textContent = "불러오는 중..."; badge.className = "text-[11px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold"; }
       if (btn) btn.disabled = true;
+      let syncedCount = 0;
       try {
         const res = await fetch(`${CALENDAR_SCRIPT_URL}?before=7&after=185`);
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         calendarEvents = Array.isArray(data.events) ? data.events : [];
         calendarNames = Array.isArray(data.calendars) ? data.calendars : [];
+        calendarEventsLoaded = true;
+        lastCalendarFetchAt = Date.now();
         const todayStr = getTodayKst(), todayCount = calendarEvents.filter(e => e.date === todayStr).length;
         const tabBadge = document.getElementById("calTabBadge");
         if (tabBadge) tabBadge.textContent = todayCount > 0 ? `오늘 ${todayCount}` : `${calendarEvents.length}`;
         if (badge) { badge.textContent = `연동 완료 (${calendarEvents.length}건)`; badge.className = "text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold"; }
         document.getElementById("calLastUpdatedText").textContent = `최근 동기화: ${getKstParts().hm}`;
         renderCalendarView();
-        if (manual) showToast(`구글 캘린더 최신 일정 ${calendarEvents.length}건을 불러왔습니다.`);
+        syncedCount = await syncCalendarDueDatesToRecords({ silent: manual });
+        if (manual) {
+          showToast(syncedCount > 0
+            ? `구글 캘린더 일정 ${calendarEvents.length}건 동기화 · 영업납기 ${syncedCount}건 자동 반영`
+            : `구글 캘린더 최신 일정 ${calendarEvents.length}건을 불러왔습니다.`);
+        }
       } catch {
         if (badge) { badge.textContent = "연결 확인 필요"; badge.className = "text-[11px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold"; }
         document.getElementById("calendarTimelineList").innerHTML = `<div class="bg-white p-8 rounded-xl border border-rose-200 text-center space-y-2"><div class="text-2xl">⚠️</div><p class="text-sm font-bold text-slate-800">캘린더 일정을 불러오지 못했습니다.</p><p class="text-xs text-slate-500">네트워크 연결을 확인하거나 우측 상단 [새로고침] 버튼을 다시 눌러주세요.</p></div>`;
-      } finally { if (btn) btn.disabled = false; }
+      } finally {
+        isFetchingCalendar = false;
+        if (btn) btn.disabled = false;
+      }
+      return syncedCount;
     };
 
     window.setCalDisplayMode = function (mode) {
@@ -2612,18 +2773,21 @@
       // 여러 줄 붙여넣기 시 구글 캘린더 메타정보(날짜/만든 사람/바쁨/이메일 등) 이전 제목 줄만 추출
       const rawLines = String(rawTitle || "").replace(/\r/g, "").split("\n").map(l => l.trim()).filter(Boolean);
       const titleLines = [];
+      let eventDate = "";
+      let collectingTitle = true;
       for (const line of rawLines) {
+        const isDateLine = /^\d{4}\s*년\s*\d{1,2}\s*월/.test(line) || /^\d{1,2}\s*월\s*\d{1,2}\s*일/.test(line);
+        if (isDateLine && !eventDate) eventDate = parseFlexibleYmd(line);
         if (
-          /^\d{4}\s*년\s*\d{1,2}\s*월/.test(line) ||
-          /^\d{1,2}\s*월\s*\d{1,2}\s*일/.test(line) ||
+          isDateLine ||
           /^(?:만든\s*사람|주최자|참석자|위치|장소|알림|설명|메모|바쁨|한가함|공개|비공개|기본\s*공개|수정|생성|내\s*캘린더)\s*[:：]?/i.test(line) ||
           /^[\w.+-]+@[\w-]+\.[\w.-]+$/.test(line) ||
           /^https?:\/\//i.test(line)
         ) {
-          if (titleLines.length > 0) break;
+          if (titleLines.length > 0) collectingTitle = false;
           continue;
         }
-        titleLines.push(line);
+        if (collectingTitle) titleLines.push(line);
       }
 
       let text = titleLines.join(" ").replace(/\s+/g, " ").trim();
@@ -2718,7 +2882,7 @@
           }
         }
       }
-      return { prefixTag, lotNo, client, productName, partNo, qty };
+      return { prefixTag, lotNo, client, productName, partNo, qty, eventDate };
     }
 
     function resetCalendarPasteUI() {
@@ -2774,6 +2938,18 @@
         document.getElementById("fQtyDelivered").value = parsed.qty;
         filled.push(`납품수량: ${parsed.qty}ea`);
       }
+      const matchedPasteEv = parsed.lotNo ? findCalendarEventForRecord({ lotNo: parsed.lotNo, partNo: parsed.partNo }) : null;
+      const pasteDue = matchedPasteEv?.date || parsed.eventDate || "";
+      if (isValidYmd(pasteDue)) {
+        const dueEl = document.getElementById("fSalesDueDate");
+        if (dueEl) {
+          dueEl.value = pasteDue;
+          delete dueEl.dataset.manualClear;
+          delete dueEl.dataset.manualEdit;
+          filled.push(`영업납기: ${pasteDue}`);
+        }
+        if (matchedPasteEv) activeCalendarLink = { id: matchedPasteEv.id || "", calendar: matchedPasteEv.calendar || "", date: matchedPasteEv.date || "" };
+      }
 
       checkDuplicateLotNoLive();
       updateLiveDefectPreview();
@@ -2793,23 +2969,53 @@
       }
     };
 
+    window.clearFormSalesDueDate = function () {
+      const el = document.getElementById("fSalesDueDate");
+      if (!el) return;
+      el.value = "";
+      el.dataset.manualClear = "1";
+      el.dataset.manualEdit = "1";
+    };
+
+    window.autoFillDueDateFromCalendar = function () {
+      const dueEl = document.getElementById("fSalesDueDate");
+      if (!dueEl || dueEl.value || dueEl.dataset.manualClear === "1") return;
+      const lotNo = (document.getElementById("fLotNo")?.value || "").trim();
+      if (!lotNo || !calendarEventsLoaded) return;
+      const partNo = (document.getElementById("fPartNo")?.value || "").trim();
+      const matched = findCalendarEventForRecord({ lotNo, partNo });
+      if (matched && isValidYmd(matched.date)) {
+        dueEl.value = matched.date;
+        delete dueEl.dataset.manualEdit;
+        activeCalendarLink = { id: matched.id || "", calendar: matched.calendar || "", date: matched.date || "" };
+        showToast(`캘린더 일정 기준 영업납기일(${matched.date})이 자동 입력되었습니다.`);
+      }
+    };
+
     window.createRecordFromCalendarEvent = async function (eventId) {
       const ev = calendarEvents.find(e => e.id === eventId); if (!ev) return;
       await openFormModal(null);
       const parsed = parseCalendarEventTitle(ev.title);
       const cleanDesc = formatCalDescription(ev.description);
       document.getElementById("fWorkDate").value = getTodayKst();
-      if (ev.date && (ev.title || "").includes("출고")) {
-        document.getElementById("fSalesDueDate").value = ev.date;
+      if (isValidYmd(ev.date)) {
+        const dueEl = document.getElementById("fSalesDueDate");
+        dueEl.value = ev.date;
+        delete dueEl.dataset.manualClear;
+        delete dueEl.dataset.manualEdit;
       }
+      activeCalendarLink = { id: ev.id || "", calendar: ev.calendar || "", date: isValidYmd(ev.date) ? ev.date : "" };
       document.getElementById("fLotNo").value = parsed.lotNo;
       document.getElementById("fClient").value = parsed.client;
       document.getElementById("fProductName").value = parsed.productName;
       document.getElementById("fPartNo").value = parsed.partNo;
       if (parsed.qty !== "") document.getElementById("fQtyDelivered").value = parsed.qty;
       document.getElementById("fRemarks").value = `[캘린더 일정: ${ev.calendar}${ev.date ? ` · ${ev.date}` : ""}] ${ev.title}${cleanDesc ? "\n" + cleanDesc : ""}`;
+      checkDuplicateLotNoLive();
       updateLiveDefectPreview();
-      showToast("당일 날짜 기준으로 캘린더 일정 정보가 입력되었습니다.");
+      showToast(isValidYmd(ev.date)
+        ? `캘린더 일정 정보가 입력되었습니다. (영업납기: ${ev.date})`
+        : "당일 날짜 기준으로 캘린더 일정 정보가 입력되었습니다.");
     };
 
     function getByteLength(str) { return new TextEncoder().encode(String(str || "")).length; }
@@ -2970,12 +3176,18 @@
 
     async function init() {
       applySavedTheme(); syncOperatorUI(); syncListSortAndPageUI(); syncPackingFilterUI(); setupPackingFilterDropdownClose(); syncAiOcrSettingsUI(); setupMobileBackNavigation(); setupLightboxGestures(); checkPinLockOnLoad(); fetchGoogleCalendarEvents(false);
+      setInterval(() => { if (!document.hidden) fetchGoogleCalendarEvents(false); }, CAL_AUTO_SYNC_INTERVAL_MS);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && Date.now() - lastCalendarFetchAt >= CAL_FOCUS_SYNC_COOLDOWN_MS) fetchGoogleCalendarEvents(false);
+      });
       try {
         const app = initializeApp(DEFAULT_FIREBASE_CONFIG); db = getFirestore(app); subscribeSharedPinConfig(); subscribeActivityLogs();
         onSnapshot(query(collection(db, "zenops_quality_records"), orderBy("workDate", "desc")), snap => {
           records = snap.docs.map(d => d.data());
+          recordsLoaded = true;
           checkOpenFormConcurrentEdit();
           renderAll();
+          if (calendarEventsLoaded) syncCalendarDueDatesToRecords();
         }, () => fallbackToLocal());
       } catch { fallbackToLocal(); }
     }
@@ -2983,8 +3195,10 @@
     function fallbackToLocal() {
       db = null; document.getElementById("syncDot").className = "w-2 h-2 rounded-full bg-amber-400"; document.getElementById("syncLabel").textContent = "로컬 모드";
       try { records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { records = []; }
+      recordsLoaded = true;
       loadLocalActivityLogs();
       renderAll();
+      if (calendarEventsLoaded) syncCalendarDueDatesToRecords();
     }
 
 
@@ -3180,16 +3394,16 @@
       }
     }
 
-    async function writeActivityLog({ action, actionLabel, actor, record, summary = "", changes = [], includeSnapshot = false }) {
+    async function writeActivityLog({ action, actionLabel, actor, record, summary = "", changes = [], includeSnapshot = false, customId = "" }) {
       const now = Date.now();
-      const id = `log_${now}_${Math.random().toString(36).slice(2, 7)}`;
+      const id = customId || `log_${now}_${Math.random().toString(36).slice(2, 7)}`;
       const entry = {
         id,
         ts: now,
         date: formatKstYmd(now),
         action,
         actionLabel: actionLabel || action,
-        actor: resolveActorName(actor),
+        actor: actor === "캘린더 자동연동" ? actor : resolveActorName(actor),
         recordId: record?.id || "",
         workNo: record?.workNo || "",
         lotNo: record?.lotNo || "",
@@ -3208,6 +3422,7 @@
           activityLogsLocalOnly = true;
         }
       }
+      if (customId) activityLogs = activityLogs.filter(x => x.id !== customId);
       activityLogs.unshift(entry);
       if (activityLogs.length > 300) activityLogs = activityLogs.slice(0, 300);
       saveLocalActivityLogs();
@@ -3505,6 +3720,11 @@
             if (row.key === "qtyWork") { finalPayload.qtyWorkDone = ""; finalPayload.qtyIncoming = ""; }
             if (row.key === "stockTransferred") finalPayload.stockTransferredAt = ctx.mineRec.stockTransferredAt;
             if (row.key === "completedDate") finalPayload.completedDateAuto = ctx.mineRec.completedDateAuto;
+            if (row.key === "salesDueDate") {
+              finalPayload.calendarEventId = ctx.mineRec.calendarEventId || "";
+              finalPayload.calendarName = ctx.mineRec.calendarName || "";
+              finalPayload.calendarSyncedDueDate = ctx.mineRec.calendarSyncedDueDate || "";
+            }
           }
         }
         if (ctx.mineSubChanged) finalPayload.subItems = ctx.mineRec.subItems;
@@ -5887,6 +6107,11 @@
       document.getElementById("recordForm").reset(); tempPhotos = []; tempDocs = [];
       tempPhotosChanged = false; tempDocsChanged = false;
       activeParentIdForRework = record ? (record.parentRecordId || "") : "";
+      activeCalendarLink = (record && (record.calendarEventId || record.calendarName))
+        ? { id: record.calendarEventId || "", calendar: record.calendarName || "", date: record.calendarSyncedDueDate || "" }
+        : null;
+      const dueElInit = document.getElementById("fSalesDueDate");
+      if (dueElInit) { delete dueElInit.dataset.manualClear; delete dueElInit.dataset.manualEdit; }
       editingBaseRecord = record ? JSON.parse(JSON.stringify({
         ...record,
         photos: [],
@@ -6034,7 +6259,10 @@
       btn.textContent = splitStatusParts.length > 0 ? `${splitStatusParts.join(" · ")} 분할 저장 중...` : "저장 중...";
 
       const id = editId || ("rec_" + Date.now()), statusVal = document.getElementById("fStatus").value;
-      const salesDueDateVal = (document.getElementById("fSalesDueDate")?.value || "").trim();
+      const dueInputEl = document.getElementById("fSalesDueDate");
+      let salesDueDateVal = (dueInputEl?.value || "").trim();
+      const dueManuallyCleared = dueInputEl?.dataset.manualClear === "1";
+      const dueManuallyEdited = dueInputEl?.dataset.manualEdit === "1";
       let completedDateVal = document.getElementById("fCompletedDate").value; if (isCompletedStatus(statusVal) && !completedDateVal) completedDateVal = getTodayKst();
       const hadIssueVal = Boolean(document.getElementById("fHadIssue")?.checked) || statusVal === "보류";
       let issueDateVal = (document.getElementById("fIssueDate")?.value || "").trim();
@@ -6063,7 +6291,26 @@
       const stockChk = document.getElementById("fStockTransferred").checked;
       const stockAt = stockChk ? ((existingLocal?.stockTransferredAt) || getTodayKst()) : "";
 
-      const payload = { id, parentRecordId, workDate: document.getElementById("fWorkDate").value, salesDueDate: salesDueDateVal, completedDate: completedDateVal, completedDateAuto: Boolean(completedDateVal && document.getElementById("fCompletedDate").dataset.auto === completedDateVal), workNo: document.getElementById("fWorkNo").value, status: statusVal, hadIssue: hadIssueVal, issueDate: hadIssueVal ? issueDateVal : "", issueReason: hadIssueVal ? issueReasonVal : "", category: document.getElementById("fCategory").value, worker: document.getElementById("fWorker").value.trim(), title: document.getElementById("fTitle").value.trim(), lotNo: document.getElementById("fLotNo").value.trim(), client: document.getElementById("fClient").value.trim(), vendor: document.getElementById("fVendor").value.trim(), productName: document.getElementById("fProductName").value.trim(), partNo: document.getElementById("fPartNo").value.trim(), qtyWork, qtyWorkDone, qtyIncoming, qtyDelivered, qtyStock, qtyDefect, subItems, reportStatus, coatingDataStatus, description: document.getElementById("fDescription").value.trim(), judgment: document.getElementById("fJudgment").value, result: document.getElementById("fResult").value.trim(), remarks: document.getElementById("fRemarks").value.trim(), stockTransferred: stockChk, stockTransferredAt: stockAt, certificateData: existingLocal?.certificateData || null, packingStatus, packer: document.getElementById("fPacker").value.trim(), packingNote: document.getElementById("fPackingNote").value.trim(), photoUpdateStatus, photos: [], photoCount: tempPhotos.length, photoBytes: tempPhotos.reduce((a, s) => a + getByteLength(s), 0), docBytes: totalDocBytes, files: docMetaList, createdAt: existingLocal?.createdAt || nowMs, createdBy: existingLocal?.createdBy || actor, updatedAt: nowMs, updatedBy: actor, version: (existingLocal?.version || 0) + 1 };
+      const lotChangedFromBase = Boolean(existingLocal) && normalizeLotKey(existingLocal.lotNo) !== normalizeLotKey(lotNoVal);
+      const partNoVal = document.getElementById("fPartNo").value.trim();
+      const baseCalId = lotChangedFromBase ? "" : (activeCalendarLink?.id || existingLocal?.calendarEventId || "");
+      const baseCalName = lotChangedFromBase ? "" : (activeCalendarLink?.calendar || existingLocal?.calendarName || "");
+      const matchedCalForSave = findCalendarEventForRecord({ calendarEventId: baseCalId, calendarName: baseCalName, lotNo: lotNoVal, partNo: partNoVal });
+      if (!salesDueDateVal && !dueManuallyCleared && !editId && matchedCalForSave && isValidYmd(matchedCalForSave.date)) {
+        salesDueDateVal = matchedCalForSave.date;
+      }
+      const calEventIdVal = (matchedCalForSave?.id) || baseCalId || "";
+      const calNameVal = (matchedCalForSave?.calendar) || baseCalName || "";
+      let calSyncedDueVal = existingLocal?.calendarSyncedDueDate || "";
+      if (matchedCalForSave && isValidYmd(matchedCalForSave.date)) {
+        if (salesDueDateVal === matchedCalForSave.date) calSyncedDueVal = matchedCalForSave.date;
+        else if (dueManuallyEdited || dueManuallyCleared) calSyncedDueVal = matchedCalForSave.date;
+        else if (activeCalendarLink?.date === matchedCalForSave.date) calSyncedDueVal = matchedCalForSave.date;
+      } else if (lotChangedFromBase) {
+        calSyncedDueVal = "";
+      }
+
+      const payload = { id, parentRecordId, workDate: document.getElementById("fWorkDate").value, salesDueDate: salesDueDateVal, calendarEventId: calEventIdVal, calendarName: calNameVal, calendarSyncedDueDate: calSyncedDueVal, completedDate: completedDateVal, completedDateAuto: Boolean(completedDateVal && document.getElementById("fCompletedDate").dataset.auto === completedDateVal), workNo: document.getElementById("fWorkNo").value, status: statusVal, hadIssue: hadIssueVal, issueDate: hadIssueVal ? issueDateVal : "", issueReason: hadIssueVal ? issueReasonVal : "", category: document.getElementById("fCategory").value, worker: document.getElementById("fWorker").value.trim(), title: document.getElementById("fTitle").value.trim(), lotNo: document.getElementById("fLotNo").value.trim(), client: document.getElementById("fClient").value.trim(), vendor: document.getElementById("fVendor").value.trim(), productName: document.getElementById("fProductName").value.trim(), partNo: document.getElementById("fPartNo").value.trim(), qtyWork, qtyWorkDone, qtyIncoming, qtyDelivered, qtyStock, qtyDefect, subItems, reportStatus, coatingDataStatus, description: document.getElementById("fDescription").value.trim(), judgment: document.getElementById("fJudgment").value, result: document.getElementById("fResult").value.trim(), remarks: document.getElementById("fRemarks").value.trim(), stockTransferred: stockChk, stockTransferredAt: stockAt, certificateData: existingLocal?.certificateData || null, packingStatus, packer: document.getElementById("fPacker").value.trim(), packingNote: document.getElementById("fPackingNote").value.trim(), photoUpdateStatus, photos: [], photoCount: tempPhotos.length, photoBytes: tempPhotos.reduce((a, s) => a + getByteLength(s), 0), docBytes: totalDocBytes, files: docMetaList, createdAt: existingLocal?.createdAt || nowMs, createdBy: existingLocal?.createdBy || actor, updatedAt: nowMs, updatedBy: actor, version: (existingLocal?.version || 0) + 1 };
       if (formPresetOn && payload.worker === "작업예정") payload.docTouched = [...formDocTouched];
 
       try {
@@ -6144,6 +6391,7 @@
 
         if (payload.parentRecordId) expandedReworkParents.add(payload.parentRecordId);
         activeParentIdForRework = "";
+        activeCalendarLink = null;
         editingBaseRecord = null;
         editingBaseUpdatedAt = 0;
         requestCloseModal("formModal");
@@ -6209,7 +6457,7 @@
       const auditMetaHtml = metaAuditParts.length > 0 ? `<div class="text-[11px] text-slate-400 flex flex-wrap items-center gap-x-3 gap-y-0.5">${metaAuditParts.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : "";
       const recLogs = activityLogs.filter(l => l.recordId === r.id).slice(0, 6);
       const recLogsHtml = recLogs.length > 0 ? `<div class="bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-1.5 text-xs"><div class="flex items-center justify-between"><span class="font-bold text-slate-700">🕒 이 업무의 최근 변경 이력 (${recLogs.length}건)</span><button type="button" onclick="requestCloseModal('detailModal'); document.getElementById('activitySearchInput').value='${esc(r.lotNo || r.workNo || "")}'; switchTab('activity');" class="text-[11px] font-bold text-blue-700 hover:underline">전체 보기 →</button></div><div class="divide-y divide-slate-200/70">${recLogs.map(l => `<div class="py-1.5 flex flex-wrap items-start justify-between gap-1 text-[11px]"><div class="min-w-0 flex-1">${activityActionBadgeHtml(l.action, l.actionLabel)} <strong class="text-slate-800 ml-1">${esc(l.actor)}</strong> <span class="text-slate-600 ml-1">${esc(l.summary)}</span>${(l.changes && l.changes.length > 0) ? `<div class="text-[10px] text-slate-500 mt-0.5 truncate">${l.changes.map(c => `${c.label}: ${c.before}→${c.after}`).join(" · ")}</div>` : ""}</div><span class="font-mono text-[10px] text-slate-400 shrink-0">${esc(formatKstYmdHm(l.ts))}</span></div>`).join("")}</div></div>` : "";
-      document.getElementById("detailBody").innerHTML = `<div class="flex items-start justify-between gap-2"><h4 class="text-lg font-extrabold text-slate-900 leading-snug break-words">${esc(r.title)}</h4><div class="shrink-0 flex items-center gap-1">${statusBadgeWithIssue(r)}</div></div>${auditMetaHtml}${issueDetailCardHtml}${reworkSummaryHtml}${renderQtyCards(r)}${renderDetailSubItemsTable(r)}<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs"><div><span class="text-slate-400 block">작업일자</span><strong class="text-slate-800">${esc(r.workDate)}</strong></div><div><span class="text-slate-400 block">⏰ 영업납기일</span><div class="mt-0.5 flex flex-wrap items-center gap-1"><strong class="${r.salesDueDate ? "text-orange-700" : "text-slate-400"}">${esc(r.salesDueDate || "미정")}</strong>${r.salesDueDate && !isCompletedStatus(r.status) ? renderSalesDueBadge(r, true) : ""}</div></div><div><span class="text-slate-400 block">작업완료날짜</span><strong class="${r.completedDate ? "text-emerald-700" : "text-slate-400"}">${esc(r.completedDate || "-")}</strong></div><div><span class="text-slate-400 block">판정 결과</span><strong class="text-purple-800">${esc(r.judgment || "해당없음")}</strong></div><div><span class="text-slate-400 block">검사 / 작업 담당자</span><strong class="text-slate-800">${esc(r.worker)}</strong></div><div><span class="text-slate-400 block">포장 담당자</span><strong class="text-teal-700">${esc(r.packer || "-")}</strong></div><div><span class="text-slate-400 block">포장 여부 (출하)</span>${packBadgeText}</div><div><span class="text-slate-400 block">관리번호 / Lot</span><strong class="text-indigo-700 break-all">${esc(r.lotNo || "-")}</strong></div><div><span class="text-slate-400 block">고객사 (납품처)</span><strong class="text-slate-800 break-words">${esc(r.client || "-")}</strong></div><div><span class="text-slate-400 block">외주(협력)업체명</span><strong class="text-purple-800 break-words">${esc(r.vendor || "-")}</strong></div><div><span class="text-slate-400 block">제품명 (품명)</span><strong class="text-slate-800 break-words">${esc(r.productName || "-")}</strong></div><div><span class="text-slate-400 block">품번 (Part No.)</span><strong class="text-slate-800 break-all">${esc(r.partNo || "-")}</strong></div><div><span class="text-slate-400 block">성적서 유무</span><strong class="text-blue-700">${esc(r.reportStatus || "해당없음")}</strong></div><div><span class="text-slate-400 block">코팅데이터 유무</span><strong class="text-purple-700">${esc(r.coatingDataStatus || "해당없음")}</strong></div><div><span class="text-slate-400 block">사진 업데이트 여부</span>${photoUpdateText}</div></div>${r.description ? `<div><div class="text-xs font-bold text-slate-700 mb-1">작업 및 검사 상세내용</div><div class="bg-white p-3 rounded-xl border border-slate-200 text-slate-800 break-all whitespace-pre-line leading-relaxed">${esc(r.description)}</div></div>` : ""}${r.result ? `<div><div class="text-xs font-bold text-slate-700 mb-1">검사 및 작업 결과</div><div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200 text-emerald-950 font-medium break-all whitespace-pre-line leading-relaxed">${esc(r.result)}</div></div>` : ""}${r.remarks ? `<div><div class="text-xs font-bold text-slate-700 mb-1">특이사항 / 공유 메모</div><div class="bg-amber-50/80 p-3 rounded-xl border border-amber-200 text-amber-950 break-all whitespace-pre-line leading-relaxed">${esc(r.remarks)}</div></div>` : ""}${r.packingNote ? `<div><div class="text-xs font-bold text-teal-900 mb-1">📦 포장 / 출하 비고 (작업자 코멘트)</div><div class="bg-teal-50/80 p-3 rounded-xl border border-teal-200 text-teal-950 break-all whitespace-pre-line leading-relaxed">${esc(r.packingNote)}</div></div>` : ""}${savedCertHtml}${initialPhotosArea}${filesHtml}${recLogsHtml}`;
+      document.getElementById("detailBody").innerHTML = `<div class="flex items-start justify-between gap-2"><h4 class="text-lg font-extrabold text-slate-900 leading-snug break-words">${esc(r.title)}</h4><div class="shrink-0 flex items-center gap-1">${statusBadgeWithIssue(r)}</div></div>${auditMetaHtml}${issueDetailCardHtml}${reworkSummaryHtml}${renderQtyCards(r)}${renderDetailSubItemsTable(r)}<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs"><div><span class="text-slate-400 block">작업일자</span><strong class="text-slate-800">${esc(r.workDate)}</strong></div><div><span class="text-slate-400 block">⏰ 영업납기일</span><div class="mt-0.5 flex flex-wrap items-center gap-1"><strong class="${r.salesDueDate ? "text-orange-700" : "text-slate-400"}">${esc(r.salesDueDate || "미정")}</strong>${r.salesDueDate && !isCompletedStatus(r.status) ? renderSalesDueBadge(r, true) : ""}${r.salesDueDate && r.calendarSyncedDueDate === r.salesDueDate ? `<span title="구글 캘린더 일정과 자동 연동됨${r.calendarName ? ` (${esc(r.calendarName)})` : ""}" class="inline-flex items-center px-1.5 py-0.2 rounded-[2px] text-[9.5px] font-bold bg-sky-50 text-sky-700 border border-sky-200">캘린더 연동</span>` : ""}</div></div><div><span class="text-slate-400 block">작업완료날짜</span><strong class="${r.completedDate ? "text-emerald-700" : "text-slate-400"}">${esc(r.completedDate || "-")}</strong></div><div><span class="text-slate-400 block">판정 결과</span><strong class="text-purple-800">${esc(r.judgment || "해당없음")}</strong></div><div><span class="text-slate-400 block">검사 / 작업 담당자</span><strong class="text-slate-800">${esc(r.worker)}</strong></div><div><span class="text-slate-400 block">포장 담당자</span><strong class="text-teal-700">${esc(r.packer || "-")}</strong></div><div><span class="text-slate-400 block">포장 여부 (출하)</span>${packBadgeText}</div><div><span class="text-slate-400 block">관리번호 / Lot</span><strong class="text-indigo-700 break-all">${esc(r.lotNo || "-")}</strong></div><div><span class="text-slate-400 block">고객사 (납품처)</span><strong class="text-slate-800 break-words">${esc(r.client || "-")}</strong></div><div><span class="text-slate-400 block">외주(협력)업체명</span><strong class="text-purple-800 break-words">${esc(r.vendor || "-")}</strong></div><div><span class="text-slate-400 block">제품명 (품명)</span><strong class="text-slate-800 break-words">${esc(r.productName || "-")}</strong></div><div><span class="text-slate-400 block">품번 (Part No.)</span><strong class="text-slate-800 break-all">${esc(r.partNo || "-")}</strong></div><div><span class="text-slate-400 block">성적서 유무</span><strong class="text-blue-700">${esc(r.reportStatus || "해당없음")}</strong></div><div><span class="text-slate-400 block">코팅데이터 유무</span><strong class="text-purple-700">${esc(r.coatingDataStatus || "해당없음")}</strong></div><div><span class="text-slate-400 block">사진 업데이트 여부</span>${photoUpdateText}</div></div>${r.description ? `<div><div class="text-xs font-bold text-slate-700 mb-1">작업 및 검사 상세내용</div><div class="bg-white p-3 rounded-xl border border-slate-200 text-slate-800 break-all whitespace-pre-line leading-relaxed">${esc(r.description)}</div></div>` : ""}${r.result ? `<div><div class="text-xs font-bold text-slate-700 mb-1">검사 및 작업 결과</div><div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200 text-emerald-950 font-medium break-all whitespace-pre-line leading-relaxed">${esc(r.result)}</div></div>` : ""}${r.remarks ? `<div><div class="text-xs font-bold text-slate-700 mb-1">특이사항 / 공유 메모</div><div class="bg-amber-50/80 p-3 rounded-xl border border-amber-200 text-amber-950 break-all whitespace-pre-line leading-relaxed">${esc(r.remarks)}</div></div>` : ""}${r.packingNote ? `<div><div class="text-xs font-bold text-teal-900 mb-1">📦 포장 / 출하 비고 (작업자 코멘트)</div><div class="bg-teal-50/80 p-3 rounded-xl border border-teal-200 text-teal-950 break-all whitespace-pre-line leading-relaxed">${esc(r.packingNote)}</div></div>` : ""}${savedCertHtml}${initialPhotosArea}${filesHtml}${recLogsHtml}`;
       document.getElementById("detailModal").classList.remove("hidden"); pushModalHistory("detailModal");
 
       if (pCnt > 0) {
