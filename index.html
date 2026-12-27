@@ -176,6 +176,14 @@
     body.theme-dark .dense-input { background-color: #0b1221; border-color: #334155; color: #f8fafc; }
     body.theme-dark .dense-chip-filter { background-color: #162033; border-color: #334155; color: #cbd5e1; }
     body.theme-dark .dense-chip-filter.is-on { background-color: #2563eb; border-color: #2563eb; color: #ffffff; }
+    body.theme-dark #detailFilterToggleBtn { background-color: #162033; border-color: #334155; color: #cbd5e1; }
+    body.theme-dark #detailFilterToggleBtn:hover { background-color: #1e293b; color: #f8fafc; }
+    body.theme-dark #detailFilterToggleBtn.is-active { background-color: #1e3a5f; border-color: #3b82f6; color: #93c5fd; }
+    body.theme-dark #activeDetailFilterChips .active-filter-chip { background-color: rgba(30, 58, 138, 0.35); border-color: #3b82f6; color: #93c5fd; }
+    body.theme-dark #detailModal .detail-note-accent { border-left-color: #3b82f6 !important; }
+    body.theme-dark #detailModal .detail-note-muted { border-left-color: #475569 !important; }
+    body.theme-dark #detailModal .detail-issue-bar { border-left-color: #f43f5e !important; }
+    body.theme-dark #detailModal .detail-rework-active { background-color: #17253d !important; border-color: #3b82f6 !important; }
     body.theme-dark .dense-table-wrap { background-color: #0f172a; border-color: #1e293b; }
     body.theme-dark .dense-table thead tr { background-color: #162033; border-bottom-color: #334155; }
     body.theme-dark .dense-table thead th { color: #cbd5e1; border-right-color: #1e293b; }
@@ -297,7 +305,10 @@
     body.theme-dense .modal-backdrop .rounded-xl,
     body.theme-dense .modal-backdrop .rounded-lg,
     body.theme-dense .modal-backdrop .rounded-2xl { border-radius: 3px !important; }
-    body.theme-dense #detailModal .bg-slate-50,
+    body.theme-dense #detailModal .bg-slate-50 { background-color: #f8fafb !important; border-color: #dce2e8 !important; }
+    body.theme-dense #detailModal .detail-issue-bar { border-left-color: #b42313 !important; }
+    body.theme-dense #detailModal .detail-note-muted { border-left-color: #94a3b8 !important; }
+    body.theme-dense #detailModal .detail-note-accent { border-left-color: #1f5a92 !important; }
     body.theme-dense #certModal .bg-slate-50,
     body.theme-dense #settingsModal .bg-slate-50,
     body.theme-dense #guideModal .bg-slate-50,
@@ -309,12 +320,8 @@
     body.theme-dense #calDetailModal .bg-slate-100,
     body.theme-dense #conflictModal .bg-slate-100,
     body.theme-dense #deletedSnapshotModal .bg-slate-100 { background-color: #f8fafb !important; }
-    body.theme-dense #detailCertBtn,
-    body.theme-dense #detailSaveFolderBtn,
     body.theme-dense #wrDownloadXlsxBtn,
     body.theme-dense #certSaveDownloadBtn { background-color: #1f5a92 !important; border-color: #1f5a92 !important; color: #ffffff !important; }
-    body.theme-dense #detailCertBtn:hover,
-    body.theme-dense #detailSaveFolderBtn:hover,
     body.theme-dense #wrDownloadXlsxBtn:hover,
     body.theme-dense #certSaveDownloadBtn:hover { background-color: #164673 !important; }
     body.theme-dense #quickStatusPopover { border-radius: 4px !important; border-color: #cbd5e1 !important; }
@@ -381,7 +388,7 @@
         <div class="flex items-baseline gap-2 min-w-0">
           <span class="font-extrabold tracking-wide text-[15px] sm:text-base leading-none whitespace-nowrap">ZENOPS</span>
           <span class="hidden sm:inline text-xs text-white/85 font-medium whitespace-nowrap">품질팀</span>
-          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v50</span>
+          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v52</span>
         </div>
         <div class="flex lg:hidden items-center gap-1.5 shrink-0">
           <button onclick="lockScreenNow()" id="headerLockBtnMobile" class="hidden items-center justify-center px-2 py-1 rounded-[3px] border border-white/30 bg-white/10 hover:bg-white/20 text-xs text-white transition shrink-0" title="화면 잠금">🔒</button>
@@ -492,12 +499,22 @@
         <button type="button" onclick="setPhotoType('ETC')" data-photo-type="ETC" class="due-pill-btn">기타 <span class="font-bold">0</span></button>
         <span class="text-[11px] text-slate-500 sm:ml-1">목록의 사진 칸을 눌러 완료로 바꾸면 여기서 빠집니다.</span>
       </div>
-      <div class="bg-white py-1 space-y-2">
+      <div class="bg-white py-1 space-y-1.5">
         <div class="flex flex-col sm:flex-row gap-1.5">
           <div class="relative flex-1"><input type="text" id="filterKeyword" oninput="onListFilterChange()" placeholder="관리번호, 고객사/외주업체, 제품명, 품번, 세부품목, 담당자 통합검색..." class="dense-input w-full" /></div>
-          <button onclick="resetFilters()" class="h-8 px-3 text-xs font-semibold text-slate-700 bg-[#edf1f5] hover:bg-slate-200 border border-[#cbd5e1] rounded-[3px] shrink-0 transition">필터 초기화</button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="detailFilterToggleBtn" onclick="toggleDetailFilters()" aria-expanded="false" aria-controls="detailFilterPanel" class="h-8 flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-[#cbd5e1] rounded-[3px] transition whitespace-nowrap">
+              <span id="detailFilterToggleLabel">상세 필터</span>
+              <span id="detailFilterCountBadge" class="hidden text-[10px] font-extrabold px-1.5 py-0.2 rounded-full bg-[#1f5a92] text-white leading-tight">0</span>
+              <svg id="detailFilterCaret" class="w-3.5 h-3.5 text-slate-500 transition-transform" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" /></svg>
+            </button>
+            <button type="button" onclick="resetFilters()" class="h-8 px-3 text-xs font-semibold text-slate-700 bg-[#edf1f5] hover:bg-slate-200 border border-[#cbd5e1] rounded-[3px] shrink-0 transition whitespace-nowrap">필터 초기화</button>
+          </div>
         </div>
 
+        <div id="activeDetailFilterChips" class="hidden flex flex-wrap items-center gap-1 text-[11px]"></div>
+
+        <div id="detailFilterPanel" class="hidden bg-slate-50 border border-[#d9dde2] rounded-[3px] p-2.5 space-y-2">
         <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-9 gap-1.5">
           <select id="filterCategory" onchange="onListFilterChange()" class="dense-input font-semibold">
             <option value="">전체 업무 분류</option>
@@ -561,7 +578,7 @@
           <input type="date" id="filterDateTo" onchange="onListFilterChange()" title="종료일" class="dense-input" />
         </div>
 
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1 text-xs">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-2 border-t border-slate-200/80 text-xs">
           <div class="flex flex-wrap items-center gap-1" id="reportFilterGroup">
             <span class="text-[11px] font-bold text-slate-700 shrink-0 mr-0.5">성적서:</span>
             <button type="button" data-val="성적서 완료" onclick="toggleDocFilter('report', '성적서 완료')" class="doc-filter-chip dense-chip-filter"><span class="chip-box text-[11px]">☐</span><span>완료</span></button>
@@ -577,6 +594,7 @@
           </div>
           <button type="button" id="clearDocFiltersBtn" onclick="clearDocFilters()" class="hidden px-2 py-0.5 rounded-[2px] text-[11px] font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">✕ 해제</button>
           <span class="text-[10.5px] text-slate-400 hidden xl:inline ml-auto">중복 체크 가능 (성적서·코팅 교차 필터 지원)</span>
+        </div>
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 pt-1">
@@ -1490,20 +1508,20 @@
 
   <!-- 업무 상세 조회 모달 -->
   <div id="detailModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-2xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden animate-fade">
-      <div class="modal-hdr px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between shrink-0">
-        <div class="flex items-center gap-2 min-w-0"><span id="dWorkNo" class="text-xs font-mono bg-slate-800 px-2 py-0.5 rounded text-purple-300"></span><span id="dCategory" class="text-xs font-semibold text-slate-300 truncate"></span></div>
+    <div class="modal-shell bg-white w-full max-w-2xl rounded-t-lg sm:rounded-[4px] shadow-2xl max-h-[90vh] flex flex-col overflow-hidden animate-fade">
+      <div class="modal-hdr px-5 py-3 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2 min-w-0"><span id="dWorkNo" class="text-[11px] font-mono bg-slate-800 px-2 py-0.5 rounded-[2px] border border-slate-700 text-slate-200"></span><span id="dCategory" class="text-xs font-semibold text-slate-300 truncate"></span></div>
         <button onclick="requestCloseModal('detailModal')" class="modal-close-btn text-slate-400 hover:text-white text-lg px-2 py-0.5">✕</button>
       </div>
       <div id="detailBody" class="p-5 overflow-y-auto space-y-4 text-sm"></div>
-      <div class="px-5 py-3.5 bg-slate-100 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <button onclick="openDeleteConfirm()" class="px-3 py-2 rounded-lg text-xs font-medium text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">이력 삭제...</button>
-        <div class="flex flex-wrap gap-2">
-          <button id="detailReworkBtn" onclick="triggerReworkFromDetail()" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">+ 추가등록</button>
-          <button id="detailSaveFolderBtn" onclick="saveAllRecordAssetsToPcFolder()" title="기준폴더 > 오늘날짜 > 관리번호_고객사 폴더에 사진·성적서·첨부파일 일괄 저장" class="hidden md:inline-flex items-center gap-1 px-3.5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition">📁 PC 폴더 일괄 저장</button>
-          <button id="detailCertBtn" onclick="openCertModalFromDetail()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-700 hover:bg-indigo-800 text-white shadow-sm transition">📄 성적서 발행</button>
-          <button onclick="editCurrentRecord()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white shadow-sm">✏️ 수정하기</button>
-          <button onclick="requestCloseModal('detailModal')" class="px-5 py-2.5 rounded-xl text-xs font-bold border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 shadow-sm">닫기</button>
+      <div class="px-5 py-3 bg-slate-100 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <button onclick="openDeleteConfirm()" class="px-2.5 py-1.5 rounded-[3px] text-xs font-medium text-slate-500 hover:text-[#b42313] hover:bg-rose-50 transition">이력 삭제</button>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="detailReworkBtn" onclick="triggerReworkFromDetail()" class="dense-btn-outline text-xs py-1.5 px-3">+ 추가등록</button>
+          <button id="detailSaveFolderBtn" onclick="saveAllRecordAssetsToPcFolder()" title="기준폴더 > 오늘날짜 > 관리번호_고객사 폴더에 사진·성적서·첨부파일 일괄 저장" class="hidden md:inline-flex dense-btn-outline text-xs py-1.5 px-3">PC 폴더 저장</button>
+          <button id="detailCertBtn" onclick="openCertModalFromDetail()" class="dense-btn-outline text-xs py-1.5 px-3">성적서 발행</button>
+          <button onclick="editCurrentRecord()" class="dense-btn-primary text-xs py-1.5 px-3.5">수정하기</button>
+          <button onclick="requestCloseModal('detailModal')" class="dense-btn-outline text-xs py-1.5 px-3.5">닫기</button>
         </div>
       </div>
     </div>
@@ -2117,7 +2135,7 @@
     let activeCalendarLink = null;
     let calDisplayMode = "MONTH", calViewYear = _initKst.y, calViewMonth = _initKst.m0, calSelectedDate = _initKst.ymd;
     let expandedReworkParents = new Set(), activeParentIdForRework = "", statsBreakdownMode = "TITLE";
-    let selectedReportFilters = new Set(), selectedCoatingFilters = new Set(), selectedPackingFilters = new Set();
+    let selectedReportFilters = new Set(), selectedCoatingFilters = new Set(), selectedPackingFilters = new Set(), detailFiltersOpen = false;
     const SORT_CFG_KEY = "zenops_qc_sort_cfg", PAGE_SIZE_CFG_KEY = "zenops_qc_page_size";
     let listCurrentPage = 1;
     let listPageSize = (() => { const v = localStorage.getItem(PAGE_SIZE_CFG_KEY); return (v !== null && !isNaN(Number(v))) ? Number(v) : 20; })();
@@ -2487,25 +2505,25 @@
     function renderDetailCalendarSyncBadge(r) {
       if (!r || !calendarEventsLoaded) {
         return (r?.salesDueDate && r?.calendarSyncedDueDate === r.salesDueDate)
-          ? `<span title="구글 캘린더 일정과 자동 연동됨${r.calendarName ? ` (${esc(r.calendarName)})` : ""}" class="inline-flex items-center px-1.5 py-0.2 rounded-[2px] text-[9.5px] font-bold bg-sky-50 text-sky-700 border border-sky-200">캘린더 연동</span>`
+          ? `<span title="구글 캘린더 일정과 자동 연동됨${r.calendarName ? ` (${esc(r.calendarName)})` : ""}" class="inline-flex items-center px-1.5 py-0.2 rounded-[2px] text-[10px] font-semibold bg-white text-[#1f5a92] border border-slate-300">캘린더 연동</span>`
           : "";
       }
       const matched = findCalendarEventForRecord(r);
       const curDue = String(r.salesDueDate || "").trim();
       if (!matched) {
         return r.lotNo
-          ? `<span title="현재 캘린더 조회 범위(7일 전~185일 후)에서 일치하는 관리번호 일정을 찾지 못했습니다." class="inline-flex items-center px-1.5 py-0.2 rounded-[2px] text-[9.5px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">캘린더 미일치</span>`
+          ? `<span title="현재 캘린더 조회 범위(7일 전~185일 후)에서 일치하는 관리번호 일정을 찾지 못했습니다." class="inline-flex items-center px-1.5 py-0.2 rounded-[2px] text-[10px] font-medium bg-white text-slate-400 border border-slate-200">미일치</span>`
           : "";
       }
       const evDate = String(matched.date || "").trim();
       const calLabel = matched.calendar ? ` (${esc(matched.calendar)})` : "";
       if (curDue === evDate) {
-        return `<span title="구글 캘린더 일정과 일치함${calLabel}" class="inline-flex items-center px-1.5 py-0.2 rounded-[2px] text-[9.5px] font-bold bg-sky-50 text-sky-700 border border-sky-200">캘린더 연동</span>`;
+        return `<span title="구글 캘린더 일정과 일치함${calLabel}" class="inline-flex items-center px-1.5 py-0.2 rounded-[2px] text-[10px] font-semibold bg-white text-[#1f5a92] border border-slate-300">캘린더 연동</span>`;
       }
       if (isCompletedStatus(r.status)) {
-        return `<span title="캘린더 일정은 ${esc(evDate)}${calLabel}이지만, 완료 상태 업무는 자동 변경에서 제외됩니다." class="inline-flex items-center px-1.5 py-0.2 rounded-[2px] text-[9.5px] font-semibold bg-slate-100 text-slate-500 border border-slate-200">캘린더 ${esc(evDate.slice(5))} (완료 제외)</span>`;
+        return `<span title="캘린더 일정은 ${esc(evDate)}${calLabel}이지만, 완료 상태 업무는 자동 변경에서 제외됩니다." class="inline-flex items-center px-1.5 py-0.2 rounded-[2px] text-[10px] font-medium bg-white text-slate-400 border border-slate-200">캘린더 ${esc(evDate.slice(5))} (완료)</span>`;
       }
-      return `<button type="button" onclick="applyCalendarDueNow('${esc(r.id)}')" title="캘린더 일정${calLabel}이 ${esc(evDate)}로 되어 있습니다. 클릭하면 영업납기일에 즉시 반영합니다." class="inline-flex items-center px-1.5 py-0.2 rounded-[2px] text-[9.5px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 transition">캘린더 ${esc(evDate.slice(5))} 반영</button>`;
+      return `<button type="button" onclick="applyCalendarDueNow('${esc(r.id)}')" title="캘린더 일정${calLabel}이 ${esc(evDate)}로 되어 있습니다. 클릭하면 영업납기일에 즉시 반영합니다." class="inline-flex items-center px-1.5 py-0.2 rounded-[2px] text-[10px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 transition">캘린더 ${esc(evDate.slice(5))} 반영</button>`;
     }
     window.applyCalendarDueNow = async function (recordId) {
       const cur = records.find(x => x.id === recordId);
@@ -3193,7 +3211,7 @@
     function renderDetailSubItemsTable(r) {
       const items = Array.isArray(r.subItems) ? r.subItems : []; if (items.length === 0) return "";
       const valFmt = v => (v !== undefined && v !== null && String(v) !== "") ? `${v} ea` : "-";
-      return `<div><div class="text-xs font-bold text-indigo-900 mb-1.5">📋 세부 품목별 수량 내역 (${items.length}종)</div><div class="overflow-x-auto rounded-xl border border-slate-200"><table class="w-full text-left border-collapse text-xs"><thead><tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-bold text-slate-600"><th class="py-2 px-2.5 text-center w-10">No.</th><th class="py-2 px-2.5">제품</th><th class="py-2 px-2.5 text-right">작업수량</th><th class="py-2 px-2.5 text-right">재고</th><th class="py-2 px-2.5 text-right text-rose-600">불량</th><th class="py-2 px-2.5 text-right text-emerald-700">납품</th></tr></thead><tbody class="divide-y divide-slate-100 bg-white">${items.map(it => { const hasDef = toNum(it.defectQty) > 0; return `<tr class="${hasDef ? "bg-rose-50/40" : ""}"><td class="py-2 px-2.5 text-center font-bold text-slate-500">${it.no}.</td><td class="py-2 px-2.5 font-extrabold text-slate-800">${esc(it.name)}</td><td class="py-2 px-2.5 text-right font-semibold text-blue-800">${esc(valFmt(it.workQty))}</td><td class="py-2 px-2.5 text-right font-semibold text-indigo-800">${esc(valFmt(it.stockQty))}</td><td class="py-2 px-2.5 text-right font-extrabold ${hasDef ? "text-rose-600" : "text-slate-400"}">${esc(valFmt(it.defectQty))}</td><td class="py-2 px-2.5 text-right font-semibold text-emerald-700">${esc(valFmt(it.deliveredQty))}</td></tr>`; }).join("")}</tbody></table></div></div>`;
+      return `<div><div class="text-[11.5px] font-bold text-slate-700 mb-1.5">세부 품목별 수량 내역 <span class="text-slate-400 font-semibold">(${items.length}종)</span></div><div class="overflow-x-auto rounded-[3px] border border-slate-200"><table class="w-full text-left border-collapse text-xs"><thead><tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-semibold text-slate-600"><th class="py-1.5 px-2.5 text-center w-10">No.</th><th class="py-1.5 px-2.5">제품</th><th class="py-1.5 px-2.5 text-right">작업수량</th><th class="py-1.5 px-2.5 text-right">재고</th><th class="py-1.5 px-2.5 text-right">불량</th><th class="py-1.5 px-2.5 text-right">납품</th></tr></thead><tbody class="divide-y divide-slate-100 bg-white">${items.map(it => { const hasDef = toNum(it.defectQty) > 0; return `<tr class="${hasDef ? "bg-rose-50/40" : ""}"><td class="py-1.5 px-2.5 text-center text-slate-500 tab-num">${it.no}.</td><td class="py-1.5 px-2.5 font-semibold text-slate-900">${esc(it.name)}</td><td class="py-1.5 px-2.5 text-right font-medium text-slate-800 tab-num">${esc(valFmt(it.workQty))}</td><td class="py-1.5 px-2.5 text-right font-medium text-slate-800 tab-num">${esc(valFmt(it.stockQty))}</td><td class="py-1.5 px-2.5 text-right tab-num ${hasDef ? "font-bold text-[#b42313]" : "text-slate-400"}">${esc(valFmt(it.defectQty))}</td><td class="py-1.5 px-2.5 text-right font-medium text-slate-800 tab-num">${esc(valFmt(it.deliveredQty))}</td></tr>`; }).join("")}</tbody></table></div></div>`;
     }
 
     async function loadRecordPhotos(record) {
@@ -3301,7 +3319,7 @@
     window.resetLightboxZoom = () => setLightboxTransform(1, 0, 0);
 
     async function init() {
-      applySavedTheme(); syncOperatorUI(); syncListSortAndPageUI(); syncPackingFilterUI(); setupPackingFilterDropdownClose(); syncAiOcrSettingsUI(); setupMobileBackNavigation(); setupLightboxGestures(); checkPinLockOnLoad(); fetchGoogleCalendarEvents(false);
+      applySavedTheme(); syncOperatorUI(); syncListSortAndPageUI(); syncPackingFilterUI(); syncDetailFilterUI(); setupPackingFilterDropdownClose(); syncAiOcrSettingsUI(); setupMobileBackNavigation(); setupLightboxGestures(); checkPinLockOnLoad(); fetchGoogleCalendarEvents(false);
       setInterval(() => { if (!document.hidden) fetchGoogleCalendarEvents(false); }, CAL_AUTO_SYNC_INTERVAL_MS);
       document.addEventListener("visibilitychange", () => {
         if (!document.hidden && Date.now() - lastCalendarFetchAt >= CAL_FOCUS_SYNC_COOLDOWN_MS) fetchGoogleCalendarEvents(false);
@@ -4258,16 +4276,15 @@
 
     function renderQtyCards(r) {
       if (!hasAnyQty(r)) return "";
-      const vt = v => (v !== undefined && v !== null && String(v) !== "") ? `${v}ea` : "-";
+      const hasVal = v => v !== undefined && v !== null && String(v).trim() !== "";
+      const vt = v => hasVal(v) ? `${v}ea` : "-";
+      const wk = getEffectiveWorkQty(r);
+      const hasDef = toNum(r.qtyDefect) > 0;
       const d = calcRecordDefectInfo(r);
-      const rb = (d && d.base > 0) ? `<span class="text-xs font-extrabold px-2 py-0.5 rounded-full ${d.defect > 0 ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700"}">불량률 ${d.rate.toFixed(1)}%</span>` : "";
-      return `<div><div class="flex items-center justify-between mb-1.5"><span class="text-xs font-bold text-slate-700">📦 수량 현황</span>${rb}</div><div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center"><div class="bg-purple-50/70 p-2.5 rounded-xl border border-purple-200"><span class="block text-[11px] text-purple-800 font-semibold">작업수량</span><strong class="text-sm font-extrabold text-purple-900 mt-0.5 block">${esc(vt(getEffectiveWorkQty(r)))}</strong></div><div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200"><span class="block text-[11px] text-slate-600 font-semibold">납품수량</span><strong class="text-sm font-extrabold text-slate-900 mt-0.5 block">${esc(vt(r.qtyDelivered))}</strong></div><div class="bg-slate-50 p-2.5 rounded-xl border ${r.stockTransferred ? "border-sky-300 bg-sky-50/40" : "border-slate-200"}">
-        <div class="flex items-center justify-center gap-1">
-          <span class="block text-[11px] text-slate-600 font-semibold">재고수량</span>
-          ${r.stockTransferred ? `<span class="inline-flex items-center text-[10px] font-bold px-1.5 py-0.2 rounded bg-sky-50 text-blue-700 border border-sky-200">✓ 재고 이관 완료</span>` : ""}
-        </div>
-        <strong class="text-sm font-extrabold text-slate-900 mt-0.5 block">${esc(vt(r.qtyStock))}</strong>
-      </div><div class="bg-rose-50/70 p-2.5 rounded-xl border border-rose-200"><span class="block text-[11px] text-rose-600 font-semibold">불량수량</span><strong class="text-sm font-extrabold text-rose-700 mt-0.5 block">${esc(vt(r.qtyDefect))}</strong></div></div></div>`;
+      const rb = (d && d.base > 0)
+        ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-[2px] border tab-num ${d.defect > 0 ? "bg-rose-50 text-[#b42313] border-rose-200 font-bold" : "bg-slate-50 text-slate-600 border-slate-200"}">불량률 ${d.rate.toFixed(1)}%</span>`
+        : "";
+      return `<div><div class="flex items-center justify-between mb-1.5"><span class="text-[11.5px] font-bold text-slate-700">수량 현황</span>${rb}</div><div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center"><div class="bg-slate-50 py-2.5 px-2 rounded-[3px] border border-slate-200"><span class="block text-[11px] text-slate-500 font-medium">작업수량</span><strong class="text-[15px] font-extrabold mt-0.5 block tab-num ${hasVal(wk) ? "text-slate-900" : "text-slate-400"}">${esc(vt(wk))}</strong></div><div class="bg-slate-50 py-2.5 px-2 rounded-[3px] border border-slate-200"><span class="block text-[11px] text-slate-500 font-medium">납품수량</span><strong class="text-[15px] font-extrabold mt-0.5 block tab-num ${hasVal(r.qtyDelivered) ? "text-slate-900" : "text-slate-400"}">${esc(vt(r.qtyDelivered))}</strong></div><div class="bg-slate-50 py-2.5 px-2 rounded-[3px] border border-slate-200"><div class="flex items-center justify-center gap-1"><span class="block text-[11px] text-slate-500 font-medium">재고수량</span>${r.stockTransferred ? `<span class="inline-flex items-center text-[9.5px] font-semibold px-1 py-0.2 rounded-[2px] bg-white text-[#1f5a92] border border-slate-300">이관완료</span>` : ""}</div><strong class="text-[15px] font-extrabold mt-0.5 block tab-num ${hasVal(r.qtyStock) ? "text-slate-900" : "text-slate-400"}">${esc(vt(r.qtyStock))}</strong></div><div class="py-2.5 px-2 rounded-[3px] border ${hasDef ? "bg-rose-50/60 border-rose-200" : "bg-slate-50 border-slate-200"}"><span class="block text-[11px] font-medium ${hasDef ? "text-[#b42313]" : "text-slate-500"}">불량수량</span><strong class="text-[15px] font-extrabold mt-0.5 block tab-num ${hasDef ? "text-[#b42313]" : "text-slate-400"}">${esc(vt(r.qtyDefect))}</strong></div></div></div>`;
     }
 
     window.selectDocCheck = function (type, val) {
@@ -4873,6 +4890,107 @@
       renderAll();
     };
 
+    window.setDetailFiltersOpen = function (open) {
+      detailFiltersOpen = Boolean(open);
+      if (!detailFiltersOpen) closePackingFilterMenu();
+      syncDetailFilterUI();
+    };
+
+    window.toggleDetailFilters = function () {
+      setDetailFiltersOpen(!detailFiltersOpen);
+    };
+
+    function getActiveDetailFilters() {
+      const items = [];
+      const cat = document.getElementById("filterCategory")?.value || "";
+      if (cat) items.push({ key: "category", val: cat, label: `분류: ${cat}` });
+      const title = document.getElementById("filterTitleType")?.value || "";
+      if (title) items.push({ key: "title", val: title, label: `제목: ${title}` });
+      const stEl = document.getElementById("filterStatus");
+      if (stEl && stEl.value) {
+        const stLabel = stEl.options[stEl.selectedIndex]?.text || stEl.value;
+        items.push({ key: "status", val: stEl.value, label: `단계: ${stLabel}` });
+      }
+      selectedPackingFilters.forEach(v => {
+        items.push({ key: "packing", val: v, label: v });
+      });
+      const photo = document.getElementById("filterPhotoStatus")?.value || "";
+      if (photo) {
+        const shortPhoto = photo === "사진 업데이트 완료" ? "완료" : photo === "사진 미완료" ? "미완료" : "해당없음";
+        items.push({ key: "photo", val: photo, label: `사진: ${shortPhoto}` });
+      }
+      const worker = (document.getElementById("filterWorker")?.value || "").trim();
+      if (worker) items.push({ key: "worker", val: worker, label: `담당자: ${worker}` });
+      const dFrom = document.getElementById("filterDateFrom")?.value || "";
+      const dTo = document.getElementById("filterDateTo")?.value || "";
+      if (dFrom || dTo) {
+        const dt = document.getElementById("filterDateType")?.value || "completedDate";
+        const dtLabel = dt === "completedDate" ? "완료일" : dt === "salesDueDate" ? "납기일" : "작업일";
+        items.push({ key: "date", val: "date", label: `${dtLabel}: ${dFrom || ""}~${dTo || ""}` });
+      }
+      selectedReportFilters.forEach(v => {
+        const s = v === "성적서 완료" ? "완료" : v === "성적서 미완료" ? "미완료" : "없음";
+        items.push({ key: "report", val: v, label: `성적서: ${s}` });
+      });
+      selectedCoatingFilters.forEach(v => {
+        const s = v === "코팅데이터 있음" ? "있음" : v === "코팅데이터 대기" ? "대기" : "없음";
+        items.push({ key: "coating", val: v, label: `코팅: ${s}` });
+      });
+      return items;
+    }
+
+    window.clearSingleDetailFilter = function (key, val) {
+      if (key === "category") document.getElementById("filterCategory").value = "";
+      else if (key === "title") document.getElementById("filterTitleType").value = "";
+      else if (key === "status") document.getElementById("filterStatus").value = "";
+      else if (key === "packing") { selectedPackingFilters.delete(val); syncPackingFilterUI(); }
+      else if (key === "photo") document.getElementById("filterPhotoStatus").value = "";
+      else if (key === "worker") document.getElementById("filterWorker").value = "";
+      else if (key === "date") { document.getElementById("filterDateFrom").value = ""; document.getElementById("filterDateTo").value = ""; }
+      else if (key === "report") { selectedReportFilters.delete(val); syncDocFilterButtons(); }
+      else if (key === "coating") { selectedCoatingFilters.delete(val); syncDocFilterButtons(); }
+      listCurrentPage = 1;
+      renderAll();
+    };
+
+    function syncDetailFilterUI() {
+      const panel = document.getElementById("detailFilterPanel");
+      const btn = document.getElementById("detailFilterToggleBtn");
+      const labelEl = document.getElementById("detailFilterToggleLabel");
+      const badgeEl = document.getElementById("detailFilterCountBadge");
+      const caret = document.getElementById("detailFilterCaret");
+      const chipsEl = document.getElementById("activeDetailFilterChips");
+      const active = getActiveDetailFilters();
+      const cnt = active.length;
+
+      if (panel) panel.classList.toggle("hidden", !detailFiltersOpen);
+      if (btn) {
+        btn.setAttribute("aria-expanded", String(detailFiltersOpen));
+        const highlight = detailFiltersOpen || cnt > 0;
+        btn.className = highlight
+          ? "is-active h-8 flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 text-xs font-bold text-[#1f5a92] bg-[#dfeaf5] hover:bg-[#d3e3f2] border border-[#1f5a92] rounded-[3px] transition whitespace-nowrap"
+          : "h-8 flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-3 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-[#cbd5e1] rounded-[3px] transition whitespace-nowrap";
+      }
+      if (labelEl) labelEl.textContent = detailFiltersOpen ? "상세 접기" : "상세 필터";
+      if (badgeEl) {
+        badgeEl.textContent = String(cnt);
+        badgeEl.classList.toggle("hidden", cnt === 0);
+      }
+      if (caret) caret.style.transform = detailFiltersOpen ? "rotate(180deg)" : "";
+
+      if (chipsEl) {
+        if (!detailFiltersOpen && cnt > 0) {
+          chipsEl.innerHTML = `<span class="text-[10.5px] font-bold text-slate-500 mr-0.5">적용 중:</span>` + active.map(it =>
+            `<span class="active-filter-chip inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-[#dfeaf5] text-[#1f5a92] border border-[#93b2cb] font-semibold leading-tight"><span>${esc(it.label)}</span><button type="button" onclick="clearSingleDetailFilter('${esc(it.key)}', '${esc(it.val)}')" title="이 필터 해제" class="hover:text-rose-700 font-extrabold leading-none ml-0.5">×</button></span>`
+          ).join("");
+          chipsEl.classList.remove("hidden");
+        } else {
+          chipsEl.innerHTML = "";
+          chipsEl.classList.add("hidden");
+        }
+      }
+    }
+
     window.resetFilters = function () {
       quickFilterMode = "ALL";
       dueFilterMode = "ALL";
@@ -4932,6 +5050,7 @@
       const packingTabBadge = document.getElementById("packingTabBadge");
       if (packingTabBadge) packingTabBadge.textContent = `${totalPackPendingCnt}`;
       syncQuickAndDueUI();
+      syncDetailFilterUI();
 
       syncListSortAndPageUI();
       const filtered = getFilteredRecords();
@@ -5915,6 +6034,7 @@
           document.getElementById("filterDateTo").value = `${issueSelectedYear}-12-31`;
         }
       }
+      detailFiltersOpen = true;
       switchTab("list");
       renderAll();
       showToast("선택한 기간의 이슈 이력건으로 필터링되었습니다.");
@@ -6546,51 +6666,61 @@
       const reworkBtnEl = document.getElementById("detailReworkBtn");
       if (reworkBtnEl) {
         reworkBtnEl.className = hasDefectForRework
-          ? "px-3.5 py-2.5 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition"
-          : "px-3.5 py-2.5 rounded-xl text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 shadow-xs transition";
+          ? "dense-btn-outline text-xs py-1.5 px-3 text-[#b42313] border-rose-300 hover:bg-rose-50"
+          : "dense-btn-outline text-xs py-1.5 px-3";
       }
 
       const isRootIncoming = isIncomingInspectionTitle(rootRec);
       const detailChildLabel = isRootIncoming ? "재입고" : "추가등록";
-      const reworkSummaryHtml = (children.length > 0 || r.parentRecordId) ? `<div class="bg-indigo-50/70 p-3.5 rounded-xl border border-indigo-200 space-y-2 text-xs">
+      const reworkSummaryHtml = (children.length > 0 || r.parentRecordId) ? `<div class="bg-slate-50 p-3 rounded-[3px] border border-slate-200 space-y-2 text-xs">
         <div class="flex items-center justify-between">
-          <span class="font-extrabold text-indigo-950">${isRootIncoming ? `🔄 재연마 · 재가공 연결 이력 (총 ${children.length + 1}차)` : `🔄 추가등록 연결 이력 (총 ${children.length + 1}건)`}</span>
-          <span class="font-bold text-emerald-700">누적 양품: ${(toNum(rootRec.qtyStock) + children.reduce((s, c) => s + toNum(c.qtyStock), 0)).toLocaleString()} ea</span>
+          <span class="font-bold text-slate-800">${isRootIncoming ? `재연마 · 재가공 연결 이력 (총 ${children.length + 1}차)` : `추가등록 연결 이력 (총 ${children.length + 1}건)`}</span>
+          <span class="text-[11px] font-semibold text-slate-600 tab-num">누적 양품 ${(toNum(rootRec.qtyStock) + children.reduce((s, c) => s + toNum(c.qtyStock), 0)).toLocaleString()}ea</span>
         </div>
         <div class="space-y-1">
-          <div onclick="openDetailModal('${rootRec.id}')" class="px-2.5 py-1.5 rounded-lg border cursor-pointer flex items-center justify-between ${rootRec.id === r.id ? "bg-purple-100 border-purple-400 font-bold" : "bg-white border-slate-200 hover:bg-purple-50"}">
-            <span>[1차 원본] ${esc(rootRec.workDate)} · ${esc(rootRec.title)}</span>
-            <span class="text-purple-800 font-semibold">${esc(formatQtyInline(rootRec) || "-")}</span>
+          <div onclick="openDetailModal('${rootRec.id}')" class="px-2.5 py-1.5 rounded-[2px] border cursor-pointer flex items-center justify-between gap-2 transition ${rootRec.id === r.id ? "detail-rework-active bg-[#dfeaf5] border-[#1f5a92] font-bold text-slate-900" : "bg-white border-slate-200 text-slate-700 hover:bg-slate-100"}">
+            <span class="truncate">[1차 원본] ${esc(rootRec.workDate)} · ${esc(rootRec.title)}</span>
+            <span class="text-[11px] text-slate-600 font-medium shrink-0 tab-num">${esc(formatQtyInline(rootRec) || "-")}</span>
           </div>
-          ${children.map((c, idx) => `<div onclick="openDetailModal('${c.id}')" class="px-2.5 py-1.5 rounded-lg border cursor-pointer flex items-center justify-between ${c.id === r.id ? "bg-purple-100 border-purple-400 font-bold" : "bg-white border-slate-200 hover:bg-purple-50"}">
-            <span>[${idx + 1}차 ${detailChildLabel}] ${esc(c.workDate)} · ${esc(c.title)}</span>
-            <span class="text-purple-800 font-semibold">${esc(formatQtyInline(c) || "-")}</span>
+          ${children.map((c, idx) => `<div onclick="openDetailModal('${c.id}')" class="px-2.5 py-1.5 rounded-[2px] border cursor-pointer flex items-center justify-between gap-2 transition ${c.id === r.id ? "detail-rework-active bg-[#dfeaf5] border-[#1f5a92] font-bold text-slate-900" : "bg-white border-slate-200 text-slate-700 hover:bg-slate-100"}">
+            <span class="truncate">[${idx + 1}차 ${detailChildLabel}] ${esc(c.workDate)} · ${esc(c.title)}</span>
+            <span class="text-[11px] text-slate-600 font-medium shrink-0 tab-num">${esc(formatQtyInline(c) || "-")}</span>
           </div>`).join("")}
         </div>
       </div>` : "";
 
-      const filesHtml = (r.files && r.files.length > 0) ? `<div><div class="flex items-center justify-between mb-2"><span class="text-xs font-bold text-slate-700">📎 연결된 성적서 / 측정 데이터 파일 (${r.files.length}건)</span>${r.files.filter(f => f.dataUrl || f.splitStored).length > 1 ? `<button type="button" onclick="downloadAllRecordDocs()" class="text-xs font-bold text-blue-700 hover:text-blue-900 bg-blue-50 hover:bg-blue-100 px-2.5 py-1 rounded-lg border border-blue-200 transition">📥 자료 전체 저장 (${r.files.filter(f => f.dataUrl || f.splitStored).length}건)</button>` : ""}</div><div class="space-y-1.5">${r.files.map((f, fIdx) => `<div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-lg border border-slate-200 text-xs"><span class="font-medium text-slate-800 truncate">${esc(f.name)} <span class="text-slate-400">(${esc(f.size)})</span></span>${(f.dataUrl || f.splitStored) ? `<button type="button" onclick="downloadRecordFileAt(${fIdx})" class="text-blue-700 hover:underline font-bold shrink-0 ml-2">다운로드</button>` : `<span class="text-slate-400 text-[11px]">파일명 기록됨</span>`}</div>`).join("")}</div></div>` : "";
-      const packBadgeText = r.packingStatus === "포장 완료" ? `<strong class="text-teal-700">📦 포장 완료</strong>` : r.packingStatus === "포장 미완료" ? `<strong class="text-amber-700">⏳ 포장 미완료</strong>` : `<strong class="text-slate-500">해당없음</strong>`;
-      const photoUpdateText = r.photoUpdateStatus === "사진 업데이트 완료" ? `<strong class="text-emerald-700">📷 사진 업데이트 완료</strong>` : r.photoUpdateStatus === "사진 미완료" ? `<strong class="text-amber-700">⏳ 사진 미완료</strong>` : `<strong class="text-slate-500">해당없음</strong>`;
+      const filesHtml = (r.files && r.files.length > 0) ? `<div><div class="flex items-center justify-between mb-1.5"><span class="text-[11.5px] font-bold text-slate-700">첨부 파일 <span class="text-slate-400 font-semibold">(${r.files.length}건)</span></span>${r.files.filter(f => f.dataUrl || f.splitStored).length > 1 ? `<button type="button" onclick="downloadAllRecordDocs()" class="dense-btn-outline text-[11px] py-1 px-2.5">전체 저장 (${r.files.filter(f => f.dataUrl || f.splitStored).length}건)</button>` : ""}</div><div class="space-y-1">${r.files.map((f, fIdx) => `<div class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-[3px] border border-slate-200 text-xs"><span class="font-medium text-slate-800 truncate">${esc(f.name)} <span class="text-slate-400">(${esc(f.size)})</span></span>${(f.dataUrl || f.splitStored) ? `<button type="button" onclick="downloadRecordFileAt(${fIdx})" class="text-[#1f5a92] hover:underline font-semibold shrink-0 ml-2">다운로드</button>` : `<span class="text-slate-400 text-[11px]">파일명만 기록</span>`}</div>`).join("")}</div></div>` : "";
+      const judgmentVal = r.judgment || "해당없음";
+      const judgmentCls = judgmentVal === "불합격" ? "font-bold text-[#b42313]" : judgmentVal === "조건부합격" ? "font-bold text-amber-700" : judgmentVal === "합격" ? "font-bold text-slate-900" : "font-medium text-slate-400";
+      const reportVal = r.reportStatus || "해당없음";
+      const reportDisp = reportVal === "성적서 없음" ? "해당없음" : reportVal;
+      const reportCls = reportVal === "성적서 미완료" ? "font-bold text-amber-700" : reportVal === "성적서 완료" ? "font-bold text-slate-900" : "font-medium text-slate-400";
+      const coatingVal = r.coatingDataStatus || "해당없음";
+      const coatingDisp = coatingVal === "코팅데이터 없음" ? "해당없음" : coatingVal;
+      const coatingCls = coatingVal === "코팅데이터 대기" ? "font-bold text-amber-700" : coatingVal === "코팅데이터 있음" ? "font-bold text-slate-900" : "font-medium text-slate-400";
+      const packBadgeText = r.packingStatus === "포장 완료" ? `<strong class="font-bold text-slate-900">포장 완료</strong>` : r.packingStatus === "포장 미완료" ? `<strong class="font-bold text-amber-700">포장 미완료</strong>` : `<strong class="font-medium text-slate-400">해당없음</strong>`;
+      const photoUpdateText = r.photoUpdateStatus === "사진 업데이트 완료" ? `<strong class="font-bold text-slate-900">완료</strong>` : r.photoUpdateStatus === "사진 미완료" ? `<strong class="font-bold text-amber-700">미완료</strong>` : `<strong class="font-medium text-slate-400">해당없음</strong>`;
       const certBtnEl = document.getElementById("detailCertBtn");
-      if (certBtnEl) certBtnEl.textContent = r.certificateData ? "📄 성적서 수정/발행" : "📄 성적서 발행";
+      if (certBtnEl) certBtnEl.textContent = r.certificateData ? "성적서 수정/발행" : "성적서 발행";
       const savedCertHtml = renderSavedCertCard(r);
-      const initialPhotosArea = pCnt > 0 ? `<div id="detailPhotosContainer" class="pt-1"><div class="text-xs font-bold text-slate-500 py-4 text-center bg-slate-50 rounded-xl border border-slate-200 animate-pulse">📷 첨부 현장 사진 ${pCnt}장 불러오는 중...</div></div>` : "";
+      const initialPhotosArea = pCnt > 0 ? `<div id="detailPhotosContainer" class="pt-0.5"><div class="text-xs font-medium text-slate-500 py-4 text-center bg-slate-50 rounded-[3px] border border-slate-200 animate-pulse">첨부 현장 사진 ${pCnt}장 불러오는 중...</div></div>` : "";
 
-      const issueDetailCardHtml = hasIssueHistory(r) ? `<div class="bg-rose-50/70 p-3.5 rounded-xl border border-rose-200 space-y-1.5 text-xs"><div class="flex flex-wrap items-center justify-between gap-2"><span class="font-extrabold text-rose-800">🚨 이슈 발생 이력 (${isHoldStatus(r.status) ? "현재 보류 중" : isCompletedStatus(r.status) ? "이슈 해소 후 완료" : `${normalizeStatus(r.status)} · 이슈 이력`})</span>${r.issueDate ? `<span class="font-mono font-bold text-rose-700">발생일: ${esc(r.issueDate)}</span>` : ""}</div>${r.issueReason ? `<div class="text-rose-950 font-medium whitespace-pre-line break-words leading-relaxed">${esc(r.issueReason)}</div>` : `<div class="text-rose-700/80">기록된 별도 이슈 사유 없음</div>`}</div>` : "";
+      const issueDetailCardHtml = hasIssueHistory(r) ? `<div class="detail-issue-bar bg-slate-50 p-3 rounded-[3px] border border-slate-200 border-l-[3px] border-l-[#b42313] space-y-1 text-xs"><div class="flex flex-wrap items-center justify-between gap-2"><span class="font-bold text-[#b42313]">이슈 발생 이력 <span class="font-medium text-slate-600">· ${isHoldStatus(r.status) ? "현재 보류 중" : isCompletedStatus(r.status) ? "이슈 해소 후 완료" : normalizeStatus(r.status)}</span></span>${r.issueDate ? `<span class="font-mono text-[11px] text-slate-500">발생일 ${esc(r.issueDate)}</span>` : ""}</div>${r.issueReason ? `<div class="text-slate-800 whitespace-pre-line break-words leading-relaxed">${esc(r.issueReason)}</div>` : `<div class="text-slate-400">기록된 별도 이슈 사유 없음</div>`}</div>` : "";
       const metaAuditParts = [];
       if (r.createdAt) metaAuditParts.push(`최초 등록: ${formatKstYmdHm(r.createdAt)}${r.createdBy ? ` (${r.createdBy})` : ""}`);
       if (r.updatedAt) metaAuditParts.push(`최근 수정: ${formatKstYmdHm(r.updatedAt)}${r.updatedBy ? ` (${r.updatedBy})` : ""}`);
-      const auditMetaHtml = metaAuditParts.length > 0 ? `<div class="text-[11px] text-slate-400 flex flex-wrap items-center gap-x-3 gap-y-0.5">${metaAuditParts.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : "";
+      const auditMetaHtml = metaAuditParts.length > 0 ? `<div class="text-[11px] text-slate-400 flex flex-wrap items-center gap-x-3 gap-y-0.5 mt-1">${metaAuditParts.map(t => `<span>${esc(t)}</span>`).join("")}</div>` : "";
       const recLogs = activityLogs.filter(l => l.recordId === r.id).slice(0, 6);
-      const recLogsHtml = recLogs.length > 0 ? `<div class="bg-slate-50 rounded-xl border border-slate-200 p-3 space-y-1.5 text-xs"><div class="flex items-center justify-between"><span class="font-bold text-slate-700">🕒 이 업무의 최근 변경 이력 (${recLogs.length}건)</span><button type="button" onclick="requestCloseModal('detailModal'); document.getElementById('activitySearchInput').value='${esc(r.lotNo || r.workNo || "")}'; switchTab('activity');" class="text-[11px] font-bold text-blue-700 hover:underline">전체 보기 →</button></div><div class="divide-y divide-slate-200/70">${recLogs.map(l => `<div class="py-1.5 flex flex-wrap items-start justify-between gap-1 text-[11px]"><div class="min-w-0 flex-1">${activityActionBadgeHtml(l.action, l.actionLabel)} <strong class="text-slate-800 ml-1">${esc(l.actor)}</strong> <span class="text-slate-600 ml-1">${esc(l.summary)}</span>${(l.changes && l.changes.length > 0) ? `<div class="text-[10px] text-slate-500 mt-0.5 truncate">${l.changes.map(c => `${c.label}: ${c.before}→${c.after}`).join(" · ")}</div>` : ""}</div><span class="font-mono text-[10px] text-slate-400 shrink-0">${esc(formatKstYmdHm(l.ts))}</span></div>`).join("")}</div></div>` : "";
-      document.getElementById("detailBody").innerHTML = `<div class="flex items-start justify-between gap-2"><h4 class="text-lg font-extrabold text-slate-900 leading-snug break-words">${esc(r.title)}</h4><div class="shrink-0 flex items-center gap-1">${statusBadgeWithIssue(r)}</div></div>${auditMetaHtml}${issueDetailCardHtml}${reworkSummaryHtml}${renderQtyCards(r)}${renderDetailSubItemsTable(r)}<div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs"><div><span class="text-slate-400 block">작업일자</span><strong class="text-slate-800">${esc(r.workDate)}</strong></div><div><span class="text-slate-400 block">⏰ 영업납기일</span><div class="mt-0.5 flex flex-wrap items-center gap-1"><strong class="${r.salesDueDate ? "text-orange-700" : "text-slate-400"}">${esc(r.salesDueDate || "미정")}</strong>${r.salesDueDate && !isCompletedStatus(r.status) ? renderSalesDueBadge(r, true) : ""}${renderDetailCalendarSyncBadge(r)}</div></div><div><span class="text-slate-400 block">작업완료날짜</span><strong class="${r.completedDate ? "text-emerald-700" : "text-slate-400"}">${esc(r.completedDate || "-")}</strong></div><div><span class="text-slate-400 block">판정 결과</span><strong class="text-purple-800">${esc(r.judgment || "해당없음")}</strong></div><div><span class="text-slate-400 block">검사 / 작업 담당자</span><strong class="text-slate-800">${esc(r.worker)}</strong></div><div><span class="text-slate-400 block">포장 담당자</span><strong class="text-teal-700">${esc(r.packer || "-")}</strong></div><div><span class="text-slate-400 block">포장 여부 (출하)</span>${packBadgeText}</div><div><span class="text-slate-400 block">관리번호 / Lot</span><strong class="text-indigo-700 break-all">${esc(r.lotNo || "-")}</strong></div><div><span class="text-slate-400 block">고객사 (납품처)</span><strong class="text-slate-800 break-words">${esc(r.client || "-")}</strong></div><div><span class="text-slate-400 block">외주(협력)업체명</span><strong class="text-purple-800 break-words">${esc(r.vendor || "-")}</strong></div><div><span class="text-slate-400 block">제품명 (품명)</span><strong class="text-slate-800 break-words">${esc(r.productName || "-")}</strong></div><div><span class="text-slate-400 block">품번 (Part No.)</span><strong class="text-slate-800 break-all">${esc(r.partNo || "-")}</strong></div><div><span class="text-slate-400 block">성적서 유무</span><strong class="text-blue-700">${esc(r.reportStatus || "해당없음")}</strong></div><div><span class="text-slate-400 block">코팅데이터 유무</span><strong class="text-purple-700">${esc(r.coatingDataStatus || "해당없음")}</strong></div><div><span class="text-slate-400 block">사진 업데이트 여부</span>${photoUpdateText}</div></div>${r.description ? `<div><div class="text-xs font-bold text-slate-700 mb-1">작업 및 검사 상세내용</div><div class="bg-white p-3 rounded-xl border border-slate-200 text-slate-800 break-all whitespace-pre-line leading-relaxed">${esc(r.description)}</div></div>` : ""}${r.result ? `<div><div class="text-xs font-bold text-slate-700 mb-1">검사 및 작업 결과</div><div class="bg-emerald-50/70 p-3 rounded-xl border border-emerald-200 text-emerald-950 font-medium break-all whitespace-pre-line leading-relaxed">${esc(r.result)}</div></div>` : ""}${r.remarks ? `<div><div class="text-xs font-bold text-slate-700 mb-1">특이사항 / 공유 메모</div><div class="bg-amber-50/80 p-3 rounded-xl border border-amber-200 text-amber-950 break-all whitespace-pre-line leading-relaxed">${esc(r.remarks)}</div></div>` : ""}${r.packingNote ? `<div><div class="text-xs font-bold text-teal-900 mb-1">📦 포장 / 출하 비고 (작업자 코멘트)</div><div class="bg-teal-50/80 p-3 rounded-xl border border-teal-200 text-teal-950 break-all whitespace-pre-line leading-relaxed">${esc(r.packingNote)}</div></div>` : ""}${savedCertHtml}${initialPhotosArea}${filesHtml}${recLogsHtml}`;
+      const recLogsHtml = recLogs.length > 0 ? `<div class="bg-slate-50 rounded-[3px] border border-slate-200 p-3 space-y-1.5 text-xs"><div class="flex items-center justify-between"><span class="text-[11.5px] font-bold text-slate-700">최근 변경 이력 <span class="text-slate-400 font-semibold">(${recLogs.length}건)</span></span><button type="button" onclick="requestCloseModal('detailModal'); document.getElementById('activitySearchInput').value='${esc(r.lotNo || r.workNo || "")}'; switchTab('activity');" class="text-[11px] font-semibold text-[#1f5a92] hover:underline">전체 보기 →</button></div><div class="divide-y divide-slate-200/70">${recLogs.map(l => `<div class="py-1.5 flex flex-wrap items-start justify-between gap-1 text-[11px]"><div class="min-w-0 flex-1">${activityActionBadgeHtml(l.action, l.actionLabel)} <strong class="text-slate-800 ml-1">${esc(l.actor)}</strong> <span class="text-slate-600 ml-1">${esc(l.summary)}</span>${(l.changes && l.changes.length > 0) ? `<div class="text-[10px] text-slate-500 mt-0.5 truncate">${l.changes.map(c => `${c.label}: ${c.before}→${c.after}`).join(" · ")}</div>` : ""}</div><span class="font-mono text-[10px] text-slate-400 shrink-0">${esc(formatKstYmdHm(l.ts))}</span></div>`).join("")}</div></div>` : "";
+      const dueInfoDetail = getSalesDueInfo(r);
+      const dueDateCls = !r.salesDueDate ? "font-medium text-slate-400" : dueInfoDetail.key === "OVERDUE" ? "font-bold text-[#b42313]" : "font-bold text-slate-900";
+      document.getElementById("detailBody").innerHTML = `<div class="pb-3 border-b border-slate-200"><div class="flex items-start justify-between gap-2"><h4 class="text-[17px] font-extrabold text-slate-900 leading-snug break-words">${esc(r.title)}</h4><div class="shrink-0 flex items-center gap-1">${statusBadgeWithIssue(r)}</div></div>${auditMetaHtml}</div>${issueDetailCardHtml}${reworkSummaryHtml}${renderQtyCards(r)}${renderDetailSubItemsTable(r)}<div class="grid grid-cols-2 sm:grid-cols-3 gap-x-4 gap-y-3 bg-slate-50 p-3.5 rounded-[3px] border border-slate-200 text-xs"><div><span class="text-[11px] text-slate-500 block mb-0.5">작업일자</span><strong class="font-bold text-slate-900 tab-num">${esc(r.workDate)}</strong></div><div><span class="text-[11px] text-slate-500 block mb-0.5">영업납기일</span><div class="flex flex-wrap items-center gap-1"><strong class="${dueDateCls} tab-num">${esc(r.salesDueDate || "미정")}</strong>${r.salesDueDate && !isCompletedStatus(r.status) ? renderSalesDueBadge(r, true) : ""}${renderDetailCalendarSyncBadge(r)}</div></div><div><span class="text-[11px] text-slate-500 block mb-0.5">작업완료날짜</span><strong class="tab-num ${r.completedDate ? "font-bold text-slate-900" : "font-medium text-slate-400"}">${esc(r.completedDate || "-")}</strong></div><div><span class="text-[11px] text-slate-500 block mb-0.5">판정 결과</span><strong class="${judgmentCls}">${esc(judgmentVal)}</strong></div><div><span class="text-[11px] text-slate-500 block mb-0.5">검사 / 작업 담당자</span><strong class="font-bold text-slate-900">${esc(r.worker)}</strong></div><div><span class="text-[11px] text-slate-500 block mb-0.5">포장 담당자</span><strong class="${r.packer ? "font-bold text-slate-900" : "font-medium text-slate-400"}">${esc(r.packer || "-")}</strong></div><div><span class="text-[11px] text-slate-500 block mb-0.5">관리번호 / Lot</span><strong class="${r.lotNo ? "font-bold text-[#1f5a92]" : "font-medium text-slate-400"} break-all">${esc(r.lotNo || "-")}</strong></div><div><span class="text-[11px] text-slate-500 block mb-0.5">고객사 (납품처)</span><strong class="${r.client ? "font-bold text-slate-900" : "font-medium text-slate-400"} break-words">${esc(r.client || "-")}</strong></div><div><span class="text-[11px] text-slate-500 block mb-0.5">외주(협력)업체명</span><strong class="${r.vendor ? "font-bold text-slate-900" : "font-medium text-slate-400"} break-words">${esc(r.vendor || "-")}</strong></div><div class="col-span-2"><span class="text-[11px] text-slate-500 block mb-0.5">제품명 (품명)</span><strong class="${r.productName ? "font-semibold text-slate-900" : "font-medium text-slate-400"} break-words">${esc(r.productName || "-")}</strong></div><div><span class="text-[11px] text-slate-500 block mb-0.5">품번 (Part No.)</span><strong class="${r.partNo ? "font-semibold text-slate-900" : "font-medium text-slate-400"} break-all">${esc(r.partNo || "-")}</strong></div><div class="col-span-2 sm:col-span-3 pt-2.5 border-t border-slate-200/80 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2.5"><div><span class="text-[11px] text-slate-500 block mb-0.5">성적서</span><strong class="${reportCls}">${esc(reportDisp)}</strong></div><div><span class="text-[11px] text-slate-500 block mb-0.5">코팅데이터</span><strong class="${coatingCls}">${esc(coatingDisp)}</strong></div><div><span class="text-[11px] text-slate-500 block mb-0.5">포장 여부</span>${packBadgeText}</div><div><span class="text-[11px] text-slate-500 block mb-0.5">사진 업데이트</span>${photoUpdateText}</div></div></div>${r.description ? `<div><div class="text-[11.5px] font-bold text-slate-700 mb-1">작업 및 검사 상세내용</div><div class="bg-white px-3 py-2.5 rounded-[3px] border border-slate-200 text-xs sm:text-[13px] text-slate-800 break-words whitespace-pre-line leading-relaxed">${esc(r.description)}</div></div>` : ""}${r.result ? `<div><div class="text-[11.5px] font-bold text-slate-700 mb-1">검사 및 작업 결과</div><div class="bg-white px-3 py-2.5 rounded-[3px] border border-slate-200 text-xs sm:text-[13px] text-slate-800 break-words whitespace-pre-line leading-relaxed">${esc(r.result)}</div></div>` : ""}${r.remarks ? `<div><div class="text-[11.5px] font-bold text-slate-700 mb-1">특이사항 / 공유 메모</div><div class="detail-note-muted bg-white px-3 py-2.5 rounded-[3px] border border-slate-200 border-l-[3px] border-l-slate-400 text-xs sm:text-[13px] text-slate-800 break-words whitespace-pre-line leading-relaxed">${esc(r.remarks)}</div></div>` : ""}${r.packingNote ? `<div><div class="text-[11.5px] font-bold text-slate-700 mb-1">포장 / 출하 비고</div><div class="detail-note-accent bg-white px-3 py-2.5 rounded-[3px] border border-slate-200 border-l-[3px] border-l-[#1f5a92] text-xs sm:text-[13px] text-slate-800 break-words whitespace-pre-line leading-relaxed">${esc(r.packingNote)}</div></div>` : ""}${savedCertHtml}${initialPhotosArea}${filesHtml}${recLogsHtml}`;
       document.getElementById("detailModal").classList.remove("hidden"); pushModalHistory("detailModal");
 
       if (pCnt > 0) {
         const photos = await loadRecordPhotos(r), container = document.getElementById("detailPhotosContainer");
         if (container && selectedRecordId === id) {
-          container.innerHTML = photos.length === 0 ? `<p class="text-xs text-slate-400">저장된 사진을 불러올 수 없습니다.</p>` : `<div class="flex items-center justify-between mb-2"><span class="text-xs font-bold text-slate-700">📷 첨부 현장 사진 (${photos.length}장) <span class="text-[11px] font-normal text-slate-400">· 터치 시 확대</span></span><button type="button" onclick="downloadAllRecordPhotos()" class="text-xs font-bold text-purple-700 hover:text-purple-900 bg-purple-50 hover:bg-purple-100 px-2.5 py-1 rounded-lg border border-purple-200 transition">📥 전체 저장 (${photos.length}장)</button></div><div class="grid grid-cols-3 sm:grid-cols-4 gap-2 pb-2">${photos.map((src, idx) => `<div class="relative group rounded-lg overflow-hidden border border-slate-200"><img src="${src}" onclick="openLightbox(${idx})" class="w-full h-24 object-cover cursor-zoom-in group-hover:opacity-90 transition" /><button type="button" onclick="event.stopPropagation(); downloadPhotoAt(${idx})" class="absolute bottom-1.5 right-1.5 bg-slate-900/80 hover:bg-purple-700 text-white text-[11px] font-bold px-2 py-0.5 rounded shadow transition">📥</button></div>`).join("")}</div>`;
+          container.innerHTML = photos.length === 0 ? `<p class="text-xs text-slate-400">저장된 사진을 불러올 수 없습니다.</p>` : `<div class="flex items-center justify-between mb-1.5"><span class="text-[11.5px] font-bold text-slate-700">첨부 현장 사진 <span class="text-slate-400 font-semibold">(${photos.length}장)</span> <span class="text-[11px] font-normal text-slate-400">· 클릭 시 확대</span></span><button type="button" onclick="downloadAllRecordPhotos()" class="dense-btn-outline text-[11px] py-1 px-2.5">전체 저장 (${photos.length}장)</button></div><div class="grid grid-cols-3 sm:grid-cols-4 gap-2 pb-1">${photos.map((src, idx) => `<div class="relative group rounded-[3px] overflow-hidden border border-slate-200"><img src="${src}" onclick="openLightbox(${idx})" class="w-full h-24 object-cover cursor-zoom-in group-hover:opacity-90 transition" /><button type="button" onclick="event.stopPropagation(); downloadPhotoAt(${idx})" title="사진 저장" class="absolute bottom-1 right-1 bg-slate-900/75 hover:bg-slate-900 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded-[2px] transition">저장</button></div>`).join("")}</div>`;
         }
       }
     };
@@ -8251,26 +8381,26 @@
       const c = r.certificateData;
       if (!c) return "";
       const savedDateStr = c.savedAt ? formatKstYmdHm(c.savedAt) : "";
-      return `<div class="bg-indigo-50/70 p-3.5 rounded-xl border border-indigo-200 space-y-2.5 text-xs">
+      return `<div class="bg-slate-50 p-3 rounded-[3px] border border-slate-200 space-y-2.5 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-1.5">
-            <span class="font-extrabold text-indigo-950">📄 저장된 성적서 (Certificate)</span>
-            <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded bg-white border border-indigo-200 text-indigo-800">${esc(c.certNo || "-")}</span>
+            <span class="font-bold text-slate-800">저장된 성적서</span>
+            <span class="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded-[2px] bg-white border border-slate-300 text-[#1f5a92]">${esc(c.certNo || "-")}</span>
           </div>
-          ${savedDateStr ? `<span class="text-[11px] text-slate-500">저장: ${esc(savedDateStr)}</span>` : ""}
+          ${savedDateStr ? `<span class="text-[11px] text-slate-400">저장 ${esc(savedDateStr)}</span>` : ""}
         </div>
-        <div class="bg-white/90 p-2.5 rounded-lg border border-indigo-100 grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-slate-700">
-          <div><span class="text-slate-400">Project / Lot:</span> <strong>${esc(c.projectCode || "-")}</strong> / <strong>${esc(c.orderLotNo || "-")}</strong></div>
-          <div><span class="text-slate-400">Order No / Qty:</span> <strong>${esc(c.orderNo || "-")}</strong> / <strong>${esc(c.quantity || "-")}</strong></div>
-          <div class="sm:col-span-2 truncate"><span class="text-slate-400">Description:</span> <strong>${esc(c.description || "-")}</strong></div>
-          <div><span class="text-slate-400">Remarks:</span> <strong>${esc(c.remarks || "-")}</strong></div>
-          <div><span class="text-slate-400">Issued / Valid:</span> <strong class="font-mono">${esc(c.issuedDate || "-")} ~ ${esc(c.validUntil || "-")}</strong></div>
+        <div class="bg-white p-2.5 rounded-[2px] border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-slate-700">
+          <div><span class="text-slate-400">Project / Lot:</span> <strong class="text-slate-900">${esc(c.projectCode || "-")}</strong> / <strong class="text-slate-900">${esc(c.orderLotNo || "-")}</strong></div>
+          <div><span class="text-slate-400">Order No / Qty:</span> <strong class="text-slate-900">${esc(c.orderNo || "-")}</strong> / <strong class="text-slate-900">${esc(c.quantity || "-")}</strong></div>
+          <div class="sm:col-span-2 truncate"><span class="text-slate-400">Description:</span> <strong class="text-slate-900">${esc(c.description || "-")}</strong></div>
+          <div><span class="text-slate-400">Remarks:</span> <strong class="text-slate-900">${esc(c.remarks || "-")}</strong></div>
+          <div><span class="text-slate-400">Issued / Valid:</span> <strong class="font-mono text-slate-900">${esc(c.issuedDate || "-")} ~ ${esc(c.validUntil || "-")}</strong></div>
         </div>
-        <div class="flex flex-wrap gap-1.5">
-          <button type="button" onclick="downloadSavedCertDocx('${r.id}')" class="px-3 py-1.5 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold shadow-xs transition">📥 Word(.docx) 다운로드</button>
-          <button type="button" onclick="printSavedCertPDF('${r.id}')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-xs font-bold transition">🖨️ A4 미리보기 / PDF</button>
-          <button type="button" onclick="openCertModal('${r.id}')" class="px-3 py-1.5 rounded-lg bg-white hover:bg-indigo-100 border border-indigo-300 text-indigo-800 text-xs font-bold transition">✏️ 성적서 편집</button>
-          <button type="button" onclick="deleteSavedCertificate('${r.id}')" class="ml-auto px-3 py-1.5 rounded-lg bg-white hover:bg-rose-50 border border-rose-200 text-rose-600 text-xs font-bold transition">🗑 성적서 삭제</button>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="downloadSavedCertDocx('${r.id}')" class="dense-btn-primary text-[11px] py-1 px-2.5">Word(.docx) 다운로드</button>
+          <button type="button" onclick="printSavedCertPDF('${r.id}')" class="dense-btn-outline text-[11px] py-1 px-2.5">A4 미리보기 / PDF</button>
+          <button type="button" onclick="openCertModal('${r.id}')" class="dense-btn-outline text-[11px] py-1 px-2.5">성적서 편집</button>
+          <button type="button" onclick="deleteSavedCertificate('${r.id}')" class="ml-auto px-2 py-1 rounded-[2px] text-[11px] font-medium text-slate-500 hover:text-[#b42313] hover:bg-rose-50 transition">삭제</button>
         </div>
       </div>`;
     }
@@ -8487,7 +8617,7 @@
       } catch (err) {
         alert("일괄 저장 중 오류: " + err.message);
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = "📁 PC 폴더 일괄 저장"; }
+        if (btn) { btn.disabled = false; btn.textContent = "PC 폴더 저장"; }
       }
     };
 
