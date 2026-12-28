@@ -408,7 +408,7 @@
         <div class="flex items-baseline gap-2 min-w-0">
           <span class="font-extrabold tracking-wide text-[15px] sm:text-base leading-none whitespace-nowrap">ZENOPS</span>
           <span class="hidden sm:inline text-xs text-white/85 font-medium whitespace-nowrap">품질팀</span>
-          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v54</span>
+          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v55</span>
         </div>
         <div class="flex lg:hidden items-center gap-1.5 shrink-0">
           <button onclick="lockScreenNow()" id="headerLockBtnMobile" class="hidden items-center justify-center px-2 py-1 rounded-[3px] border border-white/30 bg-white/10 hover:bg-white/20 text-xs text-white transition shrink-0" title="화면 잠금">🔒</button>
@@ -1603,7 +1603,10 @@
               <input type="text" id="cOrderLotNo" oninput="syncCertNoFromLot()" placeholder="예: 261323" class="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-sm font-semibold focus:ring-2 focus:ring-purple-700 focus:outline-none" />
             </div>
             <div class="sm:col-span-2">
-              <label class="block text-[11px] font-bold text-slate-700 mb-1"><span class="inline-block px-1 py-0.2 rounded bg-slate-200 text-slate-700 mr-1 font-mono text-[10px]">2</span>Description <span class="font-normal text-slate-400">(제품명 / 품명)</span></label>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label class="block text-[11px] font-bold text-slate-700"><span class="inline-block px-1 py-0.2 rounded bg-slate-200 text-slate-700 mr-1 font-mono text-[10px]">2</span>Description <span class="font-normal text-slate-400">(제품명 / 품명)</span></label>
+                <button type="button" onclick="applyCertSizeFromDescription()" title="제품명에 적힌 외경·가로·세로·두께(예: 40mmØ x 3mmThk)를 아래 Test Result 표에 자동 입력합니다" class="text-[10.5px] font-bold text-[#1f5a92] hover:underline shrink-0">표에 사이즈 채우기</button>
+              </div>
               <textarea id="cDescription" rows="2" placeholder="예: 40mmØ x 3mmThk, UVFS, λ1064~1070nm Window glass with guide" class="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-sm leading-snug focus:ring-2 focus:ring-purple-700 focus:outline-none"></textarea>
             </div>
             <div>
@@ -7830,6 +7833,151 @@
       ];
     }
 
+    function parseProductSizeForCert(descRaw) {
+      const raw = String(descRaw || "").trim();
+      if (!raw) return null;
+      const cleaned = raw
+        .replace(/[×✕＊]/g, "x")
+        .replace(/\s+/g, " ")
+        .replace(/(?:λ|lambda)\s*=?\s*\d+(?:\.\d+)?(?:\s*[-~]\s*\d+(?:\.\d+)?)?\s*(?:nm|um|µm)?/gi, " ")
+        .replace(/\b\d+(?:\.\d+)?(?:\s*[-~]\s*\d+(?:\.\d+)?)?\s*(?:nm|um|µm|mJ|kHz|MHz|Hz|deg)\b/gi, " ")
+        .replace(/\b\d+(?:\.\d+)?\s*°/g, " ")
+        .replace(/\b\d+(?:\.\d+)?\s*m?J\s*\/\s*cm[²2]\b/gi, " ")
+        .replace(/\bS\/D\s*\d+\s*[-/]\s*\d+\b/gi, " ")
+        .replace(/\b[fFRr]\s*=\s*\d+(?:\.\d+)?\s*(?:mm)?\b/g, " ")
+        .replace(/\b[fFRr]\d+(?:\.\d+)?\s*(?:mm|cc|cx|cv)?\b/g, " ")
+        .replace(/\bC\d+(?:\.\d+)?\b/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      const TOL = String.raw`(?:\s*\(\s*(?:(?:±|\+\/-|\+-)\s*\d+(?:\.\d+)?%?|\+\s*\d+(?:\.\d+)?\s*\/\s*-\s*\d+(?:\.\d+)?)\s*\)|\s*(?:±|\+\/-|\+-)\s*\d+(?:\.\d+)?%?|\s*\+\s*\d+(?:\.\d+)?\s*\/\s*-\s*\d+(?:\.\d+)?)`;
+      const fmtSpec = (num, tol) => {
+        const t = String(tol || "").trim().replace(/\+\-(?=\s*\d)/g, "±");
+        return t ? `${num} ${t}` : String(num);
+      };
+      const execRe = (pat, flags = "i") => new RegExp(pat, flags).exec(cleaned);
+
+      // A. 3D 사각: W x H x T (mm/Thk/T 중 최소 1개 포함)
+      let m = execRe(String.raw`(?<![A-Za-z0-9.])(\d+(?:\.\d+)?)\s*(mm)?(${TOL})?\s*[x*]\s*(\d+(?:\.\d+)?)\s*(mm)?(${TOL})?\s*[x*]\s*(\d+(?:\.\d+)?)\s*(mm\s*(?:Thk|T)|mm|Thk|T)?\b(${TOL})?`);
+      if (m && (m[2] || m[5] || m[8])) {
+        const d1 = fmtSpec(m[1], m[3]), d2 = fmtSpec(m[4], m[6]), d3 = fmtSpec(m[7], m[9]);
+        return { shape: "rect", dims: [d1, d2], thickness: d3, summary: `${d1} × ${d2} × ${d3} mm` };
+      }
+
+      // B. 정사각: 25mm² x 3mmThk, 25□ x 3T, 25sq x 3mm
+      m = execRe(String.raw`(?<![A-Za-z0-9.])(\d+(?:\.\d+)?)\s*(?:mm\s*)?(?:²|□|sq\.?)(${TOL})?(?:\s*[x*]\s*(\d+(?:\.\d+)?)\s*(?:mm\s*(?:Thk|T)|mm|Thk|T)?\b(${TOL})?)?`);
+      if (m) {
+        const d1 = fmtSpec(m[1], m[2]), thk = m[3] ? fmtSpec(m[3], m[4]) : "";
+        return { shape: "square", dims: [d1, d1], thickness: thk, summary: `${d1} × ${d1}${thk ? ` × ${thk}` : ""} mm` };
+      }
+
+      // C1. 원형 (뒤쪽 Ø): 3.5mmØ x 1.5mmThk, 12.0mmø x 3.0mmThk, 25.4mmØ
+      m = execRe(String.raw`(?<![A-Za-z0-9.])(\d+(?:\.\d+)?)\s*(?:mm\s*)?[ØøΦφ](${TOL})?(?:\s*[x*]\s*(\d+(?:\.\d+)?)\s*(?:mm\s*(?:Thk|T)|mm|Thk|T)?\b(${TOL})?)?`);
+      if (m) {
+        const d1 = fmtSpec(m[1], m[2]), thk = m[3] ? fmtSpec(m[3], m[4]) : "";
+        return { shape: "round", dims: [d1], thickness: thk, summary: `Ø${d1}${thk ? ` × ${thk}` : ""} mm` };
+      }
+
+      // C2. 원형 (앞쪽 Ø): Ø25.4 x 6.35mm, Φ50.8mm x 9.5T, dia 25.4 x 6
+      m = execRe(String.raw`(?:[ØøΦφ]|\bdia\.?\s*)\s*(\d+(?:\.\d+)?)\s*(?:mm)?(${TOL})?(?:\s*[x*]\s*(\d+(?:\.\d+)?)\s*(?:mm\s*(?:Thk|T)|mm|Thk|T)?\b(${TOL})?)?`);
+      if (m) {
+        const d1 = fmtSpec(m[1], m[2]), thk = m[3] ? fmtSpec(m[3], m[4]) : "";
+        return { shape: "round", dims: [d1], thickness: thk, summary: `Ø${d1}${thk ? ` × ${thk}` : ""} mm` };
+      }
+
+      // D. 2항 + 두께 표기: 25mm x 3mmThk, 25 x 3T
+      m = execRe(String.raw`(?<![A-Za-z0-9.])(\d+(?:\.\d+)?)\s*(?:mm)?(${TOL})?\s*[x*]\s*(\d+(?:\.\d+)?)\s*(?:mm\s*(?:Thk|T)|Thk|T)\b(${TOL})?`);
+      if (m) {
+        const d1 = fmtSpec(m[1], m[2]), thk = fmtSpec(m[3], m[4]);
+        return { shape: "single", dims: [d1], thickness: thk, summary: `${d1} × ${thk} mm` };
+      }
+
+      // E. 2항 사각 (mm, 두께 없음): 10mm x 20mm, 10 x 20mm
+      m = execRe(String.raw`(?<![A-Za-z0-9.])(\d+(?:\.\d+)?)\s*(?:mm)?(${TOL})?\s*[x*]\s*(\d+(?:\.\d+)?)\s*mm\b(${TOL})?`);
+      if (m) {
+        const d1 = fmtSpec(m[1], m[2]), d2 = fmtSpec(m[3], m[4]);
+        return { shape: "rect", dims: [d1, d2], thickness: "", summary: `${d1} × ${d2} mm` };
+      }
+
+      // F. 인치 표기: 1인치 6T, 2inch x 9.5T
+      m = execRe(String.raw`(?<![A-Za-z0-9.])(\d+(?:\.\d+)?)\s*(?:inch|인치)(?:\s*[ØøΦφ])?(?:\s*(?:[x*]\s*)?(\d+(?:\.\d+)?)\s*(?:mm\s*(?:Thk|T)|mm|Thk|T)\b)?`);
+      if (m) {
+        const mmVal = String(Number((Number(m[1]) * 25.4).toFixed(2)));
+        const thk = m[2] || "";
+        return { shape: "round", dims: [mmVal], thickness: thk, summary: `Ø${mmVal}${thk ? ` × ${thk}` : ""} mm` };
+      }
+
+      // G. 단독 두께: 3mmThk, 6.0T
+      m = execRe(String.raw`(?<![A-Za-z0-9.])(\d+(?:\.\d+)?)\s*(?:mm\s*Thk|Thk|mmT|T)\b(${TOL})?`, "");
+      if (m) {
+        const thk = fmtSpec(m[1], m[2]);
+        return { shape: "thk_only", dims: [], thickness: thk, summary: `두께 ${thk} mm` };
+      }
+      return null;
+    }
+
+    function buildDefaultCertTestRowsWithSize(descRaw) {
+      const parsed = parseProductSizeForCert(descRaw);
+      const base = getDefaultCertTestRows();
+      if (!parsed) return { rows: base, parsed: null };
+      const dimList = parsed.dims.length > 0 ? parsed.dims : [""];
+      const dimRows = dimList.map(d => ({ type: "normal", item: "Dimension", unit: "mm", spec: d, min: "", max: "", result: "Pass" }));
+      const thkRow = { type: "normal", item: "Thickness", unit: "mm", spec: parsed.thickness || "", min: "", max: "", result: "Pass" };
+      const tail = base.slice(3);
+      return { rows: [...dimRows, thkRow, ...tail], parsed };
+    }
+
+    window.applyCertSizeFromDescription = function () {
+      const desc = (document.getElementById("cDescription")?.value || "").trim();
+      const parsed = parseProductSizeForCert(desc);
+      if (!parsed) {
+        showToast("제품명에서 사이즈 규격(예: 40mmØ x 3mmThk, 21 x 21 x 9.5 mm)을 찾지 못했습니다.");
+        return;
+      }
+      const isDimRow = r => (r.type || "normal") === "normal" && /^dimension$/i.test(String(r.item || "").trim());
+      const isThkRow = r => (r.type || "normal") === "normal" && /^thickness$/i.test(String(r.item || "").trim());
+
+      if (parsed.dims.length > 0) {
+        let dimIdxs = certTestRows.map((r, i) => isDimRow(r) ? i : -1).filter(i => i >= 0);
+        // 원형 등 1개 치수인데 빈 Dimension 행이 여러 개면 뒤쪽 빈 행 정리
+        while (dimIdxs.length > parsed.dims.length) {
+          const lastIdx = dimIdxs[dimIdxs.length - 1];
+          const lr = certTestRows[lastIdx];
+          if (!String(lr.spec || "").trim() && !String(lr.min || "").trim() && !String(lr.max || "").trim()) {
+            certTestRows.splice(lastIdx, 1);
+            dimIdxs = certTestRows.map((r, i) => isDimRow(r) ? i : -1).filter(i => i >= 0);
+          } else break;
+        }
+        // 사각 등 2개 치수인데 Dimension 행이 부족하면 추가
+        while (dimIdxs.length < parsed.dims.length) {
+          const insertAt = dimIdxs.length > 0 ? dimIdxs[dimIdxs.length - 1] + 1 : 0;
+          certTestRows.splice(insertAt, 0, { type: "normal", item: "Dimension", unit: "mm", spec: "", min: "", max: "", result: "Pass" });
+          dimIdxs = certTestRows.map((r, i) => isDimRow(r) ? i : -1).filter(i => i >= 0);
+        }
+        parsed.dims.forEach((d, k) => {
+          certTestRows[dimIdxs[k]].spec = d;
+          if (!certTestRows[dimIdxs[k]].unit) certTestRows[dimIdxs[k]].unit = "mm";
+        });
+      }
+
+      if (parsed.thickness) {
+        const thkIdx = certTestRows.findIndex(isThkRow);
+        if (thkIdx >= 0) {
+          certTestRows[thkIdx].spec = parsed.thickness;
+          if (!certTestRows[thkIdx].unit) certTestRows[thkIdx].unit = "mm";
+        } else {
+          const dimIdxs = certTestRows.map((r, i) => isDimRow(r) ? i : -1).filter(i => i >= 0);
+          const insertAt = dimIdxs.length > 0 ? dimIdxs[dimIdxs.length - 1] + 1 : 0;
+          certTestRows.splice(insertAt, 0, { type: "normal", item: "Thickness", unit: "mm", spec: parsed.thickness, min: "", max: "", result: "Pass" });
+        }
+      }
+
+      certSpecAutoAppliedNote = `제품명에서 기본 사이즈 반영: ${parsed.summary} (공차는 도면 확인)`;
+      renderCertTestRows();
+      syncCertSpecBanner();
+      showToast(`기본 사이즈(${parsed.summary})가 표에 입력되었습니다.`);
+    };
+
     function parseLotNoForCert(raw) {
       const s = String(raw || "").trim();
       if (!s) return { projectCode: "", orderLotNo: "" };
@@ -8006,8 +8154,12 @@
         return;
       }
       if (certSpecAutoAppliedNote) {
+        const isSizeNote = certSpecAutoAppliedNote.startsWith("제품명에서 기본 사이즈");
+        const extraHistBtn = (isSizeNote && found)
+          ? `<button type="button" onclick="applySavedCertSpecMaster()" class="dense-btn-outline text-[10.5px] py-0.5 px-2 text-[#1f5a92] border-[#1f5a92]">${found.source === "master" ? "저장 스펙 불러오기" : "이전 성적서 스펙 불러오기"}</button>`
+          : "";
         banner.className = "px-3.5 py-1.5 bg-[#dfeaf5] border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#1f5a92]";
-        banner.innerHTML = `<span class="font-bold">✓ ${esc(certSpecAutoAppliedNote)}</span><button type="button" onclick="resetCertTestRowsDefault()" class="font-semibold underline hover:text-slate-900">기본양식으로 변경</button>`;
+        banner.innerHTML = `<span class="font-bold">✓ ${esc(certSpecAutoAppliedNote)}</span><div class="flex items-center gap-2 shrink-0">${extraHistBtn}<button type="button" onclick="resetCertTestRowsDefault()" class="font-semibold underline hover:text-slate-900">빈 양식으로 변경</button></div>`;
         return;
       }
       const cnt = found.spec.testRows.length;
@@ -8106,7 +8258,7 @@
       if (!spec) return null;
       const isWave = /λ|lambda/i.test(spec) || /p-?v|rms|wave/i.test(unit);
 
-      let m = spec.match(/(\d+(?:\.\d+)?)\s*(?:mm|cm|um|µm|nm|%|°|deg|cc|cx|cv|mmØ|Ø|t|thk)?\s*\(?\s*(?:±|\+\/-|\+\s*\/\s*-)\s*(\d+(?:\.\d+)?)\s*%?\s*\)?/i);
+      let m = spec.match(/(\d+(?:\.\d+)?)\s*(?:mm|cm|um|µm|nm|%|°|deg|cc|cx|cv|mmØ|Ø|t|thk)?\s*\(?\s*(?:±|\+\/-|\+-|\+\s*\/\s*-)\s*(\d+(?:\.\d+)?)\s*%?\s*\)?/i);
       if (m) {
         const nom = Number(m[1]), tol = Number(m[2]);
         const isPctTol = /(?:±|\+\/-|\+\s*\/\s*-)\s*\d+(?:\.\d+)?\s*%/.test(m[0]) && !/%/.test(unit);
@@ -8508,8 +8660,6 @@
       };
 
       const bodyText = Array.from(xmlDoc.getElementsByTagNameNS("*", "t")).map(n => n.textContent || "").join("");
-      const cnMatch = bodyText.match(/Certificate\s*No\.?\s*[:：]?\s*([A-Z0-9][A-Z0-9\s\-_/]{2,40})/i);
-      if (cnMatch) parsed.certNo = cnMatch[1].split(/This\s+Certificate|Detailed|Product/i)[0].trim();
 
       const tbls = Array.from(xmlDoc.getElementsByTagNameNS("*", "tbl"));
       for (const tbl of tbls) {
@@ -8532,8 +8682,8 @@
         for (const row of matrix) {
           for (const cell of row) {
             if (!parsed.certNo && /Certificate\s*No/i.test(cell.text)) {
-              const m = cell.text.match(/Certificate\s*No\.?\s*[:：]?\s*(.+)/i);
-              if (m) parsed.certNo = m[1].trim();
+              const m = cell.text.match(/Certificate\s*No\.?\s*[:：]?\s*([^\n]+)/i);
+              if (m) parsed.certNo = m[1].split(/The\s+following|This\s+Certificate|Detailed|Product/i)[0].trim();
             }
           }
         }
@@ -8601,6 +8751,10 @@
             if (!parsed.approvedBy && (m = t.match(/(approved\s+by\.?\s*[^\n]+)/i))) parsed.approvedBy = m[1].replace(/Location:.*$/i, "").trim();
           }
         }
+      }
+      if (!parsed.certNo) {
+        const cnMatch = bodyText.match(/Certificate\s*No\.?\s*[:：]?\s*([A-Z0-9][A-Z0-9\s\-_/]{2,40})/i);
+        if (cnMatch) parsed.certNo = cnMatch[1].split(/The\s+following|This\s+Certificate|Detailed|Product/i)[0].trim();
       }
       if (!parsed.issuedDate) {
         const im = bodyText.match(/Issued\s*Date\s*[:：]?\s*(20\d{2}[-./]\d{1,2}[-./]\d{1,2})/i);
@@ -8850,6 +9004,12 @@
         if (foundSpec && foundSpec.source === "master") {
           fresh.testRows = foundSpec.spec.testRows.map(x => ({ ...x, min: "", max: "" }));
           certSpecAutoAppliedNote = `품번 [${foundSpec.spec.displayOrderNo || fresh.orderNo}] 저장 스펙 자동 적용 (측정값 Min/Max 비움)`;
+        } else {
+          const sized = buildDefaultCertTestRowsWithSize(fresh.description);
+          fresh.testRows = sized.rows;
+          if (sized.parsed) {
+            certSpecAutoAppliedNote = `제품명에서 기본 사이즈 자동 입력: ${sized.parsed.summary} (공차는 도면 확인)`;
+          }
         }
         populateCertFormFields(fresh);
       }
