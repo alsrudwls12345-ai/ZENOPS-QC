@@ -189,6 +189,10 @@
     body.theme-dark .detail-info-row-sub { border-top-color: #334155; background-color: #26354d; }
     body.theme-dark .detail-info-cell { background-color: #0f172a; }
     body.theme-dark .detail-info-row-sub .detail-info-cell { background-color: #162033; }
+    body.theme-dark .cert-dropzone { border-color: #475569; background-color: #162033; }
+    body.theme-dark .cert-dropzone.is-dragover { background-color: #17253d; border-color: #3b82f6; }
+    body.theme-dark .cert-cell-err { border-color: #f43f5e !important; background-color: rgba(159, 18, 57, 0.28) !important; color: #fecdd3 !important; }
+    body.theme-dark .cert-cell-warn { border-color: #f59e0b !important; background-color: rgba(180, 83, 9, 0.28) !important; color: #fde68a !important; }
     body.theme-dark .dense-table-wrap { background-color: #0f172a; border-color: #1e293b; }
     body.theme-dark .dense-table thead tr { background-color: #162033; border-bottom-color: #334155; }
     body.theme-dark .dense-table thead th { color: #cbd5e1; border-right-color: #1e293b; }
@@ -320,6 +324,11 @@
     .detail-info-row-sub { border-top: 1px solid #cbd5e1; background-color: #dce2e8; }
     .detail-info-cell { background-color: #ffffff; padding: 9px 12px; min-width: 0; }
     .detail-info-row-sub .detail-info-cell { background-color: #f8fafb; padding: 8px 12px; }
+    .cert-dropzone { border: 1.5px dashed #94a3b8; border-radius: 3px; background-color: #f8fafb; transition: background-color 0.15s, border-color 0.15s; }
+    .cert-dropzone.is-dragover { background-color: #dfeaf5; border-color: #1f5a92; }
+    .cert-cell-err { border-color: #dc2626 !important; background-color: #fef2f2 !important; color: #991b1b !important; }
+    .cert-cell-warn { border-color: #d97706 !important; background-color: #fffbeb !important; color: #92400e !important; }
+    .cert-cell-ok { border-color: #cbd5e1; }
     body.theme-dense #certModal .bg-slate-50,
     body.theme-dense #settingsModal .bg-slate-50,
     body.theme-dense #guideModal .bg-slate-50,
@@ -399,7 +408,7 @@
         <div class="flex items-baseline gap-2 min-w-0">
           <span class="font-extrabold tracking-wide text-[15px] sm:text-base leading-none whitespace-nowrap">ZENOPS</span>
           <span class="hidden sm:inline text-xs text-white/85 font-medium whitespace-nowrap">품질팀</span>
-          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v53</span>
+          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v54</span>
         </div>
         <div class="flex lg:hidden items-center gap-1.5 shrink-0">
           <button onclick="lockScreenNow()" id="headerLockBtnMobile" class="hidden items-center justify-center px-2 py-1 rounded-[3px] border border-white/30 bg-white/10 hover:bg-white/20 text-xs text-white transition shrink-0" title="화면 잠금">🔒</button>
@@ -1530,6 +1539,7 @@
         <div class="flex flex-wrap items-center gap-1.5">
           <button id="detailReworkBtn" onclick="triggerReworkFromDetail()" class="dense-btn-outline text-xs py-1.5 px-3">+ 추가등록</button>
           <button id="detailSaveFolderBtn" onclick="saveAllRecordAssetsToPcFolder()" title="기준폴더 > 오늘날짜 > 관리번호_고객사 폴더에 사진·성적서·첨부파일 일괄 저장" class="hidden md:inline-flex dense-btn-outline text-xs py-1.5 px-3">PC 폴더 저장</button>
+          <button id="detailDocxCheckBtn" onclick="openCertModalWithDocxCheck()" title="별도 작성한 Word(.docx) 성적서 파일을 올려 웹 업무정보·공차·오타를 자동 검수합니다" class="dense-btn-outline text-xs py-1.5 px-3">워드 검수</button>
           <button id="detailCertBtn" onclick="openCertModalFromDetail()" class="dense-btn-outline text-xs py-1.5 px-3">성적서 발행</button>
           <button onclick="editCurrentRecord()" class="dense-btn-primary text-xs py-1.5 px-3.5">수정하기</button>
           <button onclick="requestCloseModal('detailModal')" class="dense-btn-outline text-xs py-1.5 px-3.5">닫기</button>
@@ -1540,91 +1550,125 @@
 
   <!-- 성적서 자동 발행 모달 -->
   <div id="certModal" class="hidden fixed inset-0 z-[60] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-3xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[93vh] flex flex-col overflow-hidden animate-fade">
-      <div class="modal-hdr px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between shrink-0">
+    <div class="bg-white w-full max-w-4xl rounded-t-2xl sm:rounded-2xl shadow-2xl max-h-[93vh] flex flex-col overflow-hidden animate-fade">
+      <div class="modal-hdr px-5 py-3 bg-slate-900 text-white flex items-center justify-between shrink-0">
         <div>
-          <h3 id="certModalTitle" class="text-base font-bold flex items-center gap-2"><span>📄 ZENOPS 성적서 자동 발행 (Certificate)</span><span id="certSavedBadge" class="hidden text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 font-bold">저장본 불러옴</span></h3>
-          <p class="text-[11px] text-slate-400 mt-0.5">업무 등록 정보(1~6번)가 자동 입력됩니다. 확인·수정 후 업무이력 저장 및 Word(.docx) / PDF 다운로드를 진행하세요.</p>
+          <h3 id="certModalTitle" class="text-base font-bold flex items-center gap-2"><span>ZENOPS 성적서 발행 · 자동 검수</span><span id="certSavedBadge" class="hidden text-[11px] px-2 py-0.5 rounded-[2px] bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold">저장본 불러옴</span></h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">업무 정보 자동 입력, 품번별 스펙 불러오기, 공차 자동 판정, 기존 Word(.docx) 더블체크를 한곳에서 처리합니다.</p>
         </div>
         <button type="button" onclick="requestCloseModal('certModal')" class="modal-close-btn text-slate-400 hover:text-white text-lg px-2 py-0.5">✕</button>
       </div>
 
-      <div class="p-5 overflow-y-auto space-y-4 text-sm">
+      <div id="certModalBody" class="p-4 sm:p-5 overflow-y-auto space-y-3.5 text-sm">
         <input type="hidden" id="certRecordId" />
 
-        <div class="bg-indigo-50/70 p-3.5 rounded-xl border border-indigo-200 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
-          <div class="flex-1">
-            <label class="block text-[11px] font-bold text-indigo-900 mb-1">Certificate No. (상단 성적서 번호 · 1번 - 4번 자동 조합)</label>
-            <input type="text" id="cCertNo" placeholder="예: 5628KBL - 261323" class="w-full bg-white border border-indigo-300 rounded-lg px-3 py-2 text-sm font-extrabold text-indigo-950 focus:ring-2 focus:ring-indigo-600 focus:outline-none" />
+        <!-- Word(.docx) 자동 더블체크 / 불러오기 (PC 브라우저 내 로컬 처리) -->
+        <div id="certDocxDropZone" ondragover="handleCertDocxDrag(event, true)" ondragleave="handleCertDocxDrag(event, false)" ondrop="handleCertDocxDrop(event)" class="cert-dropzone px-3.5 py-2.5 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs font-extrabold text-slate-800">Word(.docx) 성적서 자동 더블체크</span>
+                <span class="text-[10px] font-semibold px-1.5 py-0.2 rounded-[2px] bg-white text-slate-500 border border-slate-200">PC 내부 처리 · 외부 전송 없음</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">작성한 워드 파일을 끌어다 놓거나 선택하면 웹 업무정보(Lot·수량·품번·고객사), 저장 스펙, 공차, 누락·오타를 즉시 비교합니다.</p>
+            </div>
+            <label class="dense-btn-outline text-[11.5px] py-1.5 px-3 cursor-pointer shrink-0">
+              <span>.docx 파일 선택</span>
+              <input type="file" id="certDocxInput" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onchange="handleCertDocxFileSelect(event)" class="hidden" />
+            </label>
           </div>
-          <button type="button" onclick="reloadCertFromRecord()" class="px-3 py-2 rounded-lg bg-white hover:bg-indigo-100 border border-indigo-300 text-indigo-800 text-xs font-bold shrink-0 transition">🔄 업무정보 다시 불러오기</button>
+          <div id="certDocxCheckResult" class="hidden space-y-2 pt-2 border-t border-slate-200"></div>
         </div>
 
-        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+        <div class="bg-slate-50 p-3 rounded-[3px] border border-slate-200 flex flex-col sm:flex-row sm:items-end justify-between gap-2.5">
+          <div class="flex-1">
+            <label class="block text-[11px] font-bold text-slate-700 mb-1">Certificate No. <span class="font-normal text-slate-400">(1번 - 4번 자동 조합)</span></label>
+            <input type="text" id="cCertNo" placeholder="예: 5628KBL - 261323" class="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-sm font-extrabold text-[#1f5a92] focus:ring-2 focus:ring-purple-700 focus:outline-none" />
+          </div>
+          <button type="button" onclick="reloadCertFromRecord()" class="dense-btn-outline text-xs py-1.5 px-3 shrink-0">업무정보 다시 불러오기</button>
+        </div>
+
+        <div class="bg-slate-50 p-3.5 rounded-[3px] border border-slate-200 space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-slate-800">Detailed products information (업무 등록 정보 자동 매핑)</span>
+            <span class="text-xs font-extrabold text-slate-800">Detailed products information <span class="font-normal text-slate-500">(업무 등록 정보 자동 매핑)</span></span>
             <span class="text-[11px] text-slate-500">필요 시 자유롭게 수정 가능</span>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1"><span class="inline-block px-1.5 py-0.2 rounded bg-rose-100 text-rose-700 mr-1">1</span>Project code <span class="font-normal text-slate-400">(관리번호 앞부분)</span></label>
-              <input type="text" id="cProjectCode" oninput="syncCertNoFromLot()" placeholder="예: 5628KBL" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-semibold focus:ring-2 focus:ring-purple-700 focus:outline-none" />
+              <label class="block text-[11px] font-bold text-slate-700 mb-1"><span class="inline-block px-1 py-0.2 rounded bg-slate-200 text-slate-700 mr-1 font-mono text-[10px]">1</span>Project code <span class="font-normal text-slate-400">(관리번호 앞부분)</span></label>
+              <input type="text" id="cProjectCode" oninput="syncCertNoFromLot()" placeholder="예: 5628KBL" class="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-sm font-semibold focus:ring-2 focus:ring-purple-700 focus:outline-none" />
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1"><span class="inline-block px-1.5 py-0.2 rounded bg-rose-100 text-rose-700 mr-1">4</span>Order Lot number <span class="font-normal text-slate-400">(관리번호 뒷부분)</span></label>
-              <input type="text" id="cOrderLotNo" oninput="syncCertNoFromLot()" placeholder="예: 261323" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-semibold focus:ring-2 focus:ring-purple-700 focus:outline-none" />
+              <label class="block text-[11px] font-bold text-slate-700 mb-1"><span class="inline-block px-1 py-0.2 rounded bg-slate-200 text-slate-700 mr-1 font-mono text-[10px]">4</span>Order Lot number <span class="font-normal text-slate-400">(관리번호 뒷부분)</span></label>
+              <input type="text" id="cOrderLotNo" oninput="syncCertNoFromLot()" placeholder="예: 261323" class="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-sm font-semibold focus:ring-2 focus:ring-purple-700 focus:outline-none" />
             </div>
             <div class="sm:col-span-2">
-              <label class="block text-[11px] font-bold text-slate-700 mb-1"><span class="inline-block px-1.5 py-0.2 rounded bg-rose-100 text-rose-700 mr-1">2</span>Description <span class="font-normal text-slate-400">(제품명 / 품명)</span></label>
-              <textarea id="cDescription" rows="2" placeholder="예: 40mmØ x 3mmThk, UVFS, λ1064~1070nm Window glass with guide" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm leading-snug focus:ring-2 focus:ring-purple-700 focus:outline-none"></textarea>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1"><span class="inline-block px-1 py-0.2 rounded bg-slate-200 text-slate-700 mr-1 font-mono text-[10px]">2</span>Description <span class="font-normal text-slate-400">(제품명 / 품명)</span></label>
+              <textarea id="cDescription" rows="2" placeholder="예: 40mmØ x 3mmThk, UVFS, λ1064~1070nm Window glass with guide" class="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-sm leading-snug focus:ring-2 focus:ring-purple-700 focus:outline-none"></textarea>
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1"><span class="inline-block px-1.5 py-0.2 rounded bg-rose-100 text-rose-700 mr-1">3</span>Order number <span class="font-normal text-slate-400">(품번 / Part No.)</span></label>
-              <input type="text" id="cOrderNo" placeholder="예: WG40U3IR" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-semibold focus:ring-2 focus:ring-purple-700 focus:outline-none" />
+              <label class="block text-[11px] font-bold text-slate-700 mb-1"><span class="inline-block px-1 py-0.2 rounded bg-slate-200 text-slate-700 mr-1 font-mono text-[10px]">3</span>Order number <span class="font-normal text-slate-400">(품번 · 스펙 저장/불러오기 기준)</span></label>
+              <input type="text" id="cOrderNo" oninput="syncCertSpecBanner()" placeholder="예: WG40U3IR" class="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-sm font-semibold focus:ring-2 focus:ring-purple-700 focus:outline-none" />
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1"><span class="inline-block px-1.5 py-0.2 rounded bg-rose-100 text-rose-700 mr-1">5</span>Quantity <span class="font-normal text-slate-400">(납품수량 기준)</span></label>
-              <input type="text" id="cQuantity" placeholder="예: 10pcs 또는 1pc" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-semibold focus:ring-2 focus:ring-purple-700 focus:outline-none" />
+              <label class="block text-[11px] font-bold text-slate-700 mb-1"><span class="inline-block px-1 py-0.2 rounded bg-slate-200 text-slate-700 mr-1 font-mono text-[10px]">5</span>Quantity <span class="font-normal text-slate-400">(납품수량 기준)</span></label>
+              <input type="text" id="cQuantity" placeholder="예: 10pcs 또는 1pc" class="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-sm font-semibold focus:ring-2 focus:ring-purple-700 focus:outline-none" />
             </div>
             <div class="sm:col-span-2">
-              <label class="block text-[11px] font-bold text-slate-700 mb-1"><span class="inline-block px-1.5 py-0.2 rounded bg-rose-100 text-rose-700 mr-1">6</span>Remarks <span class="font-normal text-slate-400">(고객사 · 필요 시 (P/O : ...) 추가 입력)</span></label>
-              <input type="text" id="cRemarks" placeholder="예: 레이시온 (P/O : GPO250030)" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-purple-700 focus:outline-none" />
+              <label class="block text-[11px] font-bold text-slate-700 mb-1"><span class="inline-block px-1 py-0.2 rounded bg-slate-200 text-slate-700 mr-1 font-mono text-[10px]">6</span>Remarks <span class="font-normal text-slate-400">(고객사 · 필요 시 (P/O : ...) 추가 입력)</span></label>
+              <input type="text" id="cRemarks" placeholder="예: 레이시온 (P/O : GPO250030)" class="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-sm focus:ring-2 focus:ring-purple-700 focus:outline-none" />
             </div>
           </div>
         </div>
 
-        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-          <div class="px-3.5 py-2.5 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs font-extrabold text-slate-800">Test Result (측정 항목 및 판정 결과)</span>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="addCertTestRow('normal')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-purple-50 border border-purple-300 text-purple-800 text-[11px] font-bold transition">+ 일반 측정행</button>
-              <button type="button" onclick="addCertTestRow('coating')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 border border-indigo-300 text-indigo-800 text-[11px] font-bold transition">+ Coating 행</button>
-              <button type="button" onclick="addCertTestRow('span4')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-200 border border-slate-300 text-slate-700 text-[11px] font-bold transition">+ 병합행(Remarks)</button>
-              <button type="button" onclick="resetCertTestRowsDefault()" class="px-2 py-1 rounded-lg text-slate-500 hover:text-rose-600 text-[11px] font-semibold">기본양식 복원</button>
+        <div class="bg-white rounded-[3px] border border-slate-200 overflow-hidden">
+          <div class="px-3.5 py-2 bg-slate-100 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-extrabold text-slate-800">Test Result</span>
+              <span id="certLiveCheckBadge" class="text-[10.5px] font-semibold px-2 py-0.5 rounded-[2px] bg-white text-slate-600 border border-slate-200">확인 완료</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" onclick="addCertTestRow('normal')" class="dense-btn-outline text-[11px] py-1 px-2">+ 일반 행</button>
+              <button type="button" onclick="addCertTestRow('radius')" class="dense-btn-outline text-[11px] py-1 px-2 text-[#1f5a92]">+ Radius(곡률)</button>
+              <button type="button" onclick="addCertTestRow('coating')" class="dense-btn-outline text-[11px] py-1 px-2">+ Coating</button>
+              <button type="button" onclick="addCertTestRow('span4')" class="dense-btn-outline text-[11px] py-1 px-2">+ Remarks</button>
+              <button type="button" onclick="saveCurrentCertSpecMaster()" title="현재 표의 Item/Unit/Specification 구성을 이 품번의 기본 스펙으로 저장합니다 (Min/Max 측정값 제외)" class="dense-btn-outline text-[11px] py-1 px-2 border-[#1f5a92] text-[#1f5a92]">품번 스펙 저장</button>
+              <button type="button" onclick="resetCertTestRowsDefault()" class="px-1.5 py-1 text-[11px] font-medium text-slate-500 hover:text-[#b42313]">기본양식</button>
             </div>
           </div>
+          <!-- 품번별 스펙 마스터 안내 배너 -->
+          <div id="certSpecBanner" class="hidden px-3.5 py-1.5 bg-[#dfeaf5] border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px]"></div>
+          <!-- 실시간 공차/오타 경고 요약 -->
+          <div id="certLiveCheckBar" class="hidden px-3.5 py-2 bg-rose-50/70 border-b border-rose-200 text-[11px] space-y-1"></div>
           <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs min-w-[620px]">
+            <table class="w-full text-left border-collapse text-xs min-w-[700px]">
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-600">
-                  <th class="py-2 px-2 w-[18%]">Item</th>
-                  <th class="py-2 px-2 w-[14%]">Unit</th>
-                  <th class="py-2 px-2 w-[30%]">Specification</th>
-                  <th class="py-2 px-2 w-[11%]">Min.</th>
-                  <th class="py-2 px-2 w-[11%]">Max.</th>
-                  <th class="py-2 px-2 w-[11%]">Test Result</th>
-                  <th class="py-2 px-1 w-[5%] text-center">삭제</th>
+                  <th class="py-1.5 px-2 w-[17%]">Item <span class="font-normal text-slate-400">(세로병합)</span></th>
+                  <th class="py-1.5 px-2 w-[13%]">Unit</th>
+                  <th class="py-1.5 px-2 w-[28%]">Specification <span class="font-normal text-slate-400">(공차 ± 입력 시 자동판정)</span></th>
+                  <th class="py-1.5 px-2 w-[10%] text-center">Min.</th>
+                  <th class="py-1.5 px-2 w-[10%] text-center">Max.</th>
+                  <th class="py-1.5 px-2 w-[11%] text-center">Test Result</th>
+                  <th class="py-1.5 px-1 w-[11%] text-center">병합·순서</th>
                 </tr>
               </thead>
               <tbody id="certTestRowsBody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
+          <div class="px-3 py-1.5 bg-slate-50 border-t border-slate-200 text-[10.5px] text-slate-500 flex flex-wrap items-center justify-between gap-2">
+            <span><strong>팁:</strong> <code class="px-1 bg-white border border-slate-200 rounded">↔</code> 버튼으로 <code class="px-1 bg-white border border-slate-200 rounded">일반(6칸) ↔ 3칸병합(FLAT 등) ↔ 4칸병합</code>을 전환할 수 있습니다.</span>
+            <button type="button" id="certAutoJudgeBtn" onclick="applyAutoJudgeToCertRows()" class="hidden text-[11px] font-bold text-[#1f5a92] hover:underline">공차 기준 자동판정 적용</button>
+          </div>
         </div>
 
-        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-1">
+        <div class="bg-slate-50 p-3.5 rounded-[3px] border border-slate-200 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5">
             <span class="text-xs font-extrabold text-slate-800">하단 발행일 · 유효기간 · 서명자 정보</span>
-            <span class="text-[11px] font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200">📌 기존 양식 날짜 기본 유지 (필요 시 직접 수정 가능)</span>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] text-slate-500">기존 양식 날짜 기본 유지</span>
+              <button type="button" onclick="fillCertDatesToday()" class="dense-btn-outline text-[10.5px] py-0.5 px-2">오늘 날짜로 채우기</button>
+            </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Issued Date</label><input type="text" id="cIssuedDate" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-mono focus:ring-2 focus:ring-purple-700 focus:outline-none" /></div>
@@ -3336,7 +3380,7 @@
         if (!document.hidden && Date.now() - lastCalendarFetchAt >= CAL_FOCUS_SYNC_COOLDOWN_MS) fetchGoogleCalendarEvents(false);
       });
       try {
-        const app = initializeApp(DEFAULT_FIREBASE_CONFIG); db = getFirestore(app); subscribeSharedPinConfig(); subscribeActivityLogs();
+        const app = initializeApp(DEFAULT_FIREBASE_CONFIG); db = getFirestore(app); subscribeSharedPinConfig(); subscribeActivityLogs(); subscribeCertSpecs();
         onSnapshot(query(collection(db, "zenops_quality_records"), orderBy("workDate", "desc")), snap => {
           records = snap.docs.map(d => d.data());
           recordsLoaded = true;
@@ -3352,6 +3396,7 @@
       try { records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch { records = []; }
       recordsLoaded = true;
       loadLocalActivityLogs();
+      loadLocalCertSpecs();
       renderAll();
       if (calendarEventsLoaded) syncCalendarDueDatesToRecords();
     }
@@ -7754,6 +7799,14 @@
     const CERT_ROW_6COL_XML = "<w:tr w:rsidR=\"00FA0D3B\" w14:paraId=\"2293BC14\" w14:textId=\"77777777\" w:rsidTr=\"008E3A99\"><w:trPr><w:cantSplit/><w:trHeight w:val=\"18\"/></w:trPr><w:tc><w:tcPr><w:tcW w:w=\"1520\" w:type=\"dxa\"/><w:tcBorders><w:top w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/><w:bottom w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"auto\"/><w:right w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/></w:tcBorders><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"F2F2F2\" w:themeFill=\"background1\" w:themeFillShade=\"F2\"/><w:vAlign w:val=\"center\"/></w:tcPr><w:p w14:paraId=\"0160642D\" w14:textId=\"77777777\" w:rsidR=\"00FA0D3B\" w:rsidRPr=\"00DE6EBA\" w:rsidRDefault=\"00FA0D3B\" w:rsidP=\"00FA0D3B\"><w:pPr><w:pStyle w:val=\"TableParagraph\"/><w:spacing w:line=\"207\" w:lineRule=\"exact\"/><w:ind w:firstLineChars=\"50\" w:firstLine=\"70\"/><w:jc w:val=\"both\"/><w:rPr><w:rFonts w:eastAsiaTheme=\"minorEastAsia\" w:hint=\"eastAsia\"/><w:sz w:val=\"14\"/><w:szCs w:val=\"18\"/><w:lang w:eastAsia=\"ko-KR\"/></w:rPr></w:pPr><w:r w:rsidRPr=\"00DE6EBA\"><w:rPr><w:rFonts w:eastAsiaTheme=\"minorEastAsia\" w:hint=\"eastAsia\"/><w:sz w:val=\"14\"/><w:szCs w:val=\"18\"/><w:lang w:eastAsia=\"ko-KR\"/></w:rPr><w:t xml:space=\"preserve\">{{R_ITEM}}</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w=\"1600\" w:type=\"dxa\"/><w:tcBorders><w:top w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/><w:left w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/><w:bottom w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/><w:right w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/></w:tcBorders></w:tcPr><w:p w14:paraId=\"69EFCE10\" w14:textId=\"77777777\" w:rsidR=\"00FA0D3B\" w:rsidRPr=\"00DE6EBA\" w:rsidRDefault=\"00FA0D3B\" w:rsidP=\"00FA0D3B\"><w:pPr><w:pStyle w:val=\"TableParagraph\"/><w:spacing w:before=\"119\"/><w:ind w:left=\"114\"/><w:jc w:val=\"both\"/><w:rPr><w:rFonts w:eastAsiaTheme=\"minorEastAsia\" w:hint=\"eastAsia\"/><w:sz w:val=\"14\"/><w:szCs w:val=\"18\"/><w:lang w:eastAsia=\"ko-KR\"/></w:rPr></w:pPr><w:r w:rsidRPr=\"00DE6EBA\"><w:rPr><w:rFonts w:eastAsiaTheme=\"minorEastAsia\" w:hint=\"eastAsia\"/><w:sz w:val=\"14\"/><w:szCs w:val=\"18\"/><w:lang w:eastAsia=\"ko-KR\"/></w:rPr><w:t xml:space=\"preserve\">{{R_UNIT}}</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w=\"2936\" w:type=\"dxa\"/><w:tcBorders><w:top w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/><w:left w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/><w:bottom w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/><w:right w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/></w:tcBorders></w:tcPr><w:p w14:paraId=\"2FC1331A\" w14:textId=\"6936A9F5\" w:rsidR=\"00FA0D3B\" w:rsidRPr=\"00DE6EBA\" w:rsidRDefault=\"00323F6F\" w:rsidP=\"00FA0D3B\"><w:pPr><w:pStyle w:val=\"TableParagraph\"/><w:spacing w:before=\"119\"/><w:ind w:left=\"116\"/><w:jc w:val=\"both\"/><w:rPr><w:rFonts w:eastAsiaTheme=\"minorEastAsia\" w:hint=\"eastAsia\"/><w:sz w:val=\"14\"/><w:szCs w:val=\"18\"/><w:lang w:eastAsia=\"ko-KR\"/></w:rPr></w:pPr><w:r><w:rPr><w:rFonts w:eastAsiaTheme=\"minorEastAsia\" w:hint=\"eastAsia\"/><w:sz w:val=\"14\"/><w:szCs w:val=\"18\"/><w:lang w:eastAsia=\"ko-KR\"/></w:rPr><w:t xml:space=\"preserve\">{{R_SPEC}}</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w=\"1134\" w:type=\"dxa\"/><w:tcBorders><w:top w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/><w:left w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/><w:bottom w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/><w:right w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/></w:tcBorders></w:tcPr><w:p w14:paraId=\"21D231FB\" w14:textId=\"48684958\" w:rsidR=\"00FA0D3B\" w:rsidRPr=\"003B1E37\" w:rsidRDefault=\"00FA0D3B\" w:rsidP=\"00FA0D3B\"><w:pPr><w:pStyle w:val=\"TableParagraph\"/><w:spacing w:before=\"119\"/><w:ind w:left=\"113\"/><w:jc w:val=\"both\"/><w:rPr><w:rFonts w:eastAsiaTheme=\"minorEastAsia\" w:hint=\"eastAsia\"/><w:sz w:val=\"14\"/><w:szCs w:val=\"18\"/><w:lang w:eastAsia=\"ko-KR\"/></w:rPr></w:pPr><w:r><w:rPr><w:rFonts w:eastAsiaTheme=\"minorEastAsia\" w:hint=\"eastAsia\"/><w:sz w:val=\"14\"/><w:szCs w:val=\"18\"/><w:lang w:eastAsia=\"ko-KR\"/></w:rPr><w:t xml:space=\"preserve\">{{R_MIN}}</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w=\"1134\" w:type=\"dxa\"/><w:tcBorders><w:top w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/><w:left w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/><w:bottom w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/><w:right w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/></w:tcBorders></w:tcPr><w:p w14:paraId=\"17D4333E\" w14:textId=\"41BC89A7\" w:rsidR=\"00FA0D3B\" w:rsidRPr=\"003B1E37\" w:rsidRDefault=\"00FA0D3B\" w:rsidP=\"00FA0D3B\"><w:pPr><w:pStyle w:val=\"TableParagraph\"/><w:spacing w:before=\"119\"/><w:ind w:left=\"113\"/><w:jc w:val=\"both\"/><w:rPr><w:rFonts w:eastAsiaTheme=\"minorEastAsia\" w:hint=\"eastAsia\"/><w:sz w:val=\"14\"/><w:szCs w:val=\"18\"/><w:lang w:eastAsia=\"ko-KR\"/></w:rPr></w:pPr><w:r><w:rPr><w:rFonts w:eastAsiaTheme=\"minorEastAsia\" w:hint=\"eastAsia\"/><w:sz w:val=\"14\"/><w:szCs w:val=\"18\"/><w:lang w:eastAsia=\"ko-KR\"/></w:rPr><w:t xml:space=\"preserve\">{{R_MAX}}</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w=\"1276\" w:type=\"dxa\"/><w:tcBorders><w:top w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/><w:left w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/><w:bottom w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/></w:tcBorders><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"F2F2F2\" w:themeFill=\"background1\" w:themeFillShade=\"F2\"/><w:vAlign w:val=\"center\"/></w:tcPr><w:p w14:paraId=\"42BE88D2\" w14:textId=\"77777777\" w:rsidR=\"00FA0D3B\" w:rsidRPr=\"00DE6EBA\" w:rsidRDefault=\"00FA0D3B\" w:rsidP=\"00FA0D3B\"><w:pPr><w:pStyle w:val=\"TableParagraph\"/><w:spacing w:before=\"119\"/><w:ind w:left=\"112\"/><w:jc w:val=\"both\"/><w:rPr><w:sz w:val=\"14\"/><w:szCs w:val=\"18\"/></w:rPr></w:pPr><w:r w:rsidRPr=\"00DE6EBA\"><w:rPr><w:rFonts w:ascii=\"Pretendard ExtraBold\" w:eastAsia=\"Pretendard ExtraBold\" w:hAnsi=\"Pretendard ExtraBold\" w:hint=\"eastAsia\"/><w:sz w:val=\"14\"/><w:szCs w:val=\"18\"/><w:lang w:eastAsia=\"ko-KR\"/></w:rPr><w:t xml:space=\"preserve\">{{R_RESULT}}</w:t></w:r></w:p></w:tc></w:tr>";
     const CERT_ROW_SPAN4_XML = "<w:tr w:rsidR=\"00FA0D3B\" w14:paraId=\"6A83C4CB\" w14:textId=\"77777777\" w:rsidTr=\"008E3A99\"><w:trPr><w:trHeight w:val=\"18\"/></w:trPr><w:tc><w:tcPr><w:tcW w:w=\"1520\" w:type=\"dxa\"/><w:tcBorders><w:top w:val=\"single\" w:sz=\"4\" w:space=\"0\" w:color=\"auto\"/><w:right w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/></w:tcBorders><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"F2F2F2\" w:themeFill=\"background1\" w:themeFillShade=\"F2\"/><w:vAlign w:val=\"center\"/></w:tcPr><w:p w14:paraId=\"7A95C3B2\" w14:textId=\"77777777\" w:rsidR=\"00FA0D3B\" w:rsidRPr=\"00DE6EBA\" w:rsidRDefault=\"00FA0D3B\" w:rsidP=\"00FA0D3B\"><w:pPr><w:ind w:firstLineChars=\"50\" w:firstLine=\"70\"/><w:jc w:val=\"both\"/><w:rPr><w:rFonts w:eastAsiaTheme=\"minorEastAsia\" w:hint=\"eastAsia\"/><w:sz w:val=\"14\"/><w:szCs w:val=\"18\"/><w:lang w:eastAsia=\"ko-KR\"/></w:rPr></w:pPr><w:r w:rsidRPr=\"00DE6EBA\"><w:rPr><w:rFonts w:eastAsiaTheme=\"minorEastAsia\" w:hint=\"eastAsia\"/><w:sz w:val=\"14\"/><w:szCs w:val=\"18\"/><w:lang w:eastAsia=\"ko-KR\"/></w:rPr><w:t xml:space=\"preserve\">{{R_ITEM}}</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w=\"6804\" w:type=\"dxa\"/><w:gridSpan w:val=\"4\"/><w:tcBorders><w:top w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/><w:left w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/><w:right w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/></w:tcBorders><w:vAlign w:val=\"center\"/></w:tcPr><w:p w14:paraId=\"5E817DDF\" w14:textId=\"77777777\" w:rsidR=\"00FA0D3B\" w:rsidRPr=\"00DE6EBA\" w:rsidRDefault=\"00FA0D3B\" w:rsidP=\"00FA0D3B\"><w:pPr><w:pStyle w:val=\"TableParagraph\"/><w:spacing w:before=\"111\"/><w:ind w:left=\"113\"/><w:jc w:val=\"both\"/><w:rPr><w:sz w:val=\"14\"/><w:szCs w:val=\"18\"/></w:rPr></w:pPr><w:r><w:rPr><w:rFonts w:eastAsiaTheme=\"minorEastAsia\" w:hint=\"eastAsia\"/><w:sz w:val=\"14\"/><w:szCs w:val=\"18\"/><w:lang w:eastAsia=\"ko-KR\"/></w:rPr><w:t xml:space=\"preserve\">{{R_SPEC}}</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w=\"1276\" w:type=\"dxa\"/><w:tcBorders><w:top w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/><w:left w:val=\"single\" w:sz=\"6\" w:space=\"0\" w:color=\"000000\"/></w:tcBorders><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"F2F2F2\" w:themeFill=\"background1\" w:themeFillShade=\"F2\"/><w:vAlign w:val=\"center\"/></w:tcPr><w:p w14:paraId=\"28C6B7BE\" w14:textId=\"77777777\" w:rsidR=\"00FA0D3B\" w:rsidRPr=\"00DE6EBA\" w:rsidRDefault=\"00FA0D3B\" w:rsidP=\"00FA0D3B\"><w:pPr><w:pStyle w:val=\"TableParagraph\"/><w:spacing w:before=\"111\"/><w:ind w:left=\"112\"/><w:jc w:val=\"both\"/><w:rPr><w:sz w:val=\"14\"/><w:szCs w:val=\"18\"/></w:rPr></w:pPr><w:r><w:rPr><w:rFonts w:ascii=\"Pretendard ExtraBold\" w:eastAsia=\"Pretendard ExtraBold\" w:hAnsi=\"Pretendard ExtraBold\" w:hint=\"eastAsia\"/><w:sz w:val=\"14\"/><w:szCs w:val=\"18\"/><w:lang w:eastAsia=\"ko-KR\"/></w:rPr><w:t xml:space=\"preserve\">{{R_RESULT}}</w:t></w:r></w:p></w:tc></w:tr>";
 
+    const CERT_ROW_SPAN3_XML = (() => {
+      const m = CERT_ROW_6COL_XML.match(/<w:tc>[\s\S]*?<\/w:tc>/g);
+      if (!m || m.length !== 6) return CERT_ROW_SPAN4_XML;
+      const specMerged = m[2]
+        .replace('<w:tcW w:w="2936" w:type="dxa"/>', '<w:tcW w:w="5204" w:type="dxa"/><w:gridSpan w:val="3"/>');
+      return CERT_ROW_6COL_XML.replace(/<w:tc>[\s\S]*<\/w:tc>/, m[0] + m[1] + specMerged + m[5]);
+    })();
+
     const CERT_TEMPLATE_DEFAULTS = {
       issuedDate: "2024-12-11",
       validUntil: "2025-12-10",
@@ -7849,46 +7902,535 @@
       document.getElementById("cCertNo").value = (p && l) ? `${p} - ${l}` : (p || l);
     };
 
+    // ========================================================
+    // 성적서 품번별 스펙 마스터 · 공차 자동 판정 · Word(.docx) 더블체크
+    // ========================================================
+    const CERT_SPECS_KEY = "zenops_qc_cert_specs_v1";
+    let certSpecsMap = {};
+    let certSpecsUnsub = null;
+    let certSpecsLocalOnly = false;
+    let certSpecAutoAppliedNote = "";
+    let lastParsedDocxCert = null;
+
+    function normalizeSpecKey(raw) {
+      const s = String(raw || "").trim().toUpperCase().replace(/[^A-Z0-9._-]+/g, "_").replace(/^_+|_+$/g, "");
+      return s.slice(0, 80);
+    }
+    function loadLocalCertSpecs() {
+      try { certSpecsMap = JSON.parse(localStorage.getItem(CERT_SPECS_KEY)) || {}; } catch { certSpecsMap = {}; }
+    }
+    function saveLocalCertSpecs() {
+      try { localStorage.setItem(CERT_SPECS_KEY, JSON.stringify(certSpecsMap)); } catch {}
+    }
+    function subscribeCertSpecs() {
+      loadLocalCertSpecs();
+      if (!db || certSpecsUnsub) return;
+      try {
+        certSpecsUnsub = onSnapshot(collection(db, "zenops_cert_specs"), snap => {
+          certSpecsLocalOnly = false;
+          const next = {};
+          snap.docs.forEach(d => { const data = d.data(); if (data && data.orderNo) next[data.orderNo] = data; });
+          certSpecsMap = { ...certSpecsMap, ...next };
+          saveLocalCertSpecs();
+          if (!document.getElementById("certModal")?.classList.contains("hidden")) syncCertSpecBanner();
+        }, err => {
+          console.warn("품번 스펙 마스터 클라우드 구독 실패, 로컬 보관 모드로 전환:", err);
+          certSpecsLocalOnly = true;
+          loadLocalCertSpecs();
+        });
+      } catch {
+        certSpecsLocalOnly = true;
+      }
+    }
+
+    function stripCertRowsForSpec(rows) {
+      return (Array.isArray(rows) ? rows : []).map(r => {
+        const type = (r.type === "span4" || r.type === "span3") ? r.type : "normal";
+        const isRem = (r.item || "").trim().toLowerCase() === "remarks";
+        const out = {
+          type,
+          item: String(r.item || "").trim(),
+          unit: type === "span4" ? "" : String(r.unit || "").trim(),
+          spec: String(r.spec || "").trim(),
+          min: "",
+          max: "",
+          result: isRem ? "" : "Pass"
+        };
+        if (r.mergeItem) out.mergeItem = true;
+        return out;
+      });
+    }
+
+    function findSavedSpecForOrderNo(orderNoRaw, excludeRecordId = "") {
+      const key = normalizeSpecKey(orderNoRaw);
+      if (!key) return null;
+      if (certSpecsMap[key] && Array.isArray(certSpecsMap[key].testRows) && certSpecsMap[key].testRows.length > 0) {
+        return { source: "master", key, spec: certSpecsMap[key] };
+      }
+      const normRaw = String(orderNoRaw || "").trim().toUpperCase().replace(/\s+/g, "");
+      const past = records
+        .filter(r => r && r.id !== excludeRecordId && r.certificateData && Array.isArray(r.certificateData.testRows) && r.certificateData.testRows.length > 0)
+        .filter(r => {
+          const p1 = String(r.partNo || "").trim().toUpperCase().replace(/\s+/g, "");
+          const p2 = String(r.certificateData.orderNo || "").trim().toUpperCase().replace(/\s+/g, "");
+          return p1 === normRaw || p2 === normRaw;
+        })
+        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      if (past.length > 0) {
+        return {
+          source: "history",
+          key,
+          fromRecord: past[0],
+          spec: {
+            orderNo: key,
+            displayOrderNo: past[0].certificateData.orderNo || past[0].partNo || orderNoRaw,
+            description: past[0].certificateData.description || past[0].productName || "",
+            testRows: stripCertRowsForSpec(past[0].certificateData.testRows),
+            updatedAt: past[0].updatedAt || 0,
+            updatedBy: past[0].updatedBy || past[0].worker || ""
+          }
+        };
+      }
+      return null;
+    }
+
+    window.syncCertSpecBanner = function () {
+      const banner = document.getElementById("certSpecBanner");
+      if (!banner) return;
+      const orderNo = (document.getElementById("cOrderNo")?.value || "").trim();
+      const recId = document.getElementById("certRecordId")?.value || "";
+      const found = findSavedSpecForOrderNo(orderNo, recId);
+      if (!found && !certSpecAutoAppliedNote) {
+        banner.classList.add("hidden");
+        banner.innerHTML = "";
+        return;
+      }
+      if (certSpecAutoAppliedNote) {
+        banner.className = "px-3.5 py-1.5 bg-[#dfeaf5] border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#1f5a92]";
+        banner.innerHTML = `<span class="font-bold">✓ ${esc(certSpecAutoAppliedNote)}</span><button type="button" onclick="resetCertTestRowsDefault()" class="font-semibold underline hover:text-slate-900">기본양식으로 변경</button>`;
+        return;
+      }
+      const cnt = found.spec.testRows.length;
+      const dt = found.spec.updatedAt ? formatKstYmd(found.spec.updatedAt) : "";
+      const label = found.source === "master"
+        ? `품번 <strong>${esc(found.spec.displayOrderNo || orderNo)}</strong> 저장 스펙 있음 (${cnt}행${dt ? ` · ${dt}` : ""})`
+        : `이전 성적서 이력 발견: <strong>${esc(found.spec.displayOrderNo || orderNo)}</strong> (${cnt}행 · ${esc(found.fromRecord?.lotNo || found.fromRecord?.workDate || "")})`;
+      banner.className = "px-3.5 py-1.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-700";
+      banner.innerHTML = `<span>${label} <span class="text-slate-400">(불러올 때 Min/Max는 비워집니다)</span></span><div class="flex items-center gap-1.5"><button type="button" onclick="applySavedCertSpecMaster()" class="dense-btn-outline text-[10.5px] py-0.5 px-2 text-[#1f5a92] border-[#1f5a92]">스펙 불러오기</button>${found.source === "master" ? `<button type="button" onclick="deleteSavedCertSpecMaster('${esc(found.key)}')" class="text-[10.5px] text-slate-400 hover:text-[#b42313] font-medium px-1">삭제</button>` : ""}</div>`;
+    };
+
+    window.applySavedCertSpecMaster = function () {
+      const orderNo = (document.getElementById("cOrderNo")?.value || "").trim();
+      const recId = document.getElementById("certRecordId")?.value || "";
+      const found = findSavedSpecForOrderNo(orderNo, recId);
+      if (!found) { showToast("해당 품번의 저장된 스펙이 없습니다."); return; }
+      certTestRows = found.spec.testRows.map(x => ({ ...x, min: "", max: "" }));
+      certSpecAutoAppliedNote = found.source === "master"
+        ? `품번 [${found.spec.displayOrderNo || orderNo}] 저장 스펙 불러옴 (측정값 비움)`
+        : `이전 성적서 [${found.spec.displayOrderNo || orderNo}] 스펙 불러옴 (측정값 비움)`;
+      renderCertTestRows();
+      syncCertSpecBanner();
+      showToast("저장된 품번 스펙을 불러왔습니다. Min/Max 측정값을 입력해 주세요.");
+    };
+
+    window.saveCurrentCertSpecMaster = async function () {
+      const orderNo = (document.getElementById("cOrderNo")?.value || "").trim();
+      const key = normalizeSpecKey(orderNo);
+      if (!key) { alert("먼저 3번 [Order number (품번)]을 입력해 주세요."); document.getElementById("cOrderNo")?.focus(); return; }
+      const stripped = stripCertRowsForSpec(certTestRows);
+      if (stripped.length === 0) { alert("저장할 Test Result 행이 없습니다."); return; }
+      const entry = {
+        orderNo: key,
+        displayOrderNo: orderNo,
+        description: (document.getElementById("cDescription")?.value || "").trim(),
+        testRows: stripped,
+        updatedAt: Date.now(),
+        updatedBy: resolveActorName()
+      };
+      certSpecsMap[key] = entry;
+      saveLocalCertSpecs();
+      let cloudOk = false;
+      if (db && !certSpecsLocalOnly) {
+        try {
+          await setDoc(doc(db, "zenops_cert_specs", key), entry);
+          cloudOk = true;
+        } catch (err) {
+          console.warn("품번 스펙 클라우드 저장 실패, 이 기기에 저장:", err);
+          certSpecsLocalOnly = true;
+        }
+      }
+      certSpecAutoAppliedNote = `품번 [${orderNo}] 스펙 저장 완료 (${stripped.length}행${cloudOk ? " · 팀 공유" : " · 이 기기 저장"})`;
+      syncCertSpecBanner();
+      showToast(cloudOk ? `품번 [${orderNo}] 스펙이 팀 공용으로 저장되었습니다.` : `품번 [${orderNo}] 스펙이 이 기기에 저장되었습니다.`);
+    };
+
+    window.deleteSavedCertSpecMaster = async function (key) {
+      if (!key || !confirm("이 품번의 저장된 스펙 마스터를 삭제할까요? (기존 업무 성적서에는 영향 없음)")) return;
+      delete certSpecsMap[key];
+      saveLocalCertSpecs();
+      if (db && !certSpecsLocalOnly) {
+        try { await deleteDoc(doc(db, "zenops_cert_specs", key)); } catch {}
+      }
+      certSpecAutoAppliedNote = "";
+      syncCertSpecBanner();
+      showToast("품번 스펙 마스터가 삭제되었습니다.");
+    };
+
+    window.fillCertDatesToday = function () {
+      const k = getKstParts();
+      const issued = k.ymd;
+      const valid = formatKstYmd(Date.UTC(k.y + 1, k.m0, k.day - 1));
+      const months = ["Jan.", "Feb.", "Mar.", "Apr.", "May.", "Jun.", "Jul.", "Aug.", "Sep.", "Oct.", "Nov.", "Dec."];
+      const signing = `${String(k.day).padStart(2, "0")}. ${months[k.m0]} ${k.y}.`;
+      document.getElementById("cIssuedDate").value = issued;
+      document.getElementById("cValidUntil").value = valid;
+      document.getElementById("cSigningDate").value = signing;
+      showToast(`날짜가 오늘(${issued}) 기준으로 설정되었습니다.`);
+    };
+
+    function parseMeasuredNumeric(raw, isWave = false) {
+      const s = String(raw || "").trim();
+      if (!s) return null;
+      if (/^(ok|pass|n\/?a|good|-|–|none|flat)$/i.test(s)) return null;
+      if (isWave) {
+        const frac = s.match(/(?:λ|lambda|wave|w)?\s*\/\s*(\d+(?:\.\d+)?)/i);
+        if (frac && Number(frac[1]) > 0) return 1 / Number(frac[1]);
+      }
+      const m = s.match(/[-+]?\d+(?:\.\d+)?/);
+      return m ? Number(m[0]) : null;
+    }
+
+    function parseCertSpecTolerance(specRaw, unitRaw = "") {
+      const spec = String(specRaw || "").trim();
+      const unit = String(unitRaw || "").trim();
+      if (!spec) return null;
+      const isWave = /λ|lambda/i.test(spec) || /p-?v|rms|wave/i.test(unit);
+
+      let m = spec.match(/(\d+(?:\.\d+)?)\s*(?:mm|cm|um|µm|nm|%|°|deg|cc|cx|cv|mmØ|Ø|t|thk)?\s*\(?\s*(?:±|\+\/-|\+\s*\/\s*-)\s*(\d+(?:\.\d+)?)\s*%?\s*\)?/i);
+      if (m) {
+        const nom = Number(m[1]), tol = Number(m[2]);
+        const isPctTol = /(?:±|\+\/-|\+\s*\/\s*-)\s*\d+(?:\.\d+)?\s*%/.test(m[0]) && !/%/.test(unit);
+        const delta = isPctTol ? (nom * tol / 100) : tol;
+        return { lo: +(nom - delta).toFixed(6), hi: +(nom + delta).toFixed(6), label: `${+(nom - delta).toFixed(4)}~${+(nom + delta).toFixed(4)}`, isWave: false };
+      }
+
+      m = spec.match(/(\d+(?:\.\d+)?)\s*(?:mm|cm|um|µm|%|°|cc|cx|Ø)?\s*\(?\s*\+\s*(\d+(?:\.\d+)?)\s*[\/,]\s*-\s*(\d+(?:\.\d+)?)\s*\)?/i);
+      if (m) {
+        const nom = Number(m[1]), plus = Number(m[2]), minus = Number(m[3]);
+        return { lo: +(nom - minus).toFixed(6), hi: +(nom + plus).toFixed(6), label: `${+(nom - minus).toFixed(4)}~${+(nom + plus).toFixed(4)}`, isWave: false };
+      }
+
+      if (isWave) {
+        m = spec.match(/(?:λ|lambda)\s*\/\s*(\d+(?:\.\d+)?)/i);
+        if (m && Number(m[1]) > 0) {
+          const hi = +(1 / Number(m[1])).toFixed(6);
+          return { lo: 0, hi, label: `≤${+hi.toFixed(4)}λ`, isWave: true };
+        }
+      }
+
+      m = spec.match(/(<=|>=|≤|≥|<|>|max\.?|min\.?)\s*(\d+(?:\.\d+)?)/i);
+      if (m) {
+        const op = m[1].toLowerCase(), val = Number(m[2]);
+        if (op === "<" || op === "<=" || op === "≤" || op.startsWith("max")) {
+          return { lo: -Infinity, hi: val, strictHi: op === "<", label: `${op === "<" ? "<" : "≤"}${val}`, isWave: false };
+        }
+        return { lo: val, hi: Infinity, strictLo: op === ">", label: `${op === ">" ? ">" : "≥"}${val}`, isWave: false };
+      }
+
+      if (!/nm\b/i.test(spec)) {
+        m = spec.match(/(?:^|[^0-9.])(\d+(?:\.\d+)?)\s*~\s*(\d+(?:\.\d+)?)(?:[^0-9.]|$)/);
+        if (m) {
+          const a = Number(m[1]), b = Number(m[2]);
+          if (a < b) return { lo: a, hi: b, label: `${a}~${b}`, isWave: false };
+        }
+      }
+      return null;
+    }
+
+    function isValInTol(val, tol) {
+      if (val === null || !tol) return true;
+      const eps = 1e-9;
+      if (tol.strictLo ? !(val > tol.lo + eps) : !(val >= tol.lo - eps)) return false;
+      if (tol.strictHi ? !(val < tol.hi - eps) : !(val <= tol.hi + eps)) return false;
+      return true;
+    }
+
+    function getEffectiveRowItem(rows, idx) {
+      for (let i = idx; i >= 0; i--) {
+        if (!rows[i].mergeItem || i === 0) return String(rows[i].item || "").trim();
+      }
+      return String(rows[idx]?.item || "").trim();
+    }
+
+    function evaluateCertRows(rows) {
+      const rowStates = [];
+      const issues = [];
+      let judgeableCount = 0;
+
+      const surfaceSeenByGroup = new Map();
+      let groupIdx = 0;
+
+      rows.forEach((row, idx) => {
+        const type = (row.type === "span4" || row.type === "span3") ? row.type : "normal";
+        const effItem = getEffectiveRowItem(rows, idx);
+        const itemLow = effItem.toLowerCase();
+        const isRemarks = itemLow === "remarks" || itemLow === "remark" || itemLow === "note";
+        const spec = String(row.spec || "").trim();
+        const res = String(row.result || "").trim();
+        const resIsPass = /^pass$/i.test(res) || /^ok$/i.test(res);
+        const resIsFail = /^fail$/i.test(res) || /^ng$/i.test(res);
+
+        if (idx === 0 || (!row.mergeItem && itemLow !== getEffectiveRowItem(rows, idx - 1).toLowerCase())) {
+          groupIdx++;
+        }
+        const gKey = `${groupIdx}:${itemLow}`;
+        const st = { tol: null, minStatus: "", maxStatus: "", resStatus: "", badge: "", autoResult: null, dupSurface: false };
+
+        const surfMatch = spec.match(/^(S\d+)\s*:/i);
+        if (surfMatch && !isRemarks) {
+          const sTag = surfMatch[1].toUpperCase();
+          if (!surfaceSeenByGroup.has(gKey)) surfaceSeenByGroup.set(gKey, []);
+          const seen = surfaceSeenByGroup.get(gKey);
+          if (seen.includes(sTag)) {
+            st.dupSurface = true;
+            issues.push({ level: "warn", idx, label: `${idx + 1}행 ${effItem || "항목"}`, msg: `면 표기 '${sTag}:'가 중복되었습니다. (S2: 등 오타 확인)` });
+          } else {
+            seen.push(sTag);
+          }
+        }
+
+        if (type === "normal" && !isRemarks) {
+          const tol = parseCertSpecTolerance(spec, row.unit);
+          st.tol = tol;
+          const minRaw = String(row.min ?? "").trim();
+          const maxRaw = String(row.max ?? "").trim();
+          const minNum = parseMeasuredNumeric(minRaw, tol?.isWave);
+          const maxNum = parseMeasuredNumeric(maxRaw, tol?.isWave);
+
+          if (!minRaw && !maxRaw && resIsPass && !/flat|uncoated|n\/?a/i.test(spec)) {
+            st.resStatus = "warn";
+            issues.push({ level: "warn", idx, label: `${idx + 1}행 ${effItem || "항목"}`, msg: `Min/Max가 비어 있는데 '${res}'로 표기되어 있습니다.` });
+          } else if (minNum !== null && maxNum !== null && minNum > maxNum + 1e-9) {
+            st.minStatus = "err";
+            st.maxStatus = "err";
+            st.badge = "Min>Max";
+            issues.push({ level: "err", idx, label: `${idx + 1}행 ${effItem || "항목"}`, msg: `Min(${minRaw})이 Max(${maxRaw})보다 큽니다.` });
+          }
+
+          if (tol) {
+            if (minNum !== null || maxNum !== null) {
+              judgeableCount++;
+              const minOk = isValInTol(minNum, tol);
+              const maxOk = isValInTol(maxNum, tol);
+              if (!minOk) st.minStatus = "err";
+              if (!maxOk) st.maxStatus = "err";
+              if (!minOk || !maxOk) {
+                st.autoResult = "Fail";
+                st.badge = `이탈 (${tol.label})`;
+                if (resIsPass) {
+                  st.resStatus = "err";
+                  issues.push({ level: "err", idx, label: `${idx + 1}행 ${effItem || "항목"}`, msg: `측정값이 공차(${tol.label})를 벗어났으나 '${res}'로 되어 있습니다.` });
+                } else if (!resIsFail) {
+                  st.resStatus = "warn";
+                  issues.push({ level: "warn", idx, label: `${idx + 1}행 ${effItem || "항목"}`, msg: `측정값이 공차(${tol.label})를 벗어났습니다.` });
+                }
+              } else if (st.minStatus !== "err" && st.maxStatus !== "err") {
+                st.autoResult = "Pass";
+                st.badge = `✓ ${tol.label}`;
+                if (resIsFail) {
+                  st.resStatus = "warn";
+                  issues.push({ level: "warn", idx, label: `${idx + 1}행 ${effItem || "항목"}`, msg: `측정값이 공차(${tol.label}) 이내인데 '${res}'로 되어 있습니다.` });
+                }
+              }
+            } else {
+              st.badge = tol.label;
+            }
+          }
+        }
+        rowStates.push(st);
+      });
+      return { rowStates, issues, judgeableCount };
+    }
+
+    function updateCertLiveCheckUI(evalRes) {
+      const badge = document.getElementById("certLiveCheckBadge");
+      const bar = document.getElementById("certLiveCheckBar");
+      const autoBtn = document.getElementById("certAutoJudgeBtn");
+      if (autoBtn) autoBtn.classList.toggle("hidden", evalRes.judgeableCount === 0);
+      const errs = evalRes.issues.filter(i => i.level === "err");
+      const warns = evalRes.issues.filter(i => i.level === "warn");
+      if (badge) {
+        if (errs.length > 0) {
+          badge.textContent = `오류 ${errs.length}건${warns.length ? ` · 주의 ${warns.length}` : ""}`;
+          badge.className = "text-[10.5px] font-bold px-2 py-0.5 rounded-[2px] bg-rose-100 text-[#b42313] border border-rose-300";
+        } else if (warns.length > 0) {
+          badge.textContent = `주의 ${warns.length}건`;
+          badge.className = "text-[10.5px] font-bold px-2 py-0.5 rounded-[2px] bg-amber-100 text-amber-800 border border-amber-300";
+        } else {
+          badge.textContent = "공차 · 오타 이상 없음";
+          badge.className = "text-[10.5px] font-semibold px-2 py-0.5 rounded-[2px] bg-white text-slate-600 border border-slate-200";
+        }
+      }
+      if (bar) {
+        if (evalRes.issues.length === 0) {
+          bar.classList.add("hidden");
+          bar.innerHTML = "";
+        } else {
+          bar.className = errs.length > 0
+            ? "px-3.5 py-2 bg-rose-50/70 border-b border-rose-200 text-[11px] space-y-1"
+            : "px-3.5 py-2 bg-amber-50/70 border-b border-amber-200 text-[11px] space-y-1";
+          bar.innerHTML = evalRes.issues.map(it =>
+            `<div class="${it.level === "err" ? "text-[#b42313] font-bold" : "text-amber-800 font-semibold"}">· [${esc(it.label)}] ${esc(it.msg)}</div>`
+          ).join("");
+        }
+      }
+    }
+
+    function applyRowValidationClasses() {
+      const ev = evaluateCertRows(certTestRows);
+      updateCertLiveCheckUI(ev);
+      ev.rowStates.forEach((st, idx) => {
+        const minEl = document.getElementById(`cr_min_${idx}`);
+        const maxEl = document.getElementById(`cr_max_${idx}`);
+        const resEl = document.getElementById(`cr_res_${idx}`);
+        const specEl = document.getElementById(`cr_spec_${idx}`);
+        const hintEl = document.getElementById(`cr_hint_${idx}`);
+        if (minEl) {
+          minEl.classList.toggle("cert-cell-err", st.minStatus === "err");
+          minEl.classList.toggle("cert-cell-warn", st.minStatus === "warn");
+        }
+        if (maxEl) {
+          maxEl.classList.toggle("cert-cell-err", st.maxStatus === "err");
+          maxEl.classList.toggle("cert-cell-warn", st.maxStatus === "warn");
+        }
+        if (resEl) {
+          resEl.classList.toggle("cert-cell-err", st.resStatus === "err");
+          resEl.classList.toggle("cert-cell-warn", st.resStatus === "warn");
+        }
+        if (specEl) {
+          specEl.classList.toggle("cert-cell-warn", st.dupSurface);
+        }
+        if (hintEl) {
+          hintEl.textContent = st.badge || "";
+          hintEl.className = st.badge.startsWith("이탈") || st.badge === "Min>Max"
+            ? "block text-[9.5px] font-bold text-[#b42313] text-center mt-0.5 leading-tight"
+            : st.badge.startsWith("✓")
+              ? "block text-[9.5px] font-semibold text-emerald-700 text-center mt-0.5 leading-tight"
+              : "block text-[9.5px] text-slate-400 text-center mt-0.5 leading-tight";
+        }
+      });
+      return ev;
+    }
+
+    window.applyAutoJudgeToCertRows = function () {
+      const ev = evaluateCertRows(certTestRows);
+      let changed = 0;
+      ev.rowStates.forEach((st, idx) => {
+        if (st.autoResult && certTestRows[idx] && certTestRows[idx].result !== st.autoResult) {
+          certTestRows[idx].result = st.autoResult;
+          changed++;
+        }
+      });
+      renderCertTestRows();
+      showToast(changed > 0 ? `${changed}개 행의 판정 결과를 공차 기준으로 업데이트했습니다.` : "모든 공차 행의 판정이 이미 일치합니다.");
+    };
+
     function renderCertTestRows() {
       const tbody = document.getElementById("certTestRowsBody");
       if (!tbody) return;
+      const total = certTestRows.length;
       tbody.innerHTML = certTestRows.map((row, idx) => {
-        if (row.type === "span4") {
-          return `<tr class="hover:bg-slate-50/70 bg-indigo-50/20">
-            <td class="py-1.5 px-1.5"><input type="text" value="${esc(row.item || "")}" oninput="updateCertRowField(${idx}, 'item', this.value)" placeholder="항목명" class="w-full border border-slate-200 rounded px-2 py-1 text-xs font-semibold focus:border-purple-600 focus:outline-none" /></td>
-            <td colspan="4" class="py-1.5 px-1.5"><input type="text" value="${esc(row.spec || "")}" oninput="updateCertRowField(${idx}, 'spec', this.value)" placeholder="내용 입력 (예: S1&S2 1064nm + Guide AR Coating)" class="w-full border border-slate-200 rounded px-2 py-1 text-xs focus:border-purple-600 focus:outline-none" /></td>
-            <td class="py-1.5 px-1.5"><input type="text" value="${esc(row.result || "")}" oninput="updateCertRowField(${idx}, 'result', this.value)" placeholder="Pass" class="w-full border border-slate-200 rounded px-2 py-1 text-xs font-bold text-center focus:border-purple-600 focus:outline-none" /></td>
-            <td class="py-1.5 px-1 text-center"><button type="button" onclick="removeCertTestRow(${idx})" class="text-slate-400 hover:text-rose-600 font-bold px-1">✕</button></td>
-          </tr>`;
+        const type = (row.type === "span4" || row.type === "span3") ? row.type : "normal";
+        const isMerged = Boolean(row.mergeItem && idx > 0);
+        const spanTip = type === "normal" ? "3칸병합(FLAT 등)으로 전환" : type === "span3" ? "4칸병합(Remarks)으로 전환" : "일반(6칸)으로 전환";
+        const spanLbl = type === "normal" ? "6" : type === "span3" ? "3" : "4";
+        const itemCell = isMerged
+          ? `<td class="py-1 px-1.5 bg-slate-50/70"><div class="flex items-center justify-between px-2 py-1 rounded border border-dashed border-slate-300 text-[11px] text-slate-500"><span class="truncate">↳ 위 항목 병합</span><button type="button" onclick="toggleCertRowMerge(${idx})" title="세로 병합 해제" class="text-[10px] font-bold text-[#1f5a92] hover:underline ml-1 shrink-0">해제</button></div></td>`
+          : `<td class="py-1 px-1.5"><div class="flex items-center gap-1"><input type="text" value="${esc(row.item || "")}" oninput="updateCertRowField(${idx}, 'item', this.value)" placeholder="Item" class="w-full min-w-0 border border-slate-200 rounded px-2 py-1 text-xs font-semibold focus:border-purple-600 focus:outline-none" />${idx > 0 ? `<button type="button" onclick="toggleCertRowMerge(${idx})" title="위 행과 Item 칸 세로 병합" class="text-[10px] text-slate-400 hover:text-[#1f5a92] px-0.5 shrink-0">↳</button>` : ""}</div></td>`;
+
+        const ctrlCell = `<td class="py-1 px-1 text-center whitespace-nowrap">
+          <button type="button" onclick="cycleCertRowSpan(${idx})" title="${spanTip}" class="text-[10px] font-mono font-bold px-1 py-0.5 rounded border border-slate-200 bg-white hover:bg-slate-100 text-slate-600">↔${spanLbl}</button>
+          <button type="button" ${idx === 0 ? "disabled" : ""} onclick="moveCertTestRow(${idx}, -1)" title="위로 이동" class="text-[10px] text-slate-400 hover:text-slate-800 disabled:opacity-25 px-0.5">▲</button>
+          <button type="button" ${idx === total - 1 ? "disabled" : ""} onclick="moveCertTestRow(${idx}, 1)" title="아래로 이동" class="text-[10px] text-slate-400 hover:text-slate-800 disabled:opacity-25 px-0.5">▼</button>
+          <button type="button" onclick="removeCertTestRow(${idx})" title="행 삭제" class="text-slate-400 hover:text-[#b42313] font-bold px-0.5">✕</button>
+        </td>`;
+
+        if (type === "span4") {
+          return `<tr class="hover:bg-slate-50/70 bg-slate-50/40">${itemCell}
+            <td colspan="4" class="py-1 px-1.5"><input type="text" id="cr_spec_${idx}" value="${esc(row.spec || "")}" oninput="updateCertRowField(${idx}, 'spec', this.value)" placeholder="내용 입력 (예: S1&S2 1064nm + Guide AR Coating)" class="w-full border border-slate-200 rounded px-2 py-1 text-xs focus:border-purple-600 focus:outline-none" /></td>
+            <td class="py-1 px-1.5"><input type="text" id="cr_res_${idx}" value="${esc(row.result || "")}" oninput="updateCertRowField(${idx}, 'result', this.value)" placeholder="Pass" class="w-full border border-slate-200 rounded px-2 py-1 text-xs font-bold text-center focus:border-purple-600 focus:outline-none" /></td>
+            ${ctrlCell}</tr>`;
         }
-        return `<tr class="hover:bg-slate-50/70">
-          <td class="py-1.5 px-1.5"><input type="text" value="${esc(row.item || "")}" oninput="updateCertRowField(${idx}, 'item', this.value)" placeholder="Item" class="w-full border border-slate-200 rounded px-2 py-1 text-xs font-semibold focus:border-purple-600 focus:outline-none" /></td>
-          <td class="py-1.5 px-1.5"><input type="text" value="${esc(row.unit || "")}" oninput="updateCertRowField(${idx}, 'unit', this.value)" placeholder="Unit" class="w-full border border-slate-200 rounded px-2 py-1 text-xs focus:border-purple-600 focus:outline-none" /></td>
-          <td class="py-1.5 px-1.5"><input type="text" value="${esc(row.spec || "")}" oninput="updateCertRowField(${idx}, 'spec', this.value)" placeholder="Specification" class="w-full border border-slate-200 rounded px-2 py-1 text-xs focus:border-purple-600 focus:outline-none" /></td>
-          <td class="py-1.5 px-1.5"><input type="text" value="${esc(row.min || "")}" oninput="updateCertRowField(${idx}, 'min', this.value)" placeholder="Min." class="w-full border border-slate-200 rounded px-2 py-1 text-xs text-center focus:border-purple-600 focus:outline-none" /></td>
-          <td class="py-1.5 px-1.5"><input type="text" value="${esc(row.max || "")}" oninput="updateCertRowField(${idx}, 'max', this.value)" placeholder="Max." class="w-full border border-slate-200 rounded px-2 py-1 text-xs text-center focus:border-purple-600 focus:outline-none" /></td>
-          <td class="py-1.5 px-1.5"><input type="text" value="${esc(row.result || "")}" oninput="updateCertRowField(${idx}, 'result', this.value)" placeholder="Pass" class="w-full border border-slate-200 rounded px-2 py-1 text-xs font-bold text-center focus:border-purple-600 focus:outline-none" /></td>
-          <td class="py-1.5 px-1 text-center"><button type="button" onclick="removeCertTestRow(${idx})" class="text-slate-400 hover:text-rose-600 font-bold px-1">✕</button></td>
-        </tr>`;
+        if (type === "span3") {
+          return `<tr class="hover:bg-slate-50/70 bg-slate-50/30">${itemCell}
+            <td class="py-1 px-1.5"><input type="text" value="${esc(row.unit || "")}" oninput="updateCertRowField(${idx}, 'unit', this.value)" placeholder="Unit" class="w-full border border-slate-200 rounded px-2 py-1 text-xs focus:border-purple-600 focus:outline-none" /></td>
+            <td colspan="3" class="py-1 px-1.5"><input type="text" id="cr_spec_${idx}" value="${esc(row.spec || "")}" oninput="updateCertRowField(${idx}, 'spec', this.value)" placeholder="3칸 병합 (예: S2: FLAT)" class="w-full border border-slate-200 rounded px-2 py-1 text-xs focus:border-purple-600 focus:outline-none" /></td>
+            <td class="py-1 px-1.5"><input type="text" id="cr_res_${idx}" value="${esc(row.result || "")}" oninput="updateCertRowField(${idx}, 'result', this.value)" placeholder="Pass" class="w-full border border-slate-200 rounded px-2 py-1 text-xs font-bold text-center focus:border-purple-600 focus:outline-none" /></td>
+            ${ctrlCell}</tr>`;
+        }
+        return `<tr class="hover:bg-slate-50/70">${itemCell}
+          <td class="py-1 px-1.5"><input type="text" value="${esc(row.unit || "")}" oninput="updateCertRowField(${idx}, 'unit', this.value)" placeholder="Unit" class="w-full border border-slate-200 rounded px-2 py-1 text-xs focus:border-purple-600 focus:outline-none" /></td>
+          <td class="py-1 px-1.5"><input type="text" id="cr_spec_${idx}" value="${esc(row.spec || "")}" oninput="updateCertRowField(${idx}, 'spec', this.value)" placeholder="예: 3.5 ±0.05 / S1: 4.62cc (±0.03)" class="w-full border border-slate-200 rounded px-2 py-1 text-xs focus:border-purple-600 focus:outline-none" /></td>
+          <td class="py-1 px-1.5"><input type="text" id="cr_min_${idx}" value="${esc(row.min || "")}" oninput="updateCertRowField(${idx}, 'min', this.value)" placeholder="Min." class="w-full border border-slate-200 rounded px-2 py-1 text-xs text-center tab-num focus:border-purple-600 focus:outline-none" /></td>
+          <td class="py-1 px-1.5"><input type="text" id="cr_max_${idx}" value="${esc(row.max || "")}" oninput="updateCertRowField(${idx}, 'max', this.value)" placeholder="Max." class="w-full border border-slate-200 rounded px-2 py-1 text-xs text-center tab-num focus:border-purple-600 focus:outline-none" /></td>
+          <td class="py-1 px-1.5"><input type="text" id="cr_res_${idx}" value="${esc(row.result || "")}" oninput="updateCertRowField(${idx}, 'result', this.value)" placeholder="Pass" class="w-full border border-slate-200 rounded px-2 py-1 text-xs font-bold text-center focus:border-purple-600 focus:outline-none" /><span id="cr_hint_${idx}"></span></td>
+          ${ctrlCell}</tr>`;
       }).join("");
+      applyRowValidationClasses();
     }
 
     window.updateCertRowField = function (idx, field, val) {
       if (certTestRows[idx]) certTestRows[idx][field] = val;
+      applyRowValidationClasses();
+    };
+
+    window.toggleCertRowMerge = function (idx) {
+      if (idx <= 0 || !certTestRows[idx]) return;
+      certTestRows[idx].mergeItem = !certTestRows[idx].mergeItem;
+      if (certTestRows[idx].mergeItem) {
+        certTestRows[idx].item = getEffectiveRowItem(certTestRows, idx - 1);
+      }
+      renderCertTestRows();
+    };
+
+    window.cycleCertRowSpan = function (idx) {
+      const r = certTestRows[idx];
+      if (!r) return;
+      const cur = (r.type === "span4" || r.type === "span3") ? r.type : "normal";
+      r.type = cur === "normal" ? "span3" : cur === "span3" ? "span4" : "normal";
+      if (r.type === "normal" && !r.unit) r.unit = "mm";
+      renderCertTestRows();
+    };
+
+    window.moveCertTestRow = function (idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= certTestRows.length) return;
+      const [moved] = certTestRows.splice(idx, 1);
+      certTestRows.splice(target, 0, moved);
+      if (certTestRows[0]) certTestRows[0].mergeItem = false;
+      renderCertTestRows();
     };
 
     window.addCertTestRow = function (kind) {
-      if (kind === "coating") {
-        const remIdx = certTestRows.findIndex(r => r.type === "span4" && (r.item || "").toLowerCase() === "remarks");
+      const findBeforeSpan4 = () => certTestRows.findIndex(r => r.type === "span4");
+      const findBeforeRemarks = () => certTestRows.findIndex(r => r.type === "span4" && (r.item || "").trim().toLowerCase() === "remarks");
+      if (kind === "radius") {
+        const ins = findBeforeSpan4();
+        const r1 = { type: "normal", item: "Radius", unit: "mm / INF", spec: "S1: ", min: "", max: "", result: "Pass" };
+        const r2 = { type: "span3", item: "Radius", mergeItem: true, unit: "mm / INF", spec: "S2: FLAT", min: "", max: "", result: "Pass" };
+        if (ins >= 0) certTestRows.splice(ins, 0, r1, r2);
+        else certTestRows.push(r1, r2);
+      } else if (kind === "coating") {
+        const remIdx = findBeforeRemarks();
         const newRow = { type: "span4", item: "Coating", spec: "", result: "Pass" };
         if (remIdx >= 0) certTestRows.splice(remIdx, 0, newRow);
         else certTestRows.push(newRow);
       } else if (kind === "span4") {
         certTestRows.push({ type: "span4", item: "Remarks", spec: "", result: "" });
       } else {
-        const insertIdx = certTestRows.findIndex(r => r.type === "span4");
+        const ins = findBeforeSpan4();
         const newRow = { type: "normal", item: "", unit: "mm", spec: "", min: "", max: "", result: "Pass" };
-        if (insertIdx >= 0) certTestRows.splice(insertIdx, 0, newRow);
+        if (ins >= 0) certTestRows.splice(ins, 0, newRow);
         else certTestRows.push(newRow);
       }
       renderCertTestRows();
@@ -7896,12 +8438,363 @@
 
     window.removeCertTestRow = function (idx) {
       certTestRows.splice(idx, 1);
+      if (certTestRows[0]) certTestRows[0].mergeItem = false;
       renderCertTestRows();
     };
 
     window.resetCertTestRowsDefault = function () {
+      certSpecAutoAppliedNote = "";
       certTestRows = getDefaultCertTestRows();
       renderCertTestRows();
+      syncCertSpecBanner();
+    };
+
+    // --- Word(.docx) 파서 & 자동 더블체크 ---
+    window.handleCertDocxDrag = function (e, isOver) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.getElementById("certDocxDropZone")?.classList.toggle("is-dragover", isOver);
+    };
+    window.handleCertDocxDrop = function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      document.getElementById("certDocxDropZone")?.classList.remove("is-dragover");
+      const file = e.dataTransfer?.files?.[0];
+      if (file) processCertDocxFile(file);
+    };
+    window.handleCertDocxFileSelect = function (e) {
+      const file = e.target?.files?.[0];
+      if (file) processCertDocxFile(file);
+      if (e.target) e.target.value = "";
+    };
+    window.clearCertDocxCheck = function () {
+      lastParsedDocxCert = null;
+      const el = document.getElementById("certDocxCheckResult");
+      if (el) { el.classList.add("hidden"); el.innerHTML = ""; }
+    };
+
+    function getDocxCellText(tc) {
+      const paras = Array.from(tc.getElementsByTagNameNS("*", "p"));
+      const lines = paras.map(p => {
+        let s = "";
+        const walk = node => {
+          if (node.nodeType !== 1) return;
+          const ln = node.localName;
+          if (ln === "t") { s += node.textContent || ""; return; }
+          if (ln === "br") { s += "\n"; return; }
+          if (ln === "tab") { s += " "; return; }
+          Array.from(node.childNodes).forEach(walk);
+        };
+        walk(p);
+        return s;
+      });
+      return lines.join("\n").replace(/[\t ]+/g, " ").replace(/\n +/g, "\n").trim();
+    }
+
+    async function parseCertDocxFile(file) {
+      if (typeof JSZip === "undefined") throw new Error("JSZip 라이브러리를 불러오지 못했습니다.");
+      const zip = await JSZip.loadAsync(file);
+      const docFile = zip.file("word/document.xml");
+      if (!docFile) throw new Error("올바른 Word(.docx) 성적서 파일이 아닙니다.");
+      const xmlStr = await docFile.async("string");
+      const xmlDoc = new DOMParser().parseFromString(xmlStr, "application/xml");
+      if (xmlDoc.getElementsByTagName("parsererror").length > 0) throw new Error("Word 문서 XML 해석에 실패했습니다.");
+
+      const parsed = {
+        fileName: file.name,
+        certNo: "", projectCode: "", description: "", orderNo: "", orderLotNo: "", quantity: "", remarks: "",
+        issuedDate: "", validUntil: "", signingDate: "", inspector: "", qcEngineer: "", approvedBy: "",
+        testRows: []
+      };
+
+      const bodyText = Array.from(xmlDoc.getElementsByTagNameNS("*", "t")).map(n => n.textContent || "").join("");
+      const cnMatch = bodyText.match(/Certificate\s*No\.?\s*[:：]?\s*([A-Z0-9][A-Z0-9\s\-_/]{2,40})/i);
+      if (cnMatch) parsed.certNo = cnMatch[1].split(/This\s+Certificate|Detailed|Product/i)[0].trim();
+
+      const tbls = Array.from(xmlDoc.getElementsByTagNameNS("*", "tbl"));
+      for (const tbl of tbls) {
+        const trs = Array.from(tbl.childNodes).filter(n => n.nodeType === 1 && n.localName === "tr");
+        const matrix = trs.map(tr => {
+          const tcs = Array.from(tr.childNodes).filter(n => n.nodeType === 1 && n.localName === "tc");
+          return tcs.map(tc => {
+            const tcPr = Array.from(tc.childNodes).find(n => n.nodeType === 1 && n.localName === "tcPr");
+            let gridSpan = 1, vMerge = null;
+            if (tcPr) {
+              const gs = Array.from(tcPr.childNodes).find(n => n.nodeType === 1 && n.localName === "gridSpan");
+              if (gs) gridSpan = Math.max(1, Number(gs.getAttribute("w:val") || gs.getAttribute("val") || 1));
+              const vm = Array.from(tcPr.childNodes).find(n => n.nodeType === 1 && n.localName === "vMerge");
+              if (vm) vMerge = (vm.getAttribute("w:val") || vm.getAttribute("val") || "continue").toLowerCase();
+            }
+            return { text: getDocxCellText(tc), gridSpan, vMerge };
+          });
+        });
+
+        for (const row of matrix) {
+          for (const cell of row) {
+            if (!parsed.certNo && /Certificate\s*No/i.test(cell.text)) {
+              const m = cell.text.match(/Certificate\s*No\.?\s*[:：]?\s*(.+)/i);
+              if (m) parsed.certNo = m[1].trim();
+            }
+          }
+        }
+
+        const hdrIdx = matrix.findIndex(row => {
+          const joined = row.map(c => c.text.toLowerCase()).join(" | ");
+          return joined.includes("item") && joined.includes("specification") && joined.includes("result");
+        });
+        if (hdrIdx >= 0 && parsed.testRows.length === 0) {
+          let lastItem = "";
+          for (let i = hdrIdx + 1; i < matrix.length; i++) {
+            const cells = matrix[i];
+            if (cells.length === 0) continue;
+            const expanded = [];
+            cells.forEach(c => {
+              expanded.push(c);
+              for (let k = 1; k < c.gridSpan; k++) expanded.push({ text: "", spanned: true });
+            });
+            const c0 = cells[0];
+            const isMergedItem = (c0.vMerge === "continue") || (c0.vMerge === "") || (!c0.text && c0.vMerge !== null && lastItem !== "");
+            const itemTxt = isMergedItem ? lastItem : c0.text.replace(/\n/g, " ").trim();
+            if (itemTxt && !isMergedItem) lastItem = itemTxt;
+
+            if (cells.length === 3 && cells[1].gridSpan >= 4) {
+              parsed.testRows.push({ type: "span4", item: itemTxt, mergeItem: isMergedItem || undefined, unit: "", spec: cells[1].text, min: "", max: "", result: cells[2].text });
+            } else if (cells.length === 4 && cells[2].gridSpan >= 3) {
+              parsed.testRows.push({ type: "span3", item: itemTxt, mergeItem: isMergedItem || undefined, unit: cells[1].text, spec: cells[2].text, min: "", max: "", result: cells[3].text });
+            } else {
+              parsed.testRows.push({
+                type: "normal",
+                item: itemTxt,
+                mergeItem: isMergedItem || undefined,
+                unit: (expanded[1]?.text || ""),
+                spec: (expanded[2]?.text || ""),
+                min: (expanded[3]?.text || ""),
+                max: (expanded[4]?.text || ""),
+                result: (expanded[5]?.text || cells[cells.length - 1]?.text || "")
+              });
+            }
+          }
+          continue;
+        }
+
+        for (const row of matrix) {
+          if (row.length < 2) continue;
+          const lbl = row[0].text.replace(/\s+/g, " ").trim().toLowerCase();
+          const val = row.slice(1).map(c => c.text).filter(Boolean).join(" ").trim();
+          if (/^project\s*code\b/.test(lbl)) parsed.projectCode = val;
+          else if (/^description\b/.test(lbl)) parsed.description = val;
+          else if (/^order\s*(number|no\.?)\b/.test(lbl)) parsed.orderNo = val;
+          else if (/^(order\s*)?lot\s*(number|no\.?)\b/.test(lbl)) parsed.orderLotNo = val;
+          else if (/^quantity\b/.test(lbl)) parsed.quantity = val;
+          else if (/^remarks?\b/.test(lbl)) parsed.remarks = val;
+        }
+
+        for (const row of matrix) {
+          for (const cell of row) {
+            const t = cell.text;
+            let m;
+            if (!parsed.validUntil && (m = t.match(/valid\s+until\s*[:：]?\s*(20\d{2}[-./]\d{1,2}[-./]\d{1,2})/i))) parsed.validUntil = m[1];
+            if (!parsed.issuedDate && (m = t.match(/issued\s+date\s*[:：]?\s*(20\d{2}[-./]\d{1,2}[-./]\d{1,2})/i))) parsed.issuedDate = m[1];
+            if (!parsed.signingDate && (m = t.match(/signing\s+date\s*[:：]?\s*([^\n]+?)(?=\s+on\s+behalf|$)/i))) parsed.signingDate = m[1].trim();
+            if (!parsed.inspector && (m = t.match(/inspector\s*[:：]\s*([^\n]+)/i))) parsed.inspector = m[1].replace(/Q\.?C\.?\s*Engineer.*$/i, "").trim();
+            if (!parsed.qcEngineer && (m = t.match(/q\.?c\.?\s*engineer\s*[:：]\s*([^\n]+)/i))) parsed.qcEngineer = m[1].trim();
+            if (!parsed.approvedBy && (m = t.match(/(approved\s+by\.?\s*[^\n]+)/i))) parsed.approvedBy = m[1].replace(/Location:.*$/i, "").trim();
+          }
+        }
+      }
+      if (!parsed.issuedDate) {
+        const im = bodyText.match(/Issued\s*Date\s*[:：]?\s*(20\d{2}[-./]\d{1,2}[-./]\d{1,2})/i);
+        if (im) parsed.issuedDate = im[1];
+      }
+      return parsed;
+    }
+
+    function normCmpStr(s) {
+      return String(s || "").replace(/[\s\u00A0]+/g, " ").trim().toLowerCase();
+    }
+    function extractFirstInt(s) {
+      const m = String(s || "").match(/\d+/);
+      return m ? Number(m[0]) : null;
+    }
+
+    function runCertDocxDoubleCheck(parsed, record) {
+      const findings = [];
+      const add = (level, group, field, webVal, docVal, note) => findings.push({ level, group, field, webVal, docVal, note });
+
+      const expected = buildCertDataFromRecord(record);
+
+      const cmpExact = (field, w, d) => {
+        const wn = normCmpStr(w), dn = normCmpStr(d);
+        if (!wn && !dn) return;
+        if (!dn) add("err", "기본정보", field, w || "-", "(비어있음)", "워드 파일에 누락됨");
+        else if (!wn) add("warn", "기본정보", field, "(웹 미입력)", d, "웹 업무에 입력 필요");
+        else if (wn === dn) add("ok", "기본정보", field, w, d, "일치");
+        else if (wn.replace(/[^a-z0-9가-힣]/g, "") === dn.replace(/[^a-z0-9가-힣]/g, "")) add("warn", "기본정보", field, w, d, "공백·기호만 다름");
+        else add("err", "기본정보", field, w, d, "불일치 — 확인 필요");
+      };
+
+      cmpExact("Project code", expected.projectCode, parsed.projectCode);
+      cmpExact("Order Lot number", expected.orderLotNo, parsed.orderLotNo);
+      cmpExact("Order number (품번)", expected.orderNo, parsed.orderNo);
+
+      if (parsed.certNo) {
+        const expNo = (expected.projectCode && expected.orderLotNo) ? `${expected.projectCode} - ${expected.orderLotNo}` : expected.certNo;
+        const c1 = normCmpStr(expNo).replace(/[^a-z0-9]/g, "");
+        const c2 = normCmpStr(parsed.certNo).replace(/[^a-z0-9]/g, "");
+        if (c1 && c2 !== c1) add("err", "기본정보", "Certificate No.", expNo, parsed.certNo, "상단 성적서 번호가 관리번호와 다름");
+        else add("ok", "기본정보", "Certificate No.", expNo, parsed.certNo, "일치");
+      }
+
+      if (expected.description || parsed.description) {
+        const wn = normCmpStr(expected.description), dn = normCmpStr(parsed.description);
+        if (wn === dn) add("ok", "기본정보", "Description", expected.description, parsed.description, "일치");
+        else if (!dn) add("err", "기본정보", "Description", expected.description, "(비어있음)", "워드 파일에 누락됨");
+        else if (!wn) add("warn", "기본정보", "Description", "(웹 미입력)", parsed.description, "웹 업무에 미입력");
+        else if (wn.replace(/[\s,]+/g, "") === dn.replace(/[\s,]+/g, "")) add("warn", "기본정보", "Description", expected.description, parsed.description, "띄어쓰기·쉼표만 다름");
+        else add("warn", "기본정보", "Description", expected.description, parsed.description, "문구 차이 확인");
+      }
+
+      const wQty = extractFirstInt(expected.quantity), dQty = extractFirstInt(parsed.quantity);
+      if (wQty !== null || dQty !== null) {
+        if (dQty === null) add("err", "기본정보", "Quantity", expected.quantity, parsed.quantity || "(비어있음)", "수량 누락");
+        else if (wQty !== null && wQty !== dQty) add("err", "기본정보", "Quantity", expected.quantity, parsed.quantity, `수량 불일치 (${wQty} vs ${dQty})`);
+        else if (dQty === 1 && /(?:^|[^a-z])pcs\b/i.test(parsed.quantity)) add("warn", "기본정보", "Quantity", expected.quantity, parsed.quantity, "단위 오타 (1pcs → 1pc 권장)");
+        else if (dQty > 1 && /(?:^|[^a-z])pc\b/i.test(parsed.quantity)) add("warn", "기본정보", "Quantity", expected.quantity, parsed.quantity, "단위 오타 (pc → pcs 권장)");
+        else add("ok", "기본정보", "Quantity", expected.quantity, parsed.quantity, "일치");
+      }
+
+      const wClient = (record.client || "").trim();
+      if (wClient) {
+        const dRem = (parsed.remarks || "").trim();
+        if (!dRem) add("err", "기본정보", "Remarks (고객사)", wClient, "(비어있음)", "고객사 누락");
+        else if (normCmpStr(dRem).includes(normCmpStr(wClient))) add("ok", "기본정보", "Remarks (고객사)", wClient, dRem, "고객사명 포함 확인");
+        else add("err", "기본정보", "Remarks (고객사)", wClient, dRem, "고객사명 불일치");
+      }
+
+      const specHit = findSavedSpecForOrderNo(parsed.orderNo || record.partNo, record.id);
+      if (specHit && parsed.testRows.length > 0) {
+        const mRows = specHit.spec.testRows.filter(x => (x.item || "").trim().toLowerCase() !== "remarks");
+        const dRows = parsed.testRows.filter(x => (x.item || "").trim().toLowerCase() !== "remarks");
+        if (mRows.length !== dRows.length) {
+          add("warn", "스펙비교", "측정 행 수", `${mRows.length}행 (${specHit.source === "master" ? "저장스펙" : "이전이력"})`, `${dRows.length}행`, "항목 개수 차이 확인");
+        }
+        const pairLen = Math.min(mRows.length, dRows.length);
+        for (let i = 0; i < pairLen; i++) {
+          const mr = mRows[i], dr = dRows[i];
+          if (normCmpStr(mr.spec) !== normCmpStr(dr.spec)) {
+            add("warn", "스펙비교", `${i + 1}행 ${mr.item || dr.item}`, mr.spec || "-", dr.spec || "-", "저장 스펙과 Specification 다름");
+          }
+        }
+      }
+
+      if (parsed.testRows.length === 0) {
+        add("warn", "측정표", "Test Result 표", "-", "(인식 실패)", "표 헤더(Item/Specification/Test Result)를 찾지 못함");
+      } else {
+        const ev = evaluateCertRows(parsed.testRows);
+        ev.issues.forEach(it => add(it.level, "측정표", it.label, "-", "-", it.msg));
+        if (ev.issues.length === 0) add("ok", "측정표", `전체 ${parsed.testRows.length}행`, "-", "-", "공차 · 누락 · 중복 이상 없음");
+      }
+
+      if (parsed.issuedDate === CERT_TEMPLATE_DEFAULTS.issuedDate) {
+        add("warn", "날짜", "Issued Date", getTodayKst(), parsed.issuedDate, "기본 양식의 예전 날짜가 남아 있음");
+      }
+      if (parsed.issuedDate && parsed.validUntil) {
+        const iD = parsed.issuedDate.replace(/[./]/g, "-");
+        const vD = parsed.validUntil.replace(/[./]/g, "-");
+        if (iD > vD) add("err", "날짜", "유효기간", iD, vD, "발행일이 유효기간보다 늦음");
+      }
+      return findings;
+    }
+
+    async function processCertDocxFile(file) {
+      if (!/\.docx$/i.test(file.name)) { alert(".docx 형식의 Word 파일만 검수할 수 있습니다."); return; }
+      const recId = document.getElementById("certRecordId")?.value;
+      const record = records.find(x => x.id === recId);
+      if (!record) return;
+      const resEl = document.getElementById("certDocxCheckResult");
+      resEl.classList.remove("hidden");
+      resEl.innerHTML = `<div class="text-xs text-slate-500 py-2">Word 파일 분석 중... (${esc(file.name)})</div>`;
+      try {
+        const parsed = await parseCertDocxFile(file);
+        lastParsedDocxCert = parsed;
+        const findings = runCertDocxDoubleCheck(parsed, record);
+        const errs = findings.filter(f => f.level === "err");
+        const warns = findings.filter(f => f.level === "warn");
+        const oks = findings.filter(f => f.level === "ok");
+        const sorted = [...errs, ...warns, ...oks];
+
+        resEl.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <strong class="text-slate-800 truncate max-w-[240px]" title="${esc(file.name)}">${esc(file.name)}</strong>
+              <span class="px-1.5 py-0.5 rounded-[2px] font-bold ${errs.length ? "bg-rose-100 text-[#b42313]" : "bg-slate-100 text-slate-400"}">오류 ${errs.length}</span>
+              <span class="px-1.5 py-0.5 rounded-[2px] font-bold ${warns.length ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-400"}">주의 ${warns.length}</span>
+              <span class="px-1.5 py-0.5 rounded-[2px] font-semibold bg-emerald-50 text-emerald-700">일치 ${oks.length}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="applyParsedDocxToCertModal()" class="dense-btn-primary text-[11px] py-1 px-2.5">이 워드 내용을 편집 표로 불러오기</button>
+              <button type="button" onclick="clearCertDocxCheck()" class="dense-btn-outline text-[11px] py-1 px-2">닫기</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto rounded-[2px] border border-slate-200 max-h-56">
+            <table class="w-full text-left border-collapse text-[11px] bg-white min-w-[540px]">
+              <thead class="sticky top-0 bg-slate-100 border-b border-slate-200 text-slate-600">
+                <tr>
+                  <th class="py-1.5 px-2 w-12 text-center">판정</th>
+                  <th class="py-1.5 px-2 w-28">항목</th>
+                  <th class="py-1.5 px-2 w-36">웹 기준</th>
+                  <th class="py-1.5 px-2 w-36">워드 파일</th>
+                  <th class="py-1.5 px-2">검수 내용</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${sorted.map(f => {
+                  const pill = f.level === "err"
+                    ? `<span class="inline-block px-1.5 py-0.2 rounded-[2px] bg-rose-100 text-[#b42313] font-bold">오류</span>`
+                    : f.level === "warn"
+                      ? `<span class="inline-block px-1.5 py-0.2 rounded-[2px] bg-amber-100 text-amber-800 font-bold">주의</span>`
+                      : `<span class="inline-block px-1.5 py-0.2 rounded-[2px] bg-emerald-50 text-emerald-700 font-semibold">일치</span>`;
+                  const rowCls = f.level === "err" ? "bg-rose-50/40" : f.level === "warn" ? "bg-amber-50/30" : "";
+                  return `<tr class="${rowCls}">
+                    <td class="py-1 px-2 text-center">${pill}</td>
+                    <td class="py-1 px-2 font-semibold text-slate-800">${esc(f.field)}</td>
+                    <td class="py-1 px-2 text-slate-600 break-words">${esc(shortDiffVal(f.webVal, 60))}</td>
+                    <td class="py-1 px-2 font-medium text-slate-900 break-words">${esc(shortDiffVal(f.docVal, 60))}</td>
+                    <td class="py-1 px-2 ${f.level === "err" ? "text-[#b42313] font-bold" : f.level === "warn" ? "text-amber-800 font-semibold" : "text-slate-500"}">${esc(f.note)}</td>
+                  </tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>`;
+      } catch (err) {
+        resEl.innerHTML = `<div class="text-xs font-bold text-[#b42313] py-1">검수 오류: ${esc(err.message)}</div>`;
+      }
+    }
+
+    window.applyParsedDocxToCertModal = function () {
+      if (!lastParsedDocxCert) return;
+      const p = lastParsedDocxCert;
+      if (p.certNo) document.getElementById("cCertNo").value = p.certNo;
+      if (p.projectCode) document.getElementById("cProjectCode").value = p.projectCode;
+      if (p.description) document.getElementById("cDescription").value = p.description;
+      if (p.orderNo) document.getElementById("cOrderNo").value = p.orderNo;
+      if (p.orderLotNo) document.getElementById("cOrderLotNo").value = p.orderLotNo;
+      if (p.quantity) document.getElementById("cQuantity").value = p.quantity;
+      if (p.remarks) document.getElementById("cRemarks").value = p.remarks;
+      if (p.issuedDate) document.getElementById("cIssuedDate").value = p.issuedDate;
+      if (p.validUntil) document.getElementById("cValidUntil").value = p.validUntil;
+      if (p.signingDate) document.getElementById("cSigningDate").value = p.signingDate;
+      if (p.inspector) document.getElementById("cInspector").value = p.inspector;
+      if (p.qcEngineer) document.getElementById("cQcEngineer").value = p.qcEngineer;
+      if (p.approvedBy) document.getElementById("cApprovedBy").value = p.approvedBy;
+      if (Array.isArray(p.testRows) && p.testRows.length > 0) {
+        certTestRows = p.testRows.map(x => ({ ...x }));
+        if (certTestRows[0]) certTestRows[0].mergeItem = false;
+        certSpecAutoAppliedNote = `Word 파일(${p.fileName})에서 ${certTestRows.length}행 불러옴`;
+        renderCertTestRows();
+      }
+      syncCertSpecBanner();
+      showToast("워드 성적서 내용을 편집 표로 불러왔습니다. 필요 시 [품번 스펙 저장]으로 등록해 두세요.");
     };
 
     function collectCertDataFromModal() {
@@ -7929,10 +8822,20 @@
       openCertModal(selectedRecordId);
     };
 
+    window.openCertModalWithDocxCheck = function () {
+      if (!selectedRecordId) return;
+      openCertModal(selectedRecordId);
+      const body = document.getElementById("certModalBody");
+      if (body) body.scrollTop = 0;
+      document.getElementById("certDocxInput")?.click();
+    };
+
     window.openCertModal = function (recordId) {
       const r = records.find(x => x.id === recordId);
       if (!r) return;
       document.getElementById("certRecordId").value = r.id;
+      clearCertDocxCheck();
+      certSpecAutoAppliedNote = "";
       const badge = document.getElementById("certSavedBadge");
       const delBtn = document.getElementById("certDeleteBtn");
       if (r.certificateData) {
@@ -7942,8 +8845,15 @@
       } else {
         badge.classList.add("hidden");
         if (delBtn) delBtn.classList.add("hidden");
-        populateCertFormFields(buildCertDataFromRecord(r));
+        const fresh = buildCertDataFromRecord(r);
+        const foundSpec = findSavedSpecForOrderNo(fresh.orderNo, r.id);
+        if (foundSpec && foundSpec.source === "master") {
+          fresh.testRows = foundSpec.spec.testRows.map(x => ({ ...x, min: "", max: "" }));
+          certSpecAutoAppliedNote = `품번 [${foundSpec.spec.displayOrderNo || fresh.orderNo}] 저장 스펙 자동 적용 (측정값 Min/Max 비움)`;
+        }
+        populateCertFormFields(fresh);
       }
+      syncCertSpecBanner();
       document.getElementById("cAutoMarkReportDone").checked = true;
       document.getElementById("certModal").classList.remove("hidden");
       pushModalHistory("certModal");
@@ -7961,6 +8871,7 @@
       document.getElementById("cOrderLotNo").value = fresh.orderLotNo;
       document.getElementById("cQuantity").value = fresh.quantity;
       document.getElementById("cRemarks").value = fresh.remarks;
+      syncCertSpecBanner();
       showToast("업무 등록 정보(1~6번)를 다시 불러왔습니다.");
     };
 
@@ -7983,20 +8894,38 @@
         ? certData.testRows
         : getDefaultCertTestRows();
 
-      const rowsXml = rows.map(row => {
+      const injectFirstCellVMerge = (trXml, mode) => {
+        if (!mode) return trXml;
+        const tag = mode === "restart" ? '<w:vMerge w:val="restart"/>' : '<w:vMerge/>';
+        return trXml.replace(/(<w:tc><w:tcPr><w:tcW\b[^>]*\/>)/, `$1${tag}`);
+      };
+      const rowsXml = rows.map((row, idx) => {
+        const isCont = Boolean(row.mergeItem && idx > 0);
+        const isStart = !isCont && Boolean(rows[idx + 1]?.mergeItem);
+        const vMode = isCont ? "continue" : (isStart ? "restart" : "");
+        const itemText = isCont ? "" : xmlEsc(row.item || "");
+        let tpl;
         if (row.type === "span4") {
-          return CERT_ROW_SPAN4_XML
-            .replace("{{R_ITEM}}", xmlEsc(row.item || ""))
+          tpl = CERT_ROW_SPAN4_XML
+            .replace("{{R_ITEM}}", itemText)
             .replace("{{R_SPEC}}", xmlEsc(row.spec || ""))
             .replace("{{R_RESULT}}", xmlEsc(row.result || ""));
+        } else if (row.type === "span3") {
+          tpl = CERT_ROW_SPAN3_XML
+            .replace("{{R_ITEM}}", itemText)
+            .replace("{{R_UNIT}}", xmlEsc(row.unit || ""))
+            .replace("{{R_SPEC}}", xmlEsc(row.spec || ""))
+            .replace("{{R_RESULT}}", xmlEsc(row.result || ""));
+        } else {
+          tpl = CERT_ROW_6COL_XML
+            .replace("{{R_ITEM}}", itemText)
+            .replace("{{R_UNIT}}", xmlEsc(row.unit || ""))
+            .replace("{{R_SPEC}}", xmlEsc(row.spec || ""))
+            .replace("{{R_MIN}}", xmlEsc(row.min || ""))
+            .replace("{{R_MAX}}", xmlEsc(row.max || ""))
+            .replace("{{R_RESULT}}", xmlEsc(row.result || ""));
         }
-        return CERT_ROW_6COL_XML
-          .replace("{{R_ITEM}}", xmlEsc(row.item || ""))
-          .replace("{{R_UNIT}}", xmlEsc(row.unit || ""))
-          .replace("{{R_SPEC}}", xmlEsc(row.spec || ""))
-          .replace("{{R_MIN}}", xmlEsc(row.min || ""))
-          .replace("{{R_MAX}}", xmlEsc(row.max || ""))
-          .replace("{{R_RESULT}}", xmlEsc(row.result || ""));
+        return injectFirstCellVMerge(tpl, vMode);
       }).join("");
 
       docXml = docXml.replace("<!--CERT_TEST_ROWS-->", rowsXml);
@@ -8049,6 +8978,11 @@
       btn1.disabled = true; btn2.disabled = true;
 
       const certData = collectCertDataFromModal();
+      const evErrs = evaluateCertRows(certData.testRows).issues.filter(i => i.level === "err");
+      if (evErrs.length > 0) {
+        const ok = confirm(`아래 ${evErrs.length}건의 오류가 감지되었습니다. 그래도 저장할까요?\n\n` + evErrs.map(e => `- [${e.label}] ${e.msg}`).join("\n"));
+        if (!ok) { btn1.disabled = false; btn2.disabled = false; return; }
+      }
       const autoReportDone = document.getElementById("cAutoMarkReportDone").checked;
       const cur = records[idx];
       const actor = resolveActorName(cur.worker);
@@ -8101,7 +9035,10 @@
 
     window.downloadCertificateOnly = async function () {
       try {
-        await triggerCertDocxDownload(collectCertDataFromModal());
+        const certData = collectCertDataFromModal();
+        const evErrs = evaluateCertRows(certData.testRows).issues.filter(i => i.level === "err");
+        if (evErrs.length > 0 && !confirm(`아래 ${evErrs.length}건의 오류가 감지되었습니다. 그래도 다운로드할까요?\n\n` + evErrs.map(e => `- [${e.label}] ${e.msg}`).join("\n"))) return;
+        await triggerCertDocxDownload(certData);
         showToast("Word(.docx) 성적서 파일을 다운로드했습니다.");
       } catch (err) {
         alert("성적서 다운로드 오류: " + err.message);
@@ -8140,22 +9077,21 @@
     async function openCertificatePrintWindow(certData) {
       const media = await loadCertPreviewMedia();
       const rows = Array.isArray(certData.testRows) && certData.testRows.length > 0 ? certData.testRows : getDefaultCertTestRows();
-      const rowsHtml = rows.map(r => {
-        if (r.type === "span4") {
-          return `<tr>
-            <td class="c-item">${esc(r.item || "")}</td>
-            <td colspan="4" class="c-spec">${esc(r.spec || "")}</td>
-            <td class="c-res">${esc(r.result || "")}</td>
-          </tr>`;
+      const rowsHtml = rows.map((r, idx) => {
+        const isCont = Boolean(r.mergeItem && idx > 0);
+        let itemTd = "";
+        if (!isCont) {
+          let rs = 1;
+          while (rows[idx + rs]?.mergeItem) rs++;
+          itemTd = `<td class="c-item"${rs > 1 ? ` rowspan="${rs}"` : ""}>${esc(r.item || "")}</td>`;
         }
-        return `<tr>
-          <td class="c-item">${esc(r.item || "")}</td>
-          <td>${esc(r.unit || "")}</td>
-          <td class="c-spec">${esc(r.spec || "")}</td>
-          <td class="c-center">${esc(r.min || "")}</td>
-          <td class="c-center">${esc(r.max || "")}</td>
-          <td class="c-res">${esc(r.result || "")}</td>
-        </tr>`;
+        if (r.type === "span4") {
+          return `<tr>${itemTd}<td colspan="4" class="c-spec">${esc(r.spec || "")}</td><td class="c-res">${esc(r.result || "")}</td></tr>`;
+        }
+        if (r.type === "span3") {
+          return `<tr>${itemTd}<td>${esc(r.unit || "")}</td><td colspan="3" class="c-spec">${esc(r.spec || "")}</td><td class="c-res">${esc(r.result || "")}</td></tr>`;
+        }
+        return `<tr>${itemTd}<td>${esc(r.unit || "")}</td><td class="c-spec">${esc(r.spec || "")}</td><td class="c-center">${esc(r.min || "")}</td><td class="c-center">${esc(r.max || "")}</td><td class="c-res">${esc(r.result || "")}</td></tr>`;
       }).join("");
 
       const win = window.open("", "_blank");
@@ -8192,7 +9128,8 @@
   table.test th, table.test td { border: 1px solid #222; padding: 5px 6px; }
   table.test th { background: rgba(241,245,249,0.8); font-weight: 700; text-align: left; }
   table.test td.c-center { text-align: center; }
-  table.test td.c-res { font-weight: 700; text-align: left; }
+  table.test td.c-item { vertical-align: middle; background: rgba(242,242,242,0.85); }
+  table.test td.c-res { font-weight: 700; text-align: left; background: rgba(242,242,242,0.85); vertical-align: middle; }
   .sig-section { margin-top: 16px; font-size: 10.5px; }
   .issued-line { margin-bottom: 8px; font-size: 11px; }
   .sig-grid { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-top: 4px; }
