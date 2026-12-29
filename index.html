@@ -425,7 +425,7 @@
         <div class="flex items-baseline gap-2 min-w-0">
           <span class="font-extrabold tracking-wide text-[15px] sm:text-base leading-none whitespace-nowrap">ZENOPS</span>
           <span class="hidden sm:inline text-xs text-white/85 font-medium whitespace-nowrap">품질팀</span>
-          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v61</span>
+          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v62</span>
         </div>
         <div class="flex lg:hidden items-center gap-1.5 shrink-0">
           <button onclick="lockScreenNow()" id="headerLockBtnMobile" class="hidden items-center justify-center px-2 py-1 rounded-[3px] border border-white/30 bg-white/10 hover:bg-white/20 text-xs text-white transition shrink-0" title="화면 잠금">🔒</button>
@@ -563,7 +563,7 @@
         <div id="activeDetailFilterChips" class="hidden flex flex-wrap items-center gap-1 text-[11px]"></div>
 
         <div id="detailFilterPanel" class="hidden bg-slate-50 border border-[#d9dde2] rounded-[3px] p-2.5 space-y-2">
-        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-9 gap-1.5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-10 gap-1.5">
           <select id="filterCategory" onchange="onListFilterChange()" class="dense-input font-semibold">
             <option value="">전체 업무 분류</option>
             <option value="입고/출고/공정검사">입고/출고/공정검사</option>
@@ -621,6 +621,7 @@
           </div>
           <select id="filterPhotoStatus" onchange="onListFilterChange()" class="dense-input"><option value="">전체 사진여부</option><option value="사진 업데이트 완료">사진 업데이트 완료</option><option value="사진 미완료">사진 미완료</option><option value="해당없음">사진 해당없음</option></select>
           <input type="text" id="filterWorker" oninput="onListFilterChange()" placeholder="검사 / 포장 담당자" class="dense-input" />
+          <select id="filterVendor" onchange="onVendorFilterChange(this.value)" title="외주업체 정확 일치 필터 (대소문자·공백 자동 통일)" class="dense-input font-semibold"><option value="">전체 외주업체</option></select>
           <select id="filterDateType" onchange="onListFilterChange()" class="dense-input font-semibold"><option value="completedDate">완료일 기준</option><option value="salesDueDate">영업납기일 기준</option><option value="workDate">작업일 기준</option></select>
           <input type="date" id="filterDateFrom" onchange="onListFilterChange()" title="시작일" class="dense-input" />
           <input type="date" id="filterDateTo" onchange="onListFilterChange()" title="종료일" class="dense-input" />
@@ -4804,8 +4805,14 @@
           if (dTo && targetDate > dTo) return false;
         }
         if (exactVendorFilter) {
-          const ev = getEffectiveVendorName(r);
-          if (ev.key !== exactVendorFilter.key) return false;
+          if (exactVendorFilter.directOnly) {
+            const rawV = String(r.vendor || "").trim();
+            const vk = rawV ? normalizeVendorKey(rawV) : EMPTY_VENDOR_KEY;
+            if (vk !== exactVendorFilter.key) return false;
+          } else {
+            const ev = getEffectiveVendorName(r);
+            if (ev.key !== exactVendorFilter.key) return false;
+          }
           if (exactVendorFilter.requireQty) {
             const st = calcRecordDefectInfo(r);
             if (!st || (st.base <= 0 && st.defect <= 0)) return false;
@@ -5314,7 +5321,7 @@
       else if (key === "worker") document.getElementById("filterWorker").value = "";
       else if (key === "date") { document.getElementById("filterDateFrom").value = ""; document.getElementById("filterDateTo").value = ""; }
       else if (key === "report") { selectedReportFilters.delete(val); syncDocFilterButtons(); }
-      else if (key === "vendorExact") exactVendorFilter = null;
+      else if (key === "vendorExact") { exactVendorFilter = null; const fv = document.getElementById("filterVendor"); if (fv) fv.value = ""; }
       else if (key === "coating") { selectedCoatingFilters.delete(val); syncDocFilterButtons(); }
       listCurrentPage = 1;
       renderAll();
@@ -5346,7 +5353,7 @@
       if (caret) caret.style.transform = detailFiltersOpen ? "rotate(180deg)" : "";
 
       if (chipsEl) {
-        const visibleChips = detailFiltersOpen ? active.filter(it => it.key === "vendorExact") : active;
+        const visibleChips = detailFiltersOpen ? [] : active;
         if (visibleChips.length > 0) {
           chipsEl.innerHTML = `<span class="text-[10.5px] font-bold text-slate-500 mr-0.5">적용 중:</span>` + visibleChips.map(it =>
             `<span class="active-filter-chip inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-[#dfeaf5] text-[#1f5a92] border border-[#93b2cb] font-semibold leading-tight"><span>${esc(it.label)}</span><button type="button" data-fkey="${esc(it.key)}" data-fval="${esc(it.val)}" onclick="clearSingleDetailFilter(this.dataset.fkey, this.dataset.fval)" title="이 필터 해제" class="hover:text-rose-700 font-extrabold leading-none ml-0.5">×</button></span>`
@@ -5368,7 +5375,7 @@
       listSortDir = "desc";
       saveListSortConfig();
       syncListSortAndPageUI();
-      ["filterKeyword", "filterCategory", "filterTitleType", "filterStatus", "filterPhotoStatus", "filterWorker", "filterDateFrom", "filterDateTo"].forEach(id => document.getElementById(id).value = "");
+      ["filterKeyword", "filterCategory", "filterTitleType", "filterStatus", "filterPhotoStatus", "filterWorker", "filterVendor", "filterDateFrom", "filterDateTo"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
       document.getElementById("filterDateType").value = "completedDate";
       selectedReportFilters.clear();
       selectedCoatingFilters.clear();
@@ -6308,11 +6315,55 @@
       }
       return groups;
     }
+    function refreshVendorFilterSelect(catalog) {
+      const sel = document.getElementById("filterVendor");
+      if (!sel) return;
+      const sorted = [...(catalog || [])].sort((a, b) => a.name.localeCompare(b.name, "ko"));
+      const curKey = exactVendorFilter ? exactVendorFilter.key : "";
+      const hasEmpty = records.some(r => !String(r?.vendor || "").trim());
+      const parts = [`<option value="">전체 외주업체</option>`];
+      sorted.forEach(g => {
+        parts.push(`<option value="${esc(g.key)}">${esc(g.name)} (${g.count})</option>`);
+      });
+      if (curKey && curKey !== EMPTY_VENDOR_KEY && !sorted.some(g => g.key === curKey)) {
+        const extraLabel = exactVendorFilter?.label || curKey;
+        parts.push(`<option value="${esc(curKey)}">${esc(extraLabel)} (고객사기준)</option>`);
+      }
+      if (hasEmpty || curKey === EMPTY_VENDOR_KEY) {
+        parts.push(`<option value="${EMPTY_VENDOR_KEY}">(외주업체 미기재)</option>`);
+      }
+      const nextHtml = parts.join("");
+      if (sel.dataset.sig !== nextHtml) {
+        sel.innerHTML = nextHtml;
+        sel.dataset.sig = nextHtml;
+      }
+      if (sel.value !== curKey) sel.value = curKey;
+    }
+    window.onVendorFilterChange = function (val) {
+      const v = String(val || "").trim();
+      if (!v) {
+        exactVendorFilter = null;
+      } else if (v === EMPTY_VENDOR_KEY) {
+        exactVendorFilter = { key: EMPTY_VENDOR_KEY, label: "(외주업체 미기재)", requireQty: false, directOnly: true };
+      } else {
+        const catalog = buildDirectVendorCatalog();
+        const found = catalog.find(g => g.key === v);
+        exactVendorFilter = { key: v, label: found ? found.name : v, requireQty: false, directOnly: true };
+      }
+      listCurrentPage = 1;
+      renderAll();
+    };
     function refreshVendorSuggestions() {
-      const dl = document.getElementById("vendorSuggestionsList");
-      if (!dl) return;
       const catalog = buildDirectVendorCatalog();
-      dl.innerHTML = catalog.map(g => `<option value="${esc(g.name)}"></option>`).join("");
+      const dl = document.getElementById("vendorSuggestionsList");
+      if (dl) {
+        const dlHtml = catalog.map(g => `<option value="${esc(g.name)}"></option>`).join("");
+        if (dl.dataset.sig !== dlHtml) {
+          dl.innerHTML = dlHtml;
+          dl.dataset.sig = dlHtml;
+        }
+      }
+      refreshVendorFilterSelect(catalog);
     }
     window.applySuggestedVendor = function (name) {
       const inp = document.getElementById("fVendor");
@@ -6647,7 +6698,7 @@
         document.getElementById("filterDateFrom").value = "";
         document.getElementById("filterDateTo").value = "";
       }
-      exactVendorFilter = { key: vendorKey, label: displayLabel || "(외주업체 미기재)", requireQty: true };
+      exactVendorFilter = { key: vendorKey, label: displayLabel || "(외주업체 미기재)", requireQty: true, directOnly: false };
       syncQuickAndDueUI();
       switchTab("list");
       renderAll();
@@ -6806,7 +6857,7 @@
       exactVendorFilter = null;
       listCurrentPage = 1;
       syncQuickAndDueUI();
-      ["filterKeyword", "filterCategory", "filterTitleType", "filterPhotoStatus", "filterWorker"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+      ["filterKeyword", "filterCategory", "filterTitleType", "filterPhotoStatus", "filterWorker", "filterVendor"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
       selectedReportFilters.clear();
       selectedCoatingFilters.clear();
       selectedPackingFilters.clear();
