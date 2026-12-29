@@ -425,7 +425,7 @@
         <div class="flex items-baseline gap-2 min-w-0">
           <span class="font-extrabold tracking-wide text-[15px] sm:text-base leading-none whitespace-nowrap">ZENOPS</span>
           <span class="hidden sm:inline text-xs text-white/85 font-medium whitespace-nowrap">품질팀</span>
-          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v60</span>
+          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v61</span>
         </div>
         <div class="flex lg:hidden items-center gap-1.5 shrink-0">
           <button onclick="lockScreenNow()" id="headerLockBtnMobile" class="hidden items-center justify-center px-2 py-1 rounded-[3px] border border-white/30 bg-white/10 hover:bg-white/20 text-xs text-white transition shrink-0" title="화면 잠금">🔒</button>
@@ -883,12 +883,46 @@
           </div>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
-          <div class="sub-kpi-card"><span class="text-[11px] font-bold text-slate-700 block">총 1차 작업수량</span><strong id="sumWorkQty" class="tab-num text-[19px] font-extrabold text-slate-900 mt-1 block leading-tight">0 ea</strong><span id="sumReworkQtySub" class="text-[10.5px] text-slate-500 block mt-0.5">재입고 0 ea 별도</span></div>
-          <div class="sub-kpi-card"><span class="text-[11px] font-bold text-slate-700 block">총 납품수량</span><strong id="sumDelivered" class="tab-num text-[19px] font-extrabold text-slate-900 mt-1 block leading-tight">0 ea</strong></div>
-          <div class="sub-kpi-card"><span class="text-[11px] font-bold text-slate-700 block">총 재고수량</span><strong id="sumStock" class="tab-num text-[19px] font-extrabold text-slate-900 mt-1 block leading-tight">0 ea</strong></div>
-          <div class="sub-kpi-card"><span class="text-[11px] font-bold text-[#b42313] block">불량수량 (1차 → 최종)</span><strong id="sumDefect" class="tab-num text-[19px] font-extrabold text-[#b42313] mt-1 block leading-tight">0 → 0 ea</strong><span id="sumRecoveredSub" class="text-[10.5px] text-slate-600 block mt-0.5">재입고 양품 회수 0 ea</span></div>
-          <div class="sub-kpi-card"><span class="text-[11px] font-bold text-[#b42313] block">1차 평균 불량률</span><strong id="sumDefectRate" class="tab-num text-[19px] font-extrabold text-[#b42313] mt-1 block leading-tight">0.0%</strong><span id="sumBaseInfo" class="text-[10.5px] text-[#b42313] block mt-0.5">1차 모수 0 ea</span></div>
-          <div class="sub-kpi-card"><span class="text-[11px] font-bold text-[#1f5a92] block">최종 평균 불량률</span><strong id="sumFinalDefectRate" class="tab-num text-[19px] font-extrabold text-[#1f5a92] mt-1 block leading-tight">0.0%</strong><span id="sumFinalPassInfo" class="text-[10.5px] text-[#1f5a92] block mt-0.5">재입고 반영 후</span></div>
+          <div class="sub-kpi-card"><span class="text-[11px] font-bold text-slate-700 block">총 1차 작업수량</span><strong id="sumWorkQty" class="tab-num text-[19px] font-extrabold text-slate-900 mt-1 block leading-tight">0 ea</strong><span id="sumReworkQtySub" class="text-[10.5px] text-slate-500 block mt-0.5">재입고·추가 0 ea 별도</span></div>
+          <div class="sub-kpi-card"><span class="text-[11px] font-bold text-slate-700 block">총 납품수량</span><strong id="sumDelivered" class="tab-num text-[19px] font-extrabold text-slate-900 mt-1 block leading-tight">0 ea</strong><span id="sumDeliveredSub" class="text-[10.5px] text-slate-500 block mt-0.5">1차 0 ea</span></div>
+          <div class="sub-kpi-card"><span class="text-[11px] font-bold text-slate-700 block">총 재고수량</span><strong id="sumStock" class="tab-num text-[19px] font-extrabold text-slate-900 mt-1 block leading-tight">0 ea</strong><span id="sumStockSub" class="text-[10.5px] text-slate-500 block mt-0.5">1차 0 ea</span></div>
+          <div class="sub-kpi-card"><span class="text-[11px] font-bold text-[#b42313] block">최종 불량수량</span><strong id="sumDefect" class="tab-num text-[19px] font-extrabold text-[#b42313] mt-1 block leading-tight">0 ea</strong><span id="sumRecoveredSub" class="text-[10.5px] text-slate-600 block mt-0.5">1차 0 ea − 회수 0 ea</span></div>
+          <div class="sub-kpi-card" title="1차 모수 = 1차 작업수량 (작업수량 미입력 건은 납품+재고+불량 합계로 보정)"><span class="text-[11px] font-bold text-[#b42313] block">1차 평균 불량률</span><strong id="sumDefectRate" class="tab-num text-[19px] font-extrabold text-[#b42313] mt-1 block leading-tight">0.0%</strong><span id="sumBaseInfo" class="text-[10.5px] text-[#b42313] block mt-0.5">0 / 0 ea (1차 모수)</span></div>
+          <div class="sub-kpi-card" title="재입고·재가공으로 양품 회수된 수량을 뺀 최종 불량률"><span class="text-[11px] font-bold text-[#1f5a92] block">최종 평균 불량률</span><strong id="sumFinalDefectRate" class="tab-num text-[19px] font-extrabold text-[#1f5a92] mt-1 block leading-tight">0.0%</strong><span id="sumFinalPassInfo" class="text-[10.5px] text-[#1f5a92] block mt-0.5">양품률 100.0%</span></div>
+        </div>
+        <div id="defectAuditBar" class="bg-slate-50 border border-[#d9dde2] rounded-[2px] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div id="defectAuditSummary" class="text-slate-700 leading-relaxed"></div>
+          <button type="button" id="defectAuditToggleBtn" onclick="toggleDefectAuditPanel()" class="dense-btn-outline text-[11px] py-1 px-2.5 shrink-0">수량 점검 0건</button>
+        </div>
+        <div id="defectAuditPanel" class="hidden dense-panel">
+          <div class="px-3 py-2 bg-[#edf1f5] border-b border-[#cbd5e1] flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" onclick="setDefectAuditFilter('ALL')" data-audit-filter="ALL" class="due-pill-btn">전체 <span class="font-bold">0</span></button>
+              <button type="button" onclick="setDefectAuditFilter('MISMATCH_DONE')" data-audit-filter="MISMATCH_DONE" class="due-pill-btn">완료·불일치 <span class="font-bold">0</span></button>
+              <button type="button" onclick="setDefectAuditFilter('BLANK_WORK')" data-audit-filter="BLANK_WORK" class="due-pill-btn">작업수량 미입력 <span class="font-bold">0</span></button>
+              <button type="button" onclick="setDefectAuditFilter('MISMATCH_OPEN')" data-audit-filter="MISMATCH_OPEN" class="due-pill-btn">진행중·차이 <span class="font-bold">0</span></button>
+            </div>
+            <span class="text-[10.5px] text-slate-500">행을 클릭하면 상세 창이 열려 바로 수정할 수 있습니다.</span>
+          </div>
+          <div class="overflow-x-auto max-h-[280px]">
+            <table class="dense-table min-w-[820px]">
+              <thead class="sticky top-0 z-10">
+                <tr>
+                  <th class="w-[9%]">작업일</th>
+                  <th class="w-[16%]">관리번호 · 업체명</th>
+                  <th class="w-[15%]">업무 제목</th>
+                  <th class="w-[8%]" style="text-align:center">상태</th>
+                  <th class="w-[8%]" style="text-align:right">작업수량</th>
+                  <th class="w-[8%]" style="text-align:right">납품</th>
+                  <th class="w-[8%]" style="text-align:right">재고</th>
+                  <th class="w-[7%]" style="text-align:right">불량</th>
+                  <th class="w-[8%]" style="text-align:right">차이</th>
+                  <th class="w-[13%]">사유</th>
+                </tr>
+              </thead>
+              <tbody id="defectAuditTableBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
@@ -896,9 +930,10 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
           <div>
             <h3 class="text-[13.5px] font-extrabold text-slate-900 flex items-center gap-2"><span>외주 업체별 수입검사 불량률 현황</span><span class="dense-count-chip">1차 / 최종 분리</span></h3>
-            <p class="text-[11px] text-slate-500 mt-0.5">1차 원본 건을 모수로 집계하며, 연결된 재입고 양품 회수분은 기간과 무관하게 해당 건의 최종 불량률에 반영됩니다.</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">대소문자·공백·하이픈 차이는 자동 합산되며, 행을 클릭하면 해당 업체의 정확 일치 이력만 조회합니다.</p>
           </div>
-          <div class="flex items-center gap-1 shrink-0">
+          <div class="flex flex-wrap items-center gap-1 shrink-0">
+            <button type="button" onclick="openVendorMergeModal()" class="dense-btn-outline" title="대소문자·공백·오타로 나뉜 외주업체명을 일괄 통일합니다">업체명 정리 <span id="vendorDupBadge" class="hidden dense-count-chip dense-count-chip-amber">0</span></button>
             <button type="button" onclick="setVendorScope('INCOMING')" id="vs-INCOMING" class="dense-filter-btn is-active-dark">수입검사 기준</button>
             <button type="button" onclick="setVendorScope('ALL')" id="vs-ALL" class="dense-btn-outline">전체 업체 합산</button>
           </div>
@@ -1372,7 +1407,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div><label class="block text-[11px] font-bold text-indigo-700 mb-1">1. 관리번호 / Lot No.</label><input type="text" id="fLotNo" oninput="checkDuplicateLotNoLive()" onblur="autoFillDueDateFromCalendar()" placeholder="예: 5553NO04LA 261456" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-purple-700 focus:outline-none" /><p id="lotDuplicateHint" class="hidden text-[11px] font-bold text-amber-700 mt-1"></p></div>
             <div><label class="block text-[11px] font-bold text-slate-600 mb-1">2. 고객사 (납품처)</label><input type="text" id="fClient" placeholder="예: 인레이저, 인엘씨테크놀러지" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-purple-700 focus:outline-none" /></div>
-            <div><label class="block text-[11px] font-bold text-slate-700 mb-1">3. 외주(협력)업체명 <span class="font-normal text-purple-600">· 불량률 집계</span></label><input type="text" id="fVendor" placeholder="예: 프라임광학, 프리시젼" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-700 mb-1">3. 외주(협력)업체명 <span class="font-normal text-purple-600">· 불량률 집계</span></label><input type="text" id="fVendor" list="vendorSuggestionsList" oninput="checkVendorDuplicateLive()" placeholder="예: 프라임광학, 프리시젼" autocomplete="off" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" /><datalist id="vendorSuggestionsList"></datalist><p id="vendorDuplicateHint" class="hidden text-[11px] font-semibold text-amber-700 mt-1 flex flex-wrap items-center gap-1.5"></p></div>
             <div class="sm:col-span-2">
               <label class="block text-[11px] font-bold text-slate-600 mb-1">4. 제품명 (품명) <span class="font-normal text-slate-400">· 긴 광학 스펙 자동 줄바꿈</span></label>
               <textarea id="fProductName" rows="2" placeholder="예: 22.4mmØ x 4.0mmThk, UVFS, λ=1030-1080nm, Window glass with guide" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm leading-snug focus:ring-2 focus:ring-purple-700 focus:outline-none"></textarea>
@@ -2131,6 +2166,49 @@
     </div>
   </div>
 
+  <!-- 외주업체명 중복 정리 / 일괄 병합 모달 -->
+  <div id="vendorMergeModal" onclick="if(event.target.id==='vendorMergeModal') requestCloseModal('vendorMergeModal')" class="hidden fixed inset-0 z-[82] modal-backdrop flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-2xl rounded-t-lg sm:rounded-[4px] shadow-2xl max-h-[90vh] flex flex-col overflow-hidden animate-fade">
+      <div class="modal-hdr px-5 py-3 bg-slate-900 text-white flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold">외주업체명 중복 정리 · 일괄 변경</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">대소문자·공백·하이픈 차이나 오타로 나뉜 외주업체명을 하나의 표기로 일괄 통일합니다. (외주업체 칸만 수정)</p>
+        </div>
+        <button type="button" onclick="requestCloseModal('vendorMergeModal')" class="modal-close-btn text-slate-400 hover:text-white text-lg px-2 py-0.5">✕</button>
+      </div>
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4 text-xs">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-slate-800">1. 자동 감지된 중복 · 유사 표기</span>
+            <span id="vendorMergeGroupCount" class="text-[11px] text-slate-500">0그룹</span>
+          </div>
+          <div id="vendorMergeGroupsBody" class="space-y-2"></div>
+        </div>
+        <div class="pt-3 border-t border-slate-200 space-y-2">
+          <span class="font-extrabold text-slate-800 block">2. 직접 선택하여 일괄 변경 / 병합</span>
+          <p class="text-[11px] text-slate-500">자동 감지에 없는 오타(예: 한 글자 약어, 영문 철자 오류)나 별칭도 아래에서 직접 합칠 수 있습니다.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end bg-slate-50 border border-slate-200 rounded-[3px] p-3">
+            <div class="sm:col-span-5">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">변경할 기존 업체명</label>
+              <select id="vmSourceSelect" class="dense-input w-full"></select>
+            </div>
+            <div class="sm:col-span-5">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">통일할 업체명</label>
+              <input type="text" id="vmTargetInput" list="vendorSuggestionsList" placeholder="예: JS Honray" class="dense-input w-full" />
+            </div>
+            <div class="sm:col-span-2">
+              <button type="button" onclick="runManualVendorMerge()" class="dense-btn-primary w-full h-8">일괄 변경</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-slate-100 border-t border-slate-200 flex items-center justify-between gap-2 shrink-0">
+        <span class="text-[11px] text-slate-500">변경 내역은 [최근 작업] 탭에 기록되며 팀원 전원에게 즉시 동기화됩니다.</span>
+        <button type="button" onclick="requestCloseModal('vendorMergeModal')" class="dense-btn-outline text-xs py-1.5 px-4">닫기</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 작업자(기록자) 이름 설정 모달 -->
   <div id="operatorModal" onclick="if(event.target.id==='operatorModal') closeOperatorModal()" class="hidden fixed inset-0 z-[88] modal-backdrop flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-5 space-y-4 animate-fade">
@@ -2254,6 +2332,8 @@
     let issueDateBasis = "workDate", issueSelectedYear = String(_initKst.y), issueSelectedMonth = null, issueDetailStatusFilter = "ALL";
     let packingStatusFilter = "ALL", packingDisplayMode = "LIST", packingSortMode = "readyFirst";
     let dueFilterMode = "ALL", groupByDueMode = localStorage.getItem("zenops_qc_group_due") === "true";
+    let exactVendorFilter = null;
+    let defectAuditOpen = false, defectAuditFilter = "ALL";
     const inFlightQuickUpdates = new Set();
 
     const STAGE_LIST = ["작업예정", "진행중", "서류대기", "포장대기", "완료", "보류"];
@@ -4384,14 +4464,14 @@
     function isIncomingInspectionTitle(r) { return (r.title || "").trim().includes("수입검사"); }
 
     function calcRecordDefectInfo(r) {
-      const wk = toNum(getEffectiveWorkQty(r)), del = toNum(r.qtyDelivered), def = toNum(r.qtyDefect);
-      const base = wk > 0 ? wk : del;
+      const wk = toNum(getEffectiveWorkQty(r)), del = toNum(r.qtyDelivered), stk = toNum(r.qtyStock), def = toNum(r.qtyDefect);
+      const base = wk > 0 ? wk : (del + stk + def);
       if (base <= 0 && def <= 0) return null;
       const eff = Math.max(base, def); return { base: eff, defect: def, rate: eff > 0 ? (def / eff) * 100 : 0 };
     }
 
     window.updateLiveDefectPreview = function () {
-      const info = calcRecordDefectInfo({ title: document.getElementById("fTitle").value, qtyWork: document.getElementById("fQtyWork").value, qtyDelivered: document.getElementById("fQtyDelivered").value, qtyDefect: document.getElementById("fQtyDefect").value });
+      const info = calcRecordDefectInfo({ title: document.getElementById("fTitle").value, qtyWork: document.getElementById("fQtyWork").value, qtyDelivered: document.getElementById("fQtyDelivered").value, qtyStock: document.getElementById("fQtyStock").value, qtyDefect: document.getElementById("fQtyDefect").value });
       document.getElementById("liveDefectPreview").textContent = (info && info.base > 0) ? `불량률: ${info.rate.toFixed(1)}% (${info.defect}/${info.base}ea)` : "단위 ea";
     };
 
@@ -4722,6 +4802,14 @@
           if (!targetDate) return false;
           if (dFrom && targetDate < dFrom) return false;
           if (dTo && targetDate > dTo) return false;
+        }
+        if (exactVendorFilter) {
+          const ev = getEffectiveVendorName(r);
+          if (ev.key !== exactVendorFilter.key) return false;
+          if (exactVendorFilter.requireQty) {
+            const st = calcRecordDefectInfo(r);
+            if (!st || (st.base <= 0 && st.defect <= 0)) return false;
+          }
         }
         if (kw) {
           const children = getChildRecords(r.id);
@@ -5177,6 +5265,9 @@
 
     function getActiveDetailFilters() {
       const items = [];
+      if (exactVendorFilter) {
+        items.push({ key: "vendorExact", val: exactVendorFilter.key, label: `외주업체: ${exactVendorFilter.label}` });
+      }
       const cat = document.getElementById("filterCategory")?.value || "";
       if (cat) items.push({ key: "category", val: cat, label: `분류: ${cat}` });
       const title = document.getElementById("filterTitleType")?.value || "";
@@ -5223,6 +5314,7 @@
       else if (key === "worker") document.getElementById("filterWorker").value = "";
       else if (key === "date") { document.getElementById("filterDateFrom").value = ""; document.getElementById("filterDateTo").value = ""; }
       else if (key === "report") { selectedReportFilters.delete(val); syncDocFilterButtons(); }
+      else if (key === "vendorExact") exactVendorFilter = null;
       else if (key === "coating") { selectedCoatingFilters.delete(val); syncDocFilterButtons(); }
       listCurrentPage = 1;
       renderAll();
@@ -5254,9 +5346,10 @@
       if (caret) caret.style.transform = detailFiltersOpen ? "rotate(180deg)" : "";
 
       if (chipsEl) {
-        if (!detailFiltersOpen && cnt > 0) {
-          chipsEl.innerHTML = `<span class="text-[10.5px] font-bold text-slate-500 mr-0.5">적용 중:</span>` + active.map(it =>
-            `<span class="active-filter-chip inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-[#dfeaf5] text-[#1f5a92] border border-[#93b2cb] font-semibold leading-tight"><span>${esc(it.label)}</span><button type="button" onclick="clearSingleDetailFilter('${esc(it.key)}', '${esc(it.val)}')" title="이 필터 해제" class="hover:text-rose-700 font-extrabold leading-none ml-0.5">×</button></span>`
+        const visibleChips = detailFiltersOpen ? active.filter(it => it.key === "vendorExact") : active;
+        if (visibleChips.length > 0) {
+          chipsEl.innerHTML = `<span class="text-[10.5px] font-bold text-slate-500 mr-0.5">적용 중:</span>` + visibleChips.map(it =>
+            `<span class="active-filter-chip inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-[#dfeaf5] text-[#1f5a92] border border-[#93b2cb] font-semibold leading-tight"><span>${esc(it.label)}</span><button type="button" data-fkey="${esc(it.key)}" data-fval="${esc(it.val)}" onclick="clearSingleDetailFilter(this.dataset.fkey, this.dataset.fval)" title="이 필터 해제" class="hover:text-rose-700 font-extrabold leading-none ml-0.5">×</button></span>`
           ).join("");
           chipsEl.classList.remove("hidden");
         } else {
@@ -5269,6 +5362,7 @@
     window.resetFilters = function () {
       quickFilterMode = "ALL";
       dueFilterMode = "ALL";
+      exactVendorFilter = null;
       listCurrentPage = 1;
       listSortField = "workDate";
       listSortDir = "desc";
@@ -5287,6 +5381,7 @@
 
     window.renderAll = function () {
       updateStorageUI();
+      refreshVendorSuggestions();
       const todayStr = getTodayKst();
       const todayWorkCnt = records.filter(r => r.workDate === todayStr).length;
       const stageCounts = { "작업예정": 0, "진행중": 0, "서류대기": 0, "포장대기": 0, "완료": 0, "보류": 0 };
@@ -6114,10 +6209,202 @@
       return `<div class="flex items-center gap-2"><div class="flex-1 h-2 bg-[#edf1f5] rounded-full overflow-hidden min-w-[54px]"><div class="h-full rounded-full" style="width:${c}%;background-color:${barHex}"></div></div><span class="tab-num font-bold ${txtCls} w-11 text-right text-[11px]">${rate.toFixed(1)}%</span></div>`;
     }
 
+    const EMPTY_VENDOR_KEY = "__EMPTY__";
+    function normalizeVendorKey(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      const norm = s.toLowerCase().replace(/[\s\-_.,·]+/g, "");
+      return norm || s.toLowerCase();
+    }
+    function getEffectiveVendorName(r) {
+      const direct = String(r?.vendor || "").trim();
+      if (direct) return { name: direct, key: normalizeVendorKey(direct), fromClient: false };
+      const rawClient = String(r?.client || "").trim();
+      let fallback = rawClient;
+      if (rawClient.includes("/")) fallback = rawClient.split("/").pop().trim();
+      else if (rawClient.includes(".")) fallback = rawClient.split(".").pop().trim();
+      if (fallback) return { name: fallback, key: normalizeVendorKey(fallback), fromClient: true };
+      return { name: "(외주업체 미기재)", key: EMPTY_VENDOR_KEY, fromClient: false };
+    }
+    function pickCanonicalVendorName(variantCounts) {
+      const entries = Object.entries(variantCounts || {});
+      if (entries.length === 0) return "";
+      entries.sort((a, b) => {
+        if (b[1] !== a[1]) return b[1] - a[1];
+        const aUp = /[A-Z]/.test(a[0]) ? 1 : 0, bUp = /[A-Z]/.test(b[0]) ? 1 : 0;
+        if (bUp !== aUp) return bUp - aUp;
+        return a[0].length - b[0].length || a[0].localeCompare(b[0], "ko");
+      });
+      return entries[0][0];
+    }
+    function vendorEditDistance(a, b) {
+      const m = a.length, n = b.length;
+      if (Math.abs(m - n) > 2 || m > 40 || n > 40) return 99;
+      const dp = Array.from({ length: m + 1 }, (_, i) => i);
+      for (let j = 1; j <= n; j++) {
+        let prev = dp[0];
+        dp[0] = j;
+        for (let i = 1; i <= m; i++) {
+          const tmp = dp[i];
+          dp[i] = a[i - 1] === b[j - 1] ? prev : Math.min(prev, dp[i - 1], dp[i]) + 1;
+          prev = tmp;
+        }
+      }
+      return dp[m];
+    }
+    function buildDirectVendorCatalog() {
+      const map = {};
+      records.forEach(r => {
+        const raw = String(r?.vendor || "").trim();
+        if (!raw) return;
+        const key = normalizeVendorKey(raw);
+        if (!map[key]) map[key] = { key, count: 0, variants: {} };
+        map[key].count += 1;
+        map[key].variants[raw] = (map[key].variants[raw] || 0) + 1;
+      });
+      return Object.values(map).map(g => ({
+        ...g,
+        name: pickCanonicalVendorName(g.variants)
+      })).sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "ko"));
+    }
+    function getVendorDuplicateGroups() {
+      const catalog = buildDirectVendorCatalog();
+      const groups = [];
+      // 1) 정규화 키가 동일한 표기 중복 (대소문자·공백·하이픈 차이)
+      catalog.forEach(g => {
+        const rawKeys = Object.keys(g.variants);
+        if (rawKeys.length > 1) {
+          groups.push({
+            type: "EXACT",
+            suggested: g.name,
+            totalCount: g.count,
+            variants: Object.entries(g.variants).sort((a, b) => b[1] - a[1])
+          });
+        }
+      });
+      // 2) 유사 철자/오타 의심 쌍 (예: JS-honrui <-> JS Honray)
+      const seenPair = new Set();
+      for (let i = 0; i < catalog.length; i++) {
+        for (let j = i + 1; j < catalog.length; j++) {
+          const a = catalog[i], b = catalog[j];
+          const minLen = Math.min(a.key.length, b.key.length);
+          if (minLen < 4) continue;
+          const maxDist = minLen >= 6 ? 2 : 1;
+          const dist = vendorEditDistance(a.key, b.key);
+          if (dist >= 1 && dist <= maxDist) {
+            const pk = [a.key, b.key].sort().join("|");
+            if (seenPair.has(pk)) continue;
+            seenPair.add(pk);
+            const combined = { ...a.variants };
+            Object.entries(b.variants).forEach(([k, v]) => { combined[k] = (combined[k] || 0) + v; });
+            groups.push({
+              type: "SIMILAR",
+              suggested: pickCanonicalVendorName(combined),
+              totalCount: a.count + b.count,
+              variants: Object.entries(combined).sort((x, y) => y[1] - x[1])
+            });
+          }
+        }
+      }
+      return groups;
+    }
+    function refreshVendorSuggestions() {
+      const dl = document.getElementById("vendorSuggestionsList");
+      if (!dl) return;
+      const catalog = buildDirectVendorCatalog();
+      dl.innerHTML = catalog.map(g => `<option value="${esc(g.name)}"></option>`).join("");
+    }
+    window.applySuggestedVendor = function (name) {
+      const inp = document.getElementById("fVendor");
+      if (!inp) return;
+      inp.value = name || "";
+      checkVendorDuplicateLive();
+      showToast(`외주업체명을 '${name}'(으)로 맞췄습니다.`);
+    };
+    window.checkVendorDuplicateLive = function () {
+      const hintEl = document.getElementById("vendorDuplicateHint");
+      if (!hintEl) return;
+      const raw = String(document.getElementById("fVendor")?.value || "").trim();
+      if (!raw) { hintEl.classList.add("hidden"); hintEl.innerHTML = ""; return; }
+      const key = normalizeVendorKey(raw);
+      const catalog = buildDirectVendorCatalog();
+      const exact = catalog.find(g => g.key === key);
+      if (exact && exact.name !== raw) {
+        hintEl.innerHTML = `<span>기존 표기 <strong>${esc(exact.name)}</strong>와 동일합니다.</span><button type="button" data-vendor="${esc(exact.name)}" onclick="applySuggestedVendor(this.dataset.vendor)" class="px-1.5 py-0.2 rounded-[2px] bg-white hover:bg-amber-50 border border-amber-300 text-amber-800 text-[10.5px] font-bold">맞춤</button>`;
+        hintEl.classList.remove("hidden");
+        return;
+      }
+      if (!exact && key.length >= 4) {
+        const maxDist = key.length >= 6 ? 2 : 1;
+        const near = catalog.find(g => g.key.length >= 4 && vendorEditDistance(key, g.key) <= maxDist);
+        if (near) {
+          hintEl.innerHTML = `<span>유사 업체 <strong>${esc(near.name)}</strong>이 등록되어 있습니다.</span><button type="button" data-vendor="${esc(near.name)}" onclick="applySuggestedVendor(this.dataset.vendor)" class="px-1.5 py-0.2 rounded-[2px] bg-white hover:bg-amber-50 border border-amber-300 text-amber-800 text-[10.5px] font-bold">변경</button>`;
+          hintEl.classList.remove("hidden");
+          return;
+        }
+      }
+      hintEl.classList.add("hidden");
+      hintEl.innerHTML = "";
+    };
+
+    let lastDefectAuditItems = [];
+    window.toggleDefectAuditPanel = function () {
+      defectAuditOpen = !defectAuditOpen;
+      renderDefectAuditPanel();
+    };
+    window.setDefectAuditFilter = function (mode) {
+      defectAuditFilter = mode || "ALL";
+      defectAuditOpen = true;
+      renderDefectAuditPanel();
+    };
+    function renderDefectAuditPanel() {
+      const panel = document.getElementById("defectAuditPanel");
+      const tbody = document.getElementById("defectAuditTableBody");
+      const auditBtn = document.getElementById("defectAuditToggleBtn");
+      if (auditBtn) auditBtn.textContent = defectAuditOpen ? `수량 점검 접기 (${lastDefectAuditItems.length}건)` : `수량 점검 ${lastDefectAuditItems.length}건`;
+      if (!panel || !tbody) return;
+      panel.classList.toggle("hidden", !defectAuditOpen);
+      const cnt = { ALL: lastDefectAuditItems.length, MISMATCH_DONE: 0, BLANK_WORK: 0, MISMATCH_OPEN: 0 };
+      lastDefectAuditItems.forEach(it => { cnt[it.kind] = (cnt[it.kind] || 0) + 1; });
+      panel.querySelectorAll("[data-audit-filter]").forEach(b => {
+        const k = b.dataset.auditFilter;
+        b.querySelector("span").textContent = cnt[k] ?? 0;
+        b.classList.toggle("is-active", k === defectAuditFilter);
+      });
+      if (!defectAuditOpen) return;
+      const rows = defectAuditFilter === "ALL" ? lastDefectAuditItems : lastDefectAuditItems.filter(it => it.kind === defectAuditFilter);
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-xs text-slate-400">해당 조건에 수량 불일치·미입력 건이 없습니다.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map((it, i) => {
+        const r = it.record;
+        const org = [r.client, r.vendor ? `외주:${r.vendor}` : ""].filter(Boolean).join(" · ");
+        const diffTxt = it.kind === "BLANK_WORK" ? `+${it.outSum.toLocaleString()}` : (it.diff > 0 ? `+${it.diff.toLocaleString()}` : it.diff.toLocaleString());
+        const diffCls = it.kind === "MISMATCH_DONE" ? "text-[#b42313] font-bold" : it.kind === "BLANK_WORK" ? "text-[#92400e] font-bold" : "text-slate-600 font-semibold";
+        return `<tr onclick="openDetailModal('${esc(r.id)}')" class="dense-row ${i % 2 === 0 ? "dense-row-odd" : "dense-row-even"} cursor-pointer">
+          <td class="font-mono text-[11px] text-slate-700">${esc(r.workDate || "-")}</td>
+          <td class="truncate" title="${esc((r.lotNo || "") + " " + org)}"><div class="font-bold text-[#1f5a92] truncate">${esc(r.lotNo || "-")}</div><div class="text-[10.5px] text-slate-500 truncate">${esc(org || "-")}</div></td>
+          <td class="truncate text-slate-800 font-semibold" title="${esc(r.title || "")}">${esc(r.title || "-")}</td>
+          <td style="text-align:center">${statusBadge(r.status)}</td>
+          <td style="text-align:right" class="tab-num ${it.kind === "BLANK_WORK" ? "text-slate-400" : "font-bold text-slate-900"}">${it.hasBlankWork ? "미입력" : it.firstWork.toLocaleString()}</td>
+          <td style="text-align:right" class="tab-num text-slate-700">${it.firstDel.toLocaleString()}</td>
+          <td style="text-align:right" class="tab-num text-slate-700">${it.firstStk.toLocaleString()}</td>
+          <td style="text-align:right" class="tab-num ${it.firstDef > 0 ? "text-[#b42313] font-bold" : "text-slate-400"}">${it.firstDef.toLocaleString()}</td>
+          <td style="text-align:right" class="tab-num ${diffCls}">${diffTxt}</td>
+          <td class="text-[10.5px] text-slate-600">${esc(it.reason)}</td>
+        </tr>`;
+      }).join("");
+    }
+
     function calcLotDefectStats(rootRec, allChildrenMap) {
       const info = calcRecordDefectInfo(rootRec);
       const firstBase = info ? info.base : 0;
+      const firstWork = toNum(getEffectiveWorkQty(rootRec));
+      const firstDel = toNum(rootRec.qtyDelivered);
+      const firstStk = toNum(rootRec.qtyStock);
       const firstDefect = toNum(rootRec.qtyDefect);
+      const hasBlankWork = String(getEffectiveWorkQty(rootRec)).trim() === "" || firstWork <= 0;
       const children = allChildrenMap.get(rootRec.id) || [];
       let reworkWork = 0, reworkPass = 0, reworkDel = 0, reworkStk = 0;
       children.forEach(c => {
@@ -6133,14 +6420,19 @@
       const finalDefect = Math.max(0, firstDefect - recovered);
       return {
         firstBase,
-        firstWork: toNum(getEffectiveWorkQty(rootRec)),
+        firstWork,
+        firstDel,
+        firstStk,
         firstDefect,
         finalDefect,
         recovered,
         reworkWork,
+        reworkDel,
+        reworkStk,
         reworkCount: children.length,
-        totalDel: toNum(rootRec.qtyDelivered) + reworkDel,
-        totalStk: toNum(rootRec.qtyStock) + reworkStk
+        hasBlankWork,
+        totalDel: firstDel + reworkDel,
+        totalStk: firstStk + reworkStk
       };
     }
 
@@ -6158,31 +6450,83 @@
       // 기간 내 1차 원본 건만 집계 모수로 사용 (부모가 삭제된 고아 재입고건은 단독 처리)
       const rootList = periodList.filter(r => !r.parentRecordId || !allIds.has(r.parentRecordId));
 
-      let totalFirstWQ = 0, totalReworkWQ = 0, totalDel = 0, totalStk = 0, totalFirstDef = 0, totalFinalDef = 0, totalRecovered = 0, totalBase = 0;
+      let totalFirstWQ = 0, totalReworkWQ = 0, totalFirstDel = 0, totalReworkDel = 0, totalFirstStk = 0, totalReworkStk = 0;
+      let totalFirstDef = 0, totalFinalDef = 0, totalRecovered = 0, totalBase = 0;
+      let blankWorkCnt = 0, blankWorkOutSum = 0, mismatchDoneCnt = 0, mismatchOpenCnt = 0;
+      const auditItems = [];
+
       rootList.forEach(r => {
         const st = calcLotDefectStats(r, allChildrenMap);
         totalFirstWQ += st.firstWork;
         totalReworkWQ += st.reworkWork;
-        totalDel += st.totalDel;
-        totalStk += st.totalStk;
+        totalFirstDel += st.firstDel;
+        totalReworkDel += st.reworkDel;
+        totalFirstStk += st.firstStk;
+        totalReworkStk += st.reworkStk;
         totalFirstDef += st.firstDefect;
         totalFinalDef += st.finalDefect;
         totalRecovered += st.recovered;
         totalBase += st.firstBase;
+
+        const outSum = st.firstDel + st.firstStk + st.firstDefect;
+        const diff = outSum - st.firstWork;
+        if (st.hasBlankWork && outSum > 0) {
+          blankWorkCnt += 1;
+          blankWorkOutSum += outSum;
+          auditItems.push({ kind: "BLANK_WORK", record: r, firstWork: 0, firstDel: st.firstDel, firstStk: st.firstStk, firstDef: st.firstDefect, outSum, diff, hasBlankWork: true, reason: "작업수량 미입력" });
+        } else if (!st.hasBlankWork && diff !== 0) {
+          if (isCompletedStatus(r.status)) {
+            mismatchDoneCnt += 1;
+            auditItems.push({ kind: "MISMATCH_DONE", record: r, firstWork: st.firstWork, firstDel: st.firstDel, firstStk: st.firstStk, firstDef: st.firstDefect, outSum, diff, hasBlankWork: false, reason: diff > 0 ? "납품+재고+불량 초과" : "납품+재고+불량 부족" });
+          } else {
+            mismatchOpenCnt += 1;
+            auditItems.push({ kind: "MISMATCH_OPEN", record: r, firstWork: st.firstWork, firstDel: st.firstDel, firstStk: st.firstStk, firstDef: st.firstDefect, outSum, diff, hasBlankWork: false, reason: "미완료 (분배 전/차이)" });
+          }
+        }
       });
+
+      const totalDel = totalFirstDel + totalReworkDel;
+      const totalStk = totalFirstStk + totalReworkStk;
       const firstAvgRate = totalBase > 0 ? (totalFirstDef / totalBase) * 100 : 0;
       const finalAvgRate = totalBase > 0 ? (totalFinalDef / totalBase) * 100 : 0;
 
       document.getElementById("sumWorkQty").textContent = `${totalFirstWQ.toLocaleString()} ea`;
-      document.getElementById("sumReworkQtySub").textContent = `재입고 ${totalReworkWQ.toLocaleString()} ea 별도`;
+      document.getElementById("sumReworkQtySub").textContent = `재입고·추가 ${totalReworkWQ.toLocaleString()} ea 별도`;
       document.getElementById("sumDelivered").textContent = `${totalDel.toLocaleString()} ea`;
+      document.getElementById("sumDeliveredSub").textContent = totalReworkDel > 0 ? `1차 ${totalFirstDel.toLocaleString()} · 재입고/추가 ${totalReworkDel.toLocaleString()}` : `1차 기준`;
       document.getElementById("sumStock").textContent = `${totalStk.toLocaleString()} ea`;
-      document.getElementById("sumDefect").textContent = `${totalFirstDef.toLocaleString()} → ${totalFinalDef.toLocaleString()} ea`;
-      document.getElementById("sumRecoveredSub").textContent = `재입고 양품 회수 ${totalRecovered.toLocaleString()} ea`;
+      document.getElementById("sumStockSub").textContent = totalReworkStk > 0 ? `1차 ${totalFirstStk.toLocaleString()} · 재입고/추가 ${totalReworkStk.toLocaleString()}` : `1차 기준`;
+      document.getElementById("sumDefect").textContent = `${totalFinalDef.toLocaleString()} ea`;
+      document.getElementById("sumRecoveredSub").textContent = totalRecovered > 0 ? `1차 ${totalFirstDef.toLocaleString()} ea − 회수 ${totalRecovered.toLocaleString()} ea` : `1차 ${totalFirstDef.toLocaleString()} ea (회수 없음)`;
       document.getElementById("sumDefectRate").textContent = `${firstAvgRate.toFixed(1)}%`;
-      document.getElementById("sumBaseInfo").textContent = `1차 모수 ${totalBase.toLocaleString()} ea`;
+      document.getElementById("sumBaseInfo").textContent = `${totalFirstDef.toLocaleString()} / ${totalBase.toLocaleString()} ea (1차 모수)`;
       document.getElementById("sumFinalDefectRate").textContent = `${finalAvgRate.toFixed(1)}%`;
-      document.getElementById("sumFinalPassInfo").textContent = `최종 양품률 ${(totalBase > 0 ? Math.max(0, 100 - finalAvgRate) : 100).toFixed(1)}%`;
+      document.getElementById("sumFinalPassInfo").textContent = `${totalFinalDef.toLocaleString()} / ${totalBase.toLocaleString()} ea · 양품률 ${(totalBase > 0 ? Math.max(0, 100 - finalAvgRate) : 100).toFixed(1)}%`;
+
+      const firstOutTotal = totalFirstDel + totalFirstStk + totalFirstDef;
+      const firstGap = firstOutTotal - totalFirstWQ;
+      const gapTxt = firstGap === 0 ? "일치" : `차이 ${firstGap > 0 ? "+" : ""}${firstGap.toLocaleString()} ea`;
+      const reasons = [];
+      if (blankWorkCnt > 0) reasons.push(`작업수량 미입력 ${blankWorkCnt}건(${blankWorkOutSum.toLocaleString()} ea)`);
+      if (mismatchDoneCnt > 0) reasons.push(`완료·불일치 ${mismatchDoneCnt}건`);
+      if (mismatchOpenCnt > 0) reasons.push(`진행중·차이 ${mismatchOpenCnt}건`);
+      const sumEl = document.getElementById("defectAuditSummary");
+      if (sumEl) {
+        sumEl.innerHTML = `<strong>1차 검산:</strong> 납품 ${totalFirstDel.toLocaleString()} + 재고 ${totalFirstStk.toLocaleString()} + 1차불량 ${totalFirstDef.toLocaleString()} = <strong>${firstOutTotal.toLocaleString()} ea</strong> <span class="text-slate-400 mx-1">vs</span> 1차 작업수량 <strong>${totalFirstWQ.toLocaleString()} ea</strong> (<span class="${firstGap === 0 ? "text-emerald-700 font-bold" : "text-[#b42313] font-bold"}">${gapTxt}</span>)${reasons.length > 0 ? ` <span class="text-slate-500">· ${reasons.join(" / ")}</span>` : ""}`;
+      }
+      lastDefectAuditItems = auditItems.sort((a, b) => {
+        const rank = { MISMATCH_DONE: 0, BLANK_WORK: 1, MISMATCH_OPEN: 2 };
+        if (rank[a.kind] !== rank[b.kind]) return rank[a.kind] - rank[b.kind];
+        return Math.abs(b.diff) - Math.abs(a.diff);
+      });
+      renderDefectAuditPanel();
+
+      const dupGroups = getVendorDuplicateGroups();
+      const dupBadge = document.getElementById("vendorDupBadge");
+      if (dupBadge) {
+        dupBadge.textContent = String(dupGroups.length);
+        dupBadge.classList.toggle("hidden", dupGroups.length === 0);
+      }
 
       const vendorMap = {};
       rootList.forEach(r => {
@@ -6190,50 +6534,62 @@
         const st = calcLotDefectStats(r, allChildrenMap);
         if (st.firstBase <= 0 && st.firstDefect <= 0) return;
 
-        let vn = (r.vendor || "").trim();
-        if (!vn) {
-          const rawClient = (r.client || "").trim();
-          if (rawClient.includes("/")) vn = rawClient.split("/").pop().trim();
-          else if (rawClient.includes(".")) vn = rawClient.split(".").pop().trim();
-          else vn = rawClient;
-        }
-        vn = vn || "(외주업체 미기재)";
-
-        if (!vendorMap[vn]) vendorMap[vn] = { name: vn, count: 0, reworkCount: 0, base: 0, firstDefect: 0, finalDefect: 0 };
-        vendorMap[vn].count += 1;
-        vendorMap[vn].reworkCount += st.reworkCount;
-        vendorMap[vn].base += st.firstBase;
-        vendorMap[vn].firstDefect += st.firstDefect;
-        vendorMap[vn].finalDefect += st.finalDefect;
+        const ev = getEffectiveVendorName(r);
+        if (!vendorMap[ev.key]) vendorMap[ev.key] = { key: ev.key, variants: {}, count: 0, directCount: 0, reworkCount: 0, base: 0, firstDefect: 0, finalDefect: 0 };
+        const bucket = vendorMap[ev.key];
+        bucket.variants[ev.name] = (bucket.variants[ev.name] || 0) + 1;
+        bucket.count += 1;
+        if (!ev.fromClient) bucket.directCount += 1;
+        bucket.reworkCount += st.reworkCount;
+        bucket.base += st.firstBase;
+        bucket.firstDefect += st.firstDefect;
+        bucket.finalDefect += st.finalDefect;
       });
-      const vRows = Object.values(vendorMap).map(v => ({
-        ...v,
-        firstRate: v.base > 0 ? (v.firstDefect / v.base) * 100 : 0,
-        finalRate: v.base > 0 ? (v.finalDefect / v.base) * 100 : 0
-      })).sort((a, b) => b.firstRate - a.firstRate || b.finalRate - a.finalRate || b.firstDefect - a.firstDefect || b.base - a.base);
+      const vRows = Object.values(vendorMap).map(v => {
+        const varEntries = Object.entries(v.variants).sort((a, b) => b[1] - a[1]);
+        const name = v.key === EMPTY_VENDOR_KEY ? "(외주업체 미기재)" : pickCanonicalVendorName(v.variants);
+        return {
+          ...v,
+          name,
+          varEntries,
+          onlyFromClient: v.key !== EMPTY_VENDOR_KEY && v.directCount === 0,
+          firstRate: v.base > 0 ? (v.firstDefect / v.base) * 100 : 0,
+          finalRate: v.base > 0 ? (v.finalDefect / v.base) * 100 : 0
+        };
+      }).sort((a, b) => b.firstRate - a.firstRate || b.finalRate - a.finalRate || b.firstDefect - a.firstDefect || b.base - a.base);
 
       document.getElementById("vendorDefectTableBody").innerHTML = vRows.length === 0
-        ? `<tr><td colspan="8" class="py-8 text-center text-xs text-slate-400">제목에 [수입검사]가 포함된 외주 업체 검사 이력이 없습니다.</td></tr>`
-        : vRows.map((v, i) => `<tr onclick="filterByVendor('${esc(v.name === "(외주업체 미기재)" ? "" : v.name)}')" class="dense-row ${i % 2 === 0 ? "dense-row-odd" : "dense-row-even"} cursor-pointer">
+        ? `<tr><td colspan="8" class="py-8 text-center text-xs text-slate-400">해당 조건에 외주 업체 검사 이력이 없습니다.</td></tr>`
+        : vRows.map((v, i) => {
+            const varNote = v.varEntries.length > 1
+              ? ` <span title="합산된 표기: ${esc(v.varEntries.map(([k, c]) => `${k}(${c})`).join(", "))}" class="inline-block ml-1 px-1 py-0.2 rounded-[2px] bg-slate-100 border border-slate-200 text-[10px] font-medium text-slate-500">${v.varEntries.length}개 표기 합산</span>`
+              : "";
+            const clientNote = v.onlyFromClient
+              ? ` <span title="외주업체 칸이 비어 있어 고객사명에서 추출됨 (클릭해 확인)" class="inline-block ml-1 text-[10px] font-normal text-slate-400">고객사기준</span>`
+              : "";
+            return `<tr data-vkey="${esc(v.key)}" data-vlabel="${esc(v.name)}" onclick="filterByVendor(this.dataset.vkey, this.dataset.vlabel)" class="dense-row ${i % 2 === 0 ? "dense-row-odd" : "dense-row-even"} cursor-pointer">
             <td style="text-align:center" class="tab-num font-semibold text-slate-600">${i + 1}</td>
-            <td class="font-bold text-slate-900">${esc(v.name)}</td>
+            <td class="font-bold text-slate-900">${esc(v.name)}${varNote}${clientNote}</td>
             <td style="text-align:right" class="tab-num text-slate-700 whitespace-nowrap">${v.count}건${v.reworkCount > 0 ? ` <span class="font-bold text-slate-900">(+${v.reworkCount})</span>` : ""}</td>
             <td style="text-align:right" class="tab-num font-bold text-[#1f5a92] whitespace-nowrap">${v.base.toLocaleString()} ea</td>
             <td style="text-align:right" class="tab-num font-bold ${v.firstDefect > 0 ? "text-[#b42313]" : "text-slate-500"} whitespace-nowrap">${v.firstDefect.toLocaleString()} ea</td>
             <td style="text-align:right" class="tab-num font-bold ${v.finalDefect > 0 ? "text-[#92400e]" : "text-slate-800"} whitespace-nowrap">${v.finalDefect.toLocaleString()} ea</td>
             <td>${rateBarHtml(v.firstRate)}</td>
             <td>${rateBarHtml(v.finalRate)}</td>
-          </tr>`).join("");
+          </tr>`;
+          }).join("");
 
       const catMap = {};
       rootList.forEach(r => {
         const cat = normalizeCategory(r.category) || "기타";
         const st = calcLotDefectStats(r, allChildrenMap);
-        if (!catMap[cat]) catMap[cat] = { cat, count: 0, wq: 0, del: 0, stk: 0, firstDef: 0, finalDef: 0, base: 0 };
+        if (!catMap[cat]) catMap[cat] = { cat, count: 0, wq: 0, del: 0, rwDel: 0, stk: 0, rwStk: 0, firstDef: 0, finalDef: 0, base: 0 };
         catMap[cat].count += 1;
         catMap[cat].wq += st.firstWork;
         catMap[cat].del += st.totalDel;
+        catMap[cat].rwDel += st.reworkDel;
         catMap[cat].stk += st.totalStk;
+        catMap[cat].rwStk += st.reworkStk;
         catMap[cat].firstDef += st.firstDefect;
         catMap[cat].finalDef += st.finalDefect;
         catMap[cat].base += st.firstBase;
@@ -6250,15 +6606,168 @@
             <td class="font-bold text-slate-900 whitespace-nowrap">${esc(c.cat)}</td>
             <td style="text-align:right" class="tab-num text-slate-700">${c.count}건</td>
             <td style="text-align:right" class="tab-num font-bold text-[#1f5a92] whitespace-nowrap">${c.wq.toLocaleString()} ea</td>
-            <td style="text-align:right" class="tab-num font-semibold text-slate-800 whitespace-nowrap">${c.del.toLocaleString()} ea</td>
-            <td style="text-align:right" class="tab-num font-semibold text-slate-700 whitespace-nowrap">${c.stk.toLocaleString()} ea</td>
+            <td style="text-align:right" class="tab-num font-semibold text-slate-800 whitespace-nowrap">${c.del.toLocaleString()} ea${c.rwDel > 0 ? ` <span class="text-[10px] font-normal text-slate-400" title="재입고·추가등록 포함분">(+${c.rwDel.toLocaleString()})</span>` : ""}</td>
+            <td style="text-align:right" class="tab-num font-semibold text-slate-700 whitespace-nowrap">${c.stk.toLocaleString()} ea${c.rwStk > 0 ? ` <span class="text-[10px] font-normal text-slate-400" title="재입고·추가등록 포함분">(+${c.rwStk.toLocaleString()})</span>` : ""}</td>
             <td style="text-align:right" class="tab-num font-bold whitespace-nowrap"><span class="${c.firstDef > 0 ? "text-[#b42313]" : "text-slate-400"}">${c.firstDef.toLocaleString()}</span> <span class="text-slate-400 font-normal">→</span> <span class="${c.finalDef > 0 ? "text-[#92400e]" : "text-slate-800"}">${c.finalDef.toLocaleString()} ea</span></td>
             <td>${rateBarHtml(c.firstRate)}</td>
             <td>${rateBarHtml(c.finalRate)}</td>
           </tr>`).join("");
     };
 
-    window.filterByVendor = function (vn) { if (!vn) return; document.getElementById("filterKeyword").value = vn; listCurrentPage = 1; switchTab("list"); renderAll(); showToast(`'${vn}' 업체 이력으로 필터링되었습니다.`); };
+    window.filterByVendor = function (vendorKey, displayLabel) {
+      if (!vendorKey) return;
+      quickFilterMode = "ALL";
+      dueFilterMode = "ALL";
+      photoTypeFilter = "ALL";
+      docWaitSubFilter = "ALL";
+      listCurrentPage = 1;
+      ["filterKeyword", "filterCategory", "filterStatus", "filterPhotoStatus", "filterWorker"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      selectedReportFilters.clear();
+      selectedCoatingFilters.clear();
+      selectedPackingFilters.clear();
+      syncDocFilterButtons();
+      syncPackingFilterUI();
+      closePackingFilterMenu();
+      document.getElementById("filterTitleType").value = vendorScopeMode === "INCOMING" ? "수입검사" : "";
+      document.getElementById("filterDateType").value = "workDate";
+      const nowK = getKstParts();
+      if (defectPeriodMode === "MONTH") {
+        document.getElementById("filterDateFrom").value = `${nowK.ym}-01`;
+        document.getElementById("filterDateTo").value = `${nowK.ym}-31`;
+      } else if (defectPeriodMode === "30D") {
+        document.getElementById("filterDateFrom").value = getTodayKst(-30);
+        document.getElementById("filterDateTo").value = "";
+      } else if (defectPeriodMode === "CUSTOM") {
+        document.getElementById("filterDateFrom").value = document.getElementById("defectDateFrom")?.value || "";
+        document.getElementById("filterDateTo").value = document.getElementById("defectDateTo")?.value || "";
+      } else {
+        document.getElementById("filterDateFrom").value = "";
+        document.getElementById("filterDateTo").value = "";
+      }
+      exactVendorFilter = { key: vendorKey, label: displayLabel || "(외주업체 미기재)", requireQty: true };
+      syncQuickAndDueUI();
+      switchTab("list");
+      renderAll();
+      showToast(`'${exactVendorFilter.label}' 외주업체 정확 일치 이력으로 필터링되었습니다.`);
+    };
+
+    let lastVendorMergeGroups = [];
+    window.openVendorMergeModal = function () {
+      refreshVendorSuggestions();
+      renderVendorMergeModal();
+      document.getElementById("vendorMergeModal").classList.remove("hidden");
+      pushModalHistory("vendorMergeModal");
+    };
+    function renderVendorMergeModal() {
+      const groups = getVendorDuplicateGroups();
+      lastVendorMergeGroups = groups;
+      const cntEl = document.getElementById("vendorMergeGroupCount");
+      if (cntEl) cntEl.textContent = `${groups.length}그룹`;
+      const body = document.getElementById("vendorMergeGroupsBody");
+      if (body) {
+        if (groups.length === 0) {
+          body.innerHTML = `<div class="bg-slate-50 border border-slate-200 rounded-[3px] p-4 text-center text-slate-500">자동 감지된 중복·유사 외주업체 표기가 없습니다.</div>`;
+        } else {
+          body.innerHTML = groups.map((g, idx) => {
+            const tag = g.type === "EXACT"
+              ? `<span class="dense-count-chip dense-count-chip-amber">표기 중복</span>`
+              : `<span class="dense-count-chip">유사/오타 의심</span>`;
+            const chips = g.variants.map(([name, c]) => `<button type="button" data-idx="${idx}" data-vname="${esc(name)}" onclick="document.getElementById('vmGroupInput_${idx}').value=this.dataset.vname" title="클릭하면 통일할 이름으로 입력" class="px-2 py-0.5 rounded-[2px] bg-white hover:bg-[#edf4fb] border border-slate-300 text-slate-800 font-semibold">${esc(name)} <span class="text-slate-400 font-mono">(${c})</span></button>`).join("");
+            return `<div class="bg-slate-50 border border-slate-200 rounded-[3px] p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">${tag}<span class="text-[11px] text-slate-500">총 ${g.totalCount}건 · 표기를 클릭해 대표명 선택</span></div>
+              </div>
+              <div class="flex flex-wrap gap-1">${chips}</div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold text-slate-600 shrink-0">통일명:</span>
+                <input type="text" id="vmGroupInput_${idx}" value="${esc(g.suggested)}" class="dense-input flex-1" />
+                <button type="button" onclick="runGroupVendorMerge(${idx})" class="dense-btn-primary h-8 px-3 shrink-0">통일하기</button>
+              </div>
+            </div>`;
+          }).join("");
+        }
+      }
+      const rawCounts = {};
+      records.forEach(r => {
+        const raw = String(r?.vendor || "").trim();
+        if (raw) rawCounts[raw] = (rawCounts[raw] || 0) + 1;
+      });
+      const rawSorted = Object.entries(rawCounts).sort((a, b) => a[0].localeCompare(b[0], "ko"));
+      const sel = document.getElementById("vmSourceSelect");
+      if (sel) {
+        sel.innerHTML = `<option value="">-- 업체 선택 --</option>` + rawSorted.map(([nm, c]) => `<option value="${esc(nm)}">${esc(nm)} (${c}건)</option>`).join("");
+      }
+    }
+    window.runGroupVendorMerge = async function (idx) {
+      const g = lastVendorMergeGroups[idx];
+      if (!g) return;
+      const target = String(document.getElementById(`vmGroupInput_${idx}`)?.value || "").trim();
+      if (!target) { alert("통일할 업체명을 입력해 주세요."); return; }
+      const sources = g.variants.map(([name]) => name);
+      await executeVendorMerge(sources, target);
+    };
+    window.runManualVendorMerge = async function () {
+      const src = String(document.getElementById("vmSourceSelect")?.value || "").trim();
+      const target = String(document.getElementById("vmTargetInput")?.value || "").trim();
+      if (!src) { alert("변경할 기존 업체명을 선택해 주세요."); return; }
+      if (!target) { alert("통일할 업체명을 입력해 주세요."); return; }
+      if (src === target) { alert("기존 업체명과 통일할 업체명이 같습니다."); return; }
+      await executeVendorMerge([src], target);
+      const inp = document.getElementById("vmTargetInput");
+      if (inp) inp.value = "";
+    };
+    async function executeVendorMerge(sourceRawNames, targetName) {
+      const srcSet = new Set(sourceRawNames.map(s => String(s || "").trim()).filter(Boolean));
+      const targets = records.filter(r => {
+        const cur = String(r?.vendor || "").trim();
+        return srcSet.has(cur) && cur !== targetName;
+      });
+      if (targets.length === 0) {
+        showToast("이미 모두 동일한 표기입니다.");
+        return;
+      }
+      const fromLabels = [...new Set(targets.map(r => String(r.vendor || "").trim()))].join(", ");
+      if (!confirm(`[외주업체명 일괄 변경]\n\n• 대상 표기: ${fromLabels}\n• 변경 후: ${targetName}\n• 변경 건수: ${targets.length}건\n\n이대로 일괄 변경하시겠습니까?`)) return;
+      const actor = resolveActorName();
+      const now = Date.now();
+      let okCnt = 0;
+      try {
+        for (const r of targets) {
+          let base = r;
+          if (db) {
+            const snap = await getDoc(doc(db, "zenops_quality_records", r.id));
+            if (!snap.exists()) continue;
+            base = snap.data();
+            if (!srcSet.has(String(base.vendor || "").trim())) continue;
+          }
+          const updated = { ...base, vendor: targetName, updatedAt: now, updatedBy: actor, version: (base.version || 0) + 1 };
+          const li = records.findIndex(x => x.id === r.id);
+          if (li >= 0) records[li] = updated;
+          if (db) await setDoc(doc(db, "zenops_quality_records", r.id), updated);
+          okCnt += 1;
+        }
+        if (!db) localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        if (okCnt > 0) {
+          await writeActivityLog({
+            action: "UPDATE",
+            actionLabel: "업체명 일괄정리",
+            actor,
+            record: { id: "", workNo: "", lotNo: "", client: "", title: `외주업체명 통일 (${okCnt}건)` },
+            summary: `${fromLabels} → ${targetName} (${okCnt}건 일괄 변경)`,
+            changes: [{ field: "vendor", label: "외주업체", before: fromLabels, after: targetName }]
+          });
+        }
+        renderAll();
+        renderDefectDashboard();
+        renderVendorMergeModal();
+        showToast(`외주업체명 ${okCnt}건이 '${targetName}'(으)로 통일되었습니다.`);
+      } catch (err) {
+        alert("외주업체명 일괄 변경 중 오류: " + err.message);
+      }
+    }
 
     // ========================================================
     // 월별 · 연도별 이슈건 집계 대시보드
@@ -6294,6 +6803,7 @@
 
     window.jumpToIssueListFilter = function () {
       quickFilterMode = "ALL";
+      exactVendorFilter = null;
       listCurrentPage = 1;
       syncQuickAndDueUI();
       ["filterKeyword", "filterCategory", "filterTitleType", "filterPhotoStatus", "filterWorker"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
@@ -6695,7 +7205,7 @@
         }
       }
       formPrevWorker = record ? (record.worker || "").trim() : "";
-      checkDuplicateLotNoLive(); syncIssueBoxUI(); syncWorkerPlannedBtn(); syncTitleQuickButtons(); updateLiveDefectPreview(); updateDocCheckButtons("reportBtnGroup", document.getElementById("fReportStatus").value); updateDocCheckButtons("coatingBtnGroup", document.getElementById("fCoatingDataStatus").value); updatePackingButtons(document.getElementById("fPackingStatus").value); updatePhotoStatusButtons(document.getElementById("fPhotoUpdateStatus").value); renderAttachmentsPreview();
+      refreshVendorSuggestions(); checkDuplicateLotNoLive(); checkVendorDuplicateLive(); syncIssueBoxUI(); syncWorkerPlannedBtn(); syncTitleQuickButtons(); updateLiveDefectPreview(); updateDocCheckButtons("reportBtnGroup", document.getElementById("fReportStatus").value); updateDocCheckButtons("coatingBtnGroup", document.getElementById("fCoatingDataStatus").value); updatePackingButtons(document.getElementById("fPackingStatus").value); updatePhotoStatusButtons(document.getElementById("fPhotoUpdateStatus").value); renderAttachmentsPreview();
       document.getElementById("formModal").classList.remove("hidden"); pushModalHistory("formModal");
     };
 
