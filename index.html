@@ -426,7 +426,7 @@
         <div class="flex items-baseline gap-2 min-w-0">
           <span class="font-extrabold tracking-wide text-[15px] sm:text-base leading-none whitespace-nowrap">ZENOPS</span>
           <span class="hidden sm:inline text-xs text-white/85 font-medium whitespace-nowrap">품질팀</span>
-          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v66</span>
+          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v67</span>
         </div>
         <div class="flex lg:hidden items-center gap-1.5 shrink-0">
           <button onclick="lockScreenNow()" id="headerLockBtnMobile" class="hidden items-center justify-center px-2 py-1 rounded-[3px] border border-white/30 bg-white/10 hover:bg-white/20 text-xs text-white transition shrink-0" title="화면 잠금">🔒</button>
@@ -1809,10 +1809,9 @@
           </div>
         </div>
 
-        <label class="flex items-center gap-2 text-xs font-bold text-blue-900 bg-blue-50/80 px-3.5 py-2.5 rounded-xl border border-blue-200 cursor-pointer">
-          <input type="checkbox" id="cAutoMarkReportDone" checked class="rounded text-blue-600" />
-          <span>저장 시 해당 업무 이력의 [성적서 유무]를 '성적서 완료'로 자동 업데이트</span>
-        </label>
+        <div id="certAutoStatusHint" class="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-700 bg-slate-50 px-3.5 py-2.5 rounded-[3px] border border-slate-200">
+          <span>저장 시 <strong>[성적서 유무]</strong>를 <strong>'성적서 완료'</strong>로 변경할지 안내창에서 확인합니다. <span class="font-normal text-slate-500">(선택안함 시 기존 상태 유지)</span></span>
+        </div>
       </div>
 
       <div class="px-5 py-3.5 bg-slate-100 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
@@ -1826,6 +1825,31 @@
           <button type="button" id="certSaveOnlyBtn" onclick="saveCertificateToRecord(false)" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-900 text-white shadow-sm transition">💾 업무이력 저장</button>
           <button type="button" id="certSaveDownloadBtn" onclick="saveCertificateToRecord(true)" class="px-4 py-2 rounded-xl text-xs font-bold bg-purple-700 hover:bg-purple-800 text-white shadow transition">💾 저장 + 📥 Word(.docx) 다운로드</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 성적서 저장 시 [성적서 유무] 완료 변경 확인 모달 -->
+  <div id="certReportStatusConfirmModal" onclick="if(event.target.id==='certReportStatusConfirmModal') resolveCertReportStatusChoice('cancel')" class="hidden fixed inset-0 z-[82] modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-5 sm:p-6 space-y-4 animate-fade">
+      <div class="flex items-start justify-between gap-2">
+        <div class="space-y-1">
+          <h4 class="text-base font-extrabold text-slate-900">성적서 완료로 변경하시겠습니까?</h4>
+          <p id="certStatusConfirmDesc" class="text-xs text-slate-600 leading-relaxed"></p>
+        </div>
+        <button type="button" onclick="resolveCertReportStatusChoice('cancel')" class="text-slate-400 hover:text-slate-700 text-lg px-1 leading-none">✕</button>
+      </div>
+      <div id="certStatusConfirmCurrent" class="bg-slate-50 border border-slate-200 rounded-[3px] px-3 py-2 text-xs flex items-center justify-between gap-2">
+        <span class="text-slate-500 font-semibold">현재 [성적서 유무] 상태</span>
+        <strong id="certStatusConfirmCurrentVal" class="text-slate-900 font-extrabold">-</strong>
+      </div>
+      <div id="certStatusConfirmWarn" class="hidden bg-amber-50 border border-amber-200 rounded-[3px] px-3 py-2 text-[11.5px] font-semibold text-amber-800 leading-snug"></div>
+      <div class="space-y-1.5 pt-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button type="button" id="certStatusKeepBtn" onclick="resolveCertReportStatusChoice('keep')" class="py-2.5 px-3 rounded-[3px] border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-extrabold transition">선택안함 (기존 유지)</button>
+          <button type="button" id="certStatusDoneBtn" onclick="resolveCertReportStatusChoice('done')" class="py-2.5 px-3 rounded-[3px] bg-purple-700 hover:bg-purple-800 text-white text-xs font-extrabold shadow-sm transition">성적서 완료로 변경</button>
+        </div>
+        <button type="button" onclick="resolveCertReportStatusChoice('cancel')" class="w-full py-2 rounded-[3px] text-[11.5px] font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition">취소 (저장하지 않고 돌아가기)</button>
       </div>
     </div>
   </div>
@@ -11184,7 +11208,7 @@
         populateCertFormFields(fresh);
       }
       syncCertSpecBanner();
-      document.getElementById("cAutoMarkReportDone").checked = true;
+      updateCertAutoStatusHint(r.reportStatus);
       document.getElementById("certModal").classList.remove("hidden");
       requestAnimationFrame(resizeAllCertTextareas);
       pushModalHistory("certModal");
@@ -11319,6 +11343,62 @@
       await saveFileWithAutoFolder(blob, buildCertDocxFilename(certData), rec, showNotice);
     }
 
+    let certReportStatusResolver = null;
+    function formatReportStatusLabel(val) {
+      const s = String(val || "").trim();
+      if (!s) return "미지정 (비어있음)";
+      if (s === "성적서 없음") return "성적서 없음";
+      return s;
+    }
+    function updateCertAutoStatusHint(reportStatus) {
+      const el = document.getElementById("certAutoStatusHint");
+      if (!el) return;
+      const isDone = reportStatus === "성적서 완료";
+      const curLabel = formatReportStatusLabel(reportStatus);
+      el.innerHTML = isDone
+        ? `<span>현재 <strong>[성적서 유무]</strong>: <strong class="text-[#1f5a92]">성적서 완료</strong> <span class="font-normal text-slate-500">· 저장 시 기존 완료 상태가 그대로 유지됩니다.</span></span>`
+        : `<span>현재 <strong>[성적서 유무]</strong>: <strong class="text-amber-700">${esc(curLabel)}</strong> <span class="font-normal text-slate-500">· 저장 시 '성적서 완료'로 변경할지 안내창에서 선택합니다. (선택안함 시 기존 상태 유지)</span></span>`;
+    }
+    function askCertReportStatusChoice({ currentStatus, warnCount = 0, alsoDownload = false }) {
+      return new Promise(resolve => {
+        if (certReportStatusResolver) certReportStatusResolver("cancel");
+        certReportStatusResolver = resolve;
+        const modal = document.getElementById("certReportStatusConfirmModal");
+        const descEl = document.getElementById("certStatusConfirmDesc");
+        const curEl = document.getElementById("certStatusConfirmCurrentVal");
+        const warnEl = document.getElementById("certStatusConfirmWarn");
+        const curLabel = formatReportStatusLabel(currentStatus);
+        if (descEl) {
+          descEl.textContent = alsoDownload
+            ? "성적서 내용을 업무이력에 저장하고 Word(.docx) 파일을 내려받습니다. 아직 작성 중이라면 '선택안함 (기존 유지)'을 눌러주세요."
+            : "성적서 내용을 업무이력에 저장합니다. 아직 작성 중이라면 '선택안함 (기존 유지)'을 눌러주세요.";
+        }
+        if (curEl) curEl.textContent = curLabel;
+        if (warnEl) {
+          if (warnCount > 0) {
+            warnEl.textContent = `⚠ 아직 미입력(Min/Max 등) 또는 주의 항목이 ${warnCount}건 있습니다.`;
+            warnEl.classList.remove("hidden");
+          } else {
+            warnEl.classList.add("hidden");
+            warnEl.textContent = "";
+          }
+        }
+        modal?.classList.remove("hidden");
+      });
+    }
+    window.resolveCertReportStatusChoice = function (choice) {
+      document.getElementById("certReportStatusConfirmModal")?.classList.add("hidden");
+      const fn = certReportStatusResolver;
+      certReportStatusResolver = null;
+      if (fn) fn(choice || "cancel");
+    };
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && certReportStatusResolver) {
+        e.preventDefault();
+        window.resolveCertReportStatusChoice("cancel");
+      }
+    });
+
     window.saveCertificateToRecord = async function (alsoDownload = true) {
       const recId = document.getElementById("certRecordId").value;
       const idx = records.findIndex(x => x.id === recId);
@@ -11329,7 +11409,9 @@
       btn1.disabled = true; btn2.disabled = true;
 
       const certData = collectCertDataFromModal();
-      const evErrs = evaluateCertRows(certData.testRows, { dimTol: certData.dimTol, thkTol: certData.thkTol }).issues.filter(i => i.level === "err");
+      const evIssues = evaluateCertRows(certData.testRows, { dimTol: certData.dimTol, thkTol: certData.thkTol }).issues;
+      const evErrs = evIssues.filter(i => i.level === "err");
+      const evWarnCnt = evIssues.filter(i => i.level === "warn").length;
       const coatErrs = (certCoatingGraphs.length > 0 && typeof runCoatingGraphDoubleCheck === "function")
         ? runCoatingGraphDoubleCheck(certCoatingGraphs, records[idx]).filter(f => f.level === "err").map(f => ({ label: `코팅검수·${f.field}`, msg: f.note }))
         : [];
@@ -11338,7 +11420,6 @@
         const ok = confirm(`아래 ${allSaveErrs.length}건의 오류가 감지되었습니다. 그래도 저장할까요?\n\n` + allSaveErrs.map(e => `- [${e.label}] ${e.msg}`).join("\n"));
         if (!ok) { btn1.disabled = false; btn2.disabled = false; return; }
       }
-      const autoReportDone = document.getElementById("cAutoMarkReportDone").checked;
       const cur = records[idx];
       const actor = resolveActorName(cur.worker);
       try {
@@ -11347,27 +11428,47 @@
           const snap = await getDoc(doc(db, "zenops_quality_records", recId));
           if (snap.exists()) base = snap.data();
         }
+        const prevReportStatus = base.reportStatus ?? "";
+        let markReportDone = false;
+        if (prevReportStatus !== "성적서 완료") {
+          const choice = await askCertReportStatusChoice({
+            currentStatus: prevReportStatus,
+            warnCount: evWarnCnt,
+            alsoDownload
+          });
+          if (choice === "cancel") return;
+          markReportDone = (choice === "done");
+        }
+        const nextReportStatus = markReportDone ? "성적서 완료" : prevReportStatus;
         const hadCert = Boolean(base.certificateData);
         const updated = {
           ...base,
           certificateData: certData,
-          reportStatus: autoReportDone ? "성적서 완료" : (base.reportStatus || "성적서 완료"),
+          reportStatus: nextReportStatus,
           updatedAt: Date.now(),
           updatedBy: actor,
           version: (base.version || 0) + 1
         };
-        if (updated.reportStatus !== base.reportStatus) markDocTouched(base, updated, "reportStatus");
-        const stageCh = updated.reportStatus !== base.reportStatus ? applyStageTo(updated, nextStageAfterField(updated, "reportStatus")) : [];
-        records[idx] = updated;
+        const statusChanged = nextReportStatus !== prevReportStatus;
+        if (statusChanged) markDocTouched(base, updated, "reportStatus");
+        const stageCh = statusChanged ? applyStageTo(updated, nextStageAfterField(updated, "reportStatus")) : [];
+        const logChanges = statusChanged
+          ? [{ field: "reportStatus", label: "성적서", before: formatReportStatusLabel(prevReportStatus), after: nextReportStatus }, ...stageCh]
+          : [];
+        const latestIdx = records.findIndex(x => x.id === recId);
+        if (latestIdx >= 0) records[latestIdx] = updated;
         if (db) await setDoc(doc(db, "zenops_quality_records", recId), updated);
         else localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        const statusNote = statusChanged
+          ? ` · 성적서 완료 처리`
+          : (prevReportStatus !== "성적서 완료" ? ` · 상태 유지(${formatReportStatusLabel(prevReportStatus)})` : "");
         await writeActivityLog({
           action: "CERT",
-          actionLabel: hadCert ? "성적서 수정" : "성적서 발행",
+          actionLabel: hadCert ? "성적서 수정" : (nextReportStatus === "성적서 완료" ? "성적서 발행" : "성적서 임시저장"),
           actor,
           record: updated,
-          summary: `성적서 번호: ${certData.certNo || "-"}${stageCh.length ? ` · 단계: ${stageCh[0].before} → ${stageCh[0].after}` : ""}`,
-          changes: stageCh
+          summary: `성적서 번호: ${certData.certNo || "-"}${statusNote}${stageCh.length ? ` · 단계: ${stageCh[0].before} → ${stageCh[0].after}` : ""}`,
+          changes: logChanges
         });
         renderAll();
 
@@ -11380,7 +11481,10 @@
           await openDetailModal(recId);
         }
         const certStageMsg = stageCh.length ? ` · 단계: ${stageCh[0].before} → ${stageCh[0].after}` : "";
-        showToast((alsoDownload ? "성적서가 업무이력에 저장되고 Word(.docx) 파일이 다운로드되었습니다." : "성적서가 업무이력에 저장되었습니다.") + certStageMsg);
+        const toastStatusMsg = statusChanged
+          ? " ('성적서 완료'로 변경)"
+          : (prevReportStatus !== "성적서 완료" ? ` (성적서 유무: 기존 유지)` : "");
+        showToast((alsoDownload ? "성적서가 저장되고 Word(.docx) 파일이 다운로드되었습니다." : "성적서가 업무이력에 저장되었습니다.") + toastStatusMsg + certStageMsg);
       } catch (err) {
         alert("성적서 저장/생성 오류: " + err.message);
       } finally {
@@ -11688,7 +11792,7 @@
       return `<div class="bg-slate-50 p-3 rounded-[3px] border border-slate-200 space-y-2.5 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-1.5">
-            <span class="font-bold text-slate-800">저장된 성적서</span>
+            <span class="font-bold text-slate-800">저장된 성적서</span>${r.reportStatus !== "성적서 완료" ? `<span class="text-[10px] font-bold px-1.5 py-0.2 rounded-[2px] bg-amber-100 text-amber-800 border border-amber-200">작성 중</span>` : ""}
             <span class="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded-[2px] bg-white border border-slate-300 text-[#1f5a92]">${esc(c.certNo || "-")}</span>
           </div>
           ${savedDateStr ? `<span class="text-[11px] text-slate-400">저장 ${esc(savedDateStr)}</span>` : ""}
