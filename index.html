@@ -408,7 +408,7 @@
         <div class="flex items-baseline gap-2 min-w-0">
           <span class="font-extrabold tracking-wide text-[15px] sm:text-base leading-none whitespace-nowrap">ZENOPS</span>
           <span class="hidden sm:inline text-xs text-white/85 font-medium whitespace-nowrap">품질팀</span>
-          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v55</span>
+          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v57</span>
         </div>
         <div class="flex lg:hidden items-center gap-1.5 shrink-0">
           <button onclick="lockScreenNow()" id="headerLockBtnMobile" class="hidden items-center justify-center px-2 py-1 rounded-[3px] border border-white/30 bg-white/10 hover:bg-white/20 text-xs text-white transition shrink-0" title="화면 잠금">🔒</button>
@@ -1212,6 +1212,11 @@
           <span class="text-[11px] font-normal text-indigo-700 shrink-0">저장 시 원본 목록 아래로 자동 연결됩니다</span>
         </div>
 
+        <div id="duplicateBanner" class="hidden bg-sky-50 border border-sky-200 rounded-xl px-3.5 py-2.5 text-xs text-[#1f5a92] font-bold flex flex-wrap items-center justify-between gap-2">
+          <span id="duplicateBannerText">📋 기존 업무 내용을 복제하여 새 이력으로 등록합니다.</span>
+          <span class="text-[11px] font-normal text-slate-600 shrink-0">원본 상태·내용 그대로 새 건으로 저장 · 첨부파일/성적서 저장본 제외</span>
+        </div>
+
         <div id="orderScanBox" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="min-w-0">
@@ -1538,6 +1543,7 @@
         <button onclick="openDeleteConfirm()" class="px-2.5 py-1.5 rounded-[3px] text-xs font-medium text-slate-500 hover:text-[#b42313] hover:bg-rose-50 transition">이력 삭제</button>
         <div class="flex flex-wrap items-center gap-1.5">
           <button id="detailReworkBtn" onclick="triggerReworkFromDetail()" class="dense-btn-outline text-xs py-1.5 px-3">+ 추가등록</button>
+          <button id="detailDuplicateBtn" onclick="triggerDuplicateFromDetail()" title="이 업무의 내용을 복사해 새 업무로 등록합니다" class="dense-btn-outline text-xs py-1.5 px-3">복제</button>
           <button id="detailSaveFolderBtn" onclick="saveAllRecordAssetsToPcFolder()" title="기준폴더 > 오늘날짜 > 관리번호_고객사 폴더에 사진·성적서·첨부파일 일괄 저장" class="hidden md:inline-flex dense-btn-outline text-xs py-1.5 px-3">PC 폴더 저장</button>
           <button id="detailDocxCheckBtn" onclick="openCertModalWithDocxCheck()" title="별도 작성한 Word(.docx) 성적서 파일을 올려 웹 업무정보·공차·오타를 자동 검수합니다" class="dense-btn-outline text-xs py-1.5 px-3">워드 검수</button>
           <button id="detailCertBtn" onclick="openCertModalFromDetail()" class="dense-btn-outline text-xs py-1.5 px-3">성적서 발행</button>
@@ -1605,7 +1611,7 @@
             <div class="sm:col-span-2">
               <div class="flex items-center justify-between gap-2 mb-1">
                 <label class="block text-[11px] font-bold text-slate-700"><span class="inline-block px-1 py-0.2 rounded bg-slate-200 text-slate-700 mr-1 font-mono text-[10px]">2</span>Description <span class="font-normal text-slate-400">(제품명 / 품명)</span></label>
-                <button type="button" onclick="applyCertSizeFromDescription()" title="제품명에 적힌 외경·가로·세로·두께(예: 40mmØ x 3mmThk)를 아래 Test Result 표에 자동 입력합니다" class="text-[10.5px] font-bold text-[#1f5a92] hover:underline shrink-0">표에 사이즈 채우기</button>
+                <button type="button" onclick="applyCertSizeFromDescription()" title="제품명 및 업무 등록 정보(특이사항·상세내용)에 적힌 사이즈·공차·광학 스펙을 아래 Test Result 표에 반영합니다" class="text-[10.5px] font-bold text-[#1f5a92] hover:underline shrink-0">표에 사이즈·스펙 채우기</button>
               </div>
               <textarea id="cDescription" rows="2" placeholder="예: 40mmØ x 3mmThk, UVFS, λ1064~1070nm Window glass with guide" class="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-sm leading-snug focus:ring-2 focus:ring-purple-700 focus:outline-none"></textarea>
             </div>
@@ -2192,7 +2198,7 @@
     let calendarEventsLoaded = false, recordsLoaded = false, lastCalendarFetchAt = 0, isFetchingCalendar = false, isSyncingCalendarDue = false, pendingCalendarDueSync = false;
     let activeCalendarLink = null;
     let calDisplayMode = "MONTH", calViewYear = _initKst.y, calViewMonth = _initKst.m0, calSelectedDate = _initKst.ymd;
-    let expandedReworkParents = new Set(), activeParentIdForRework = "", statsBreakdownMode = "TITLE";
+    let expandedReworkParents = new Set(), activeParentIdForRework = "", activeDuplicateSourceWorkNo = "", statsBreakdownMode = "TITLE";
     let selectedReportFilters = new Set(), selectedCoatingFilters = new Set(), selectedPackingFilters = new Set(), detailFiltersOpen = false;
     const SORT_CFG_KEY = "zenops_qc_sort_cfg", PAGE_SIZE_CFG_KEY = "zenops_qc_page_size";
     let listCurrentPage = 1;
@@ -4493,6 +4499,100 @@
       setTimeout(() => openReworkModal(rootId), 60);
     };
 
+    window.openDuplicateModal = async function (recordId) {
+      const src = records.find(r => r.id === recordId);
+      if (!src) return;
+      await openFormModal(null);
+      activeParentIdForRework = "";
+      activeDuplicateSourceWorkNo = src.workNo || src.lotNo || "";
+
+      // 원본의 진행단계·완료일·서류/포장/사진·재고이관·판정/결과·이슈 상태를 그대로 복사
+      const repVal = (!src.reportStatus || src.reportStatus === "해당없음") ? "" : src.reportStatus;
+      const coatVal = (!src.coatingDataStatus || src.coatingDataStatus === "해당없음") ? "" : src.coatingDataStatus;
+      const packVal = src.packingStatus || "";
+      const photoVal = src.photoUpdateStatus || "";
+      const copiedStatus = normalizeStatus(src.status);
+      const copiedWorkDate = src.workDate || getTodayKst();
+      const copiedCompletedDate = src.completedDate || "";
+      const recHasIssue = hasIssueHistory(src);
+
+      // 초기 세팅 중 제목별 기본값/자동단계가 복사한 상태를 덮어쓰지 않도록 보호
+      formPresetOn = false;
+      formDocTouched = new Set(DOC_FIELD_IDS);
+      formStageMode = "manual";
+
+      document.getElementById("formModalTitle").textContent = "기존 업무 복제 등록";
+      const dupBanner = document.getElementById("duplicateBanner");
+      const dupText = document.getElementById("duplicateBannerText");
+      if (dupBanner) dupBanner.classList.remove("hidden");
+      if (dupText) {
+        const srcLabel = [src.lotNo, src.client, src.title].filter(Boolean).join(" · ") || src.workNo;
+        dupText.textContent = `📋 [${srcLabel}] 상태 그대로 복제 — 필요 시 수정 후 저장하세요.`;
+      }
+
+      document.getElementById("fWorkDate").value = copiedWorkDate;
+      document.getElementById("fSalesDueDate").value = src.salesDueDate || "";
+      const compEl = document.getElementById("fCompletedDate");
+      compEl.value = copiedCompletedDate;
+      delete compEl.dataset.auto;
+      if (src.completedDateAuto && copiedCompletedDate) compEl.dataset.auto = copiedCompletedDate;
+      document.getElementById("fStatus").value = copiedStatus;
+
+      document.getElementById("fHadIssue").checked = recHasIssue;
+      document.getElementById("fIssueDate").value = src.issueDate || (recHasIssue ? (src.workDate || "") : "");
+      document.getElementById("fIssueReason").value = src.issueReason || "";
+
+      document.getElementById("fCategory").value = normalizeCategory(src.category) || "입고/출고/공정검사";
+      document.getElementById("fWorker").value = src.worker || "";
+      document.getElementById("fTitle").value = src.title || "";
+      document.getElementById("fLotNo").value = src.lotNo || "";
+      document.getElementById("fClient").value = src.client || "";
+      document.getElementById("fVendor").value = src.vendor || "";
+      document.getElementById("fProductName").value = src.productName || "";
+      document.getElementById("fPartNo").value = src.partNo || "";
+
+      document.getElementById("fQtyWork").value = getEffectiveWorkQty(src);
+      document.getElementById("fQtyDelivered").value = src.qtyDelivered ?? "";
+      document.getElementById("fQtyStock").value = src.qtyStock ?? "";
+      document.getElementById("fQtyDefect").value = src.qtyDefect ?? "";
+      document.getElementById("fStockTransferred").checked = Boolean(src.stockTransferred);
+
+      const subs = Array.isArray(src.subItems) ? src.subItems.map(s => ({ ...s })) : [];
+      buildSubItemsRows(subs);
+      toggleSubItemsSection(subs.length > 0);
+
+      document.getElementById("fDescription").value = src.description || "";
+      document.getElementById("fRemarks").value = src.remarks || "";
+      document.getElementById("fJudgment").value = src.judgment || "해당없음";
+      document.getElementById("fResult").value = src.result || "";
+      document.getElementById("fPacker").value = src.packer || "";
+      document.getElementById("fPackingNote").value = src.packingNote || "";
+
+      setDocFieldValue("fReportStatus", repVal);
+      setDocFieldValue("fCoatingDataStatus", coatVal);
+      setDocFieldValue("fPackingStatus", packVal);
+      setDocFieldValue("fPhotoUpdateStatus", photoVal);
+
+      formPrevWorker = (src.worker || "").trim();
+      checkDuplicateLotNoLive();
+      syncIssueBoxUI();
+      syncWorkerPlannedBtn();
+      syncTitleQuickButtons();
+      // 이후 사용자가 서류/포장 버튼을 직접 바꿀 때만 단계가 연동되도록 edit 모드로 복원
+      formStageMode = "edit";
+      renderFormStagePreview();
+      updateLiveDefectPreview();
+      renderAttachmentsPreview();
+      showToast("업무를 현재 상태 그대로 복제했습니다. 확인 후 저장하세요.");
+    };
+
+    window.triggerDuplicateFromDetail = function () {
+      const id = selectedRecordId;
+      if (!id) return;
+      requestCloseModal("detailModal");
+      setTimeout(() => openDuplicateModal(id), 60);
+    };
+
     function normalizeCategory(cat) {
       return cat === "Zygo 측정 및 분석" ? "측정 및 분석건" : (cat || "");
     }
@@ -5189,7 +5289,7 @@
           if (pCnt > 0) attParts.push(`<div>사진 ${pCnt}</div>`);
           if ((r.files?.length || 0) > 0) attParts.push(`<div>파일 ${r.files.length}</div>`);
           const attHtml = attParts.length > 0 ? attParts.join("") : `<span class="text-slate-400">-</span>`;
-          return `${grpHdrRow}<tr onclick="openDetailModal('${r.id}')" class="dense-row ${zebraCls}${isPlannedRow ? " is-planned-row" : ""} cursor-pointer"><td><div class="font-bold text-slate-900 font-mono text-[11px]">${esc(r.workDate)}</div>${dueLineHtml ? `<div class="mt-0.5">${dueLineHtml}</div>` : ""}${r.completedDate ? `<div class="text-[10px] font-semibold text-emerald-700 mt-0.5">완료 ${esc(r.completedDate.slice(5))}</div>` : `<div class="text-[10px] font-mono text-slate-400 truncate mt-0.5">${esc(r.workNo)}</div>`}</td><td class="break-words">${r.lotNo || orgLine ? `<div class="font-bold text-[#1f5a92] leading-snug">${esc(r.lotNo || "-")}</div><div class="text-slate-600 text-[11px] mt-0.5 truncate" title="${esc(orgLine)}">${esc(orgLine || "-")}</div>` : `<span class="text-slate-400">-</span>`}</td><td>${r.productName || r.partNo ? `<div class="font-semibold text-slate-800 truncate" title="${esc(r.productName || "")}">${esc(r.productName || "-")}</div><div class="text-slate-500 text-[11px] truncate mt-0.5" title="${esc(r.partNo || "")}">${esc(r.partNo || "-")}</div>` : `<span class="text-slate-400">-</span>`}</td><td><span class="text-[11px] font-medium text-slate-700 leading-tight break-words">${esc(normalizeCategory(r.category))}</span></td><td><div class="font-bold text-slate-900 truncate" title="${esc(r.title)}">${esc(r.title)}</div><div class="text-[11px] text-slate-600 truncate mt-0.5" title="${esc(sub)}">${esc(sub)}</div>${actionBtns}</td><td>${renderDocAndPackingBadges(r, "grid", true)}${r.packingNote ? `<div class="doc-note-line truncate" title="${esc(r.packingNote)}">${esc(r.packingNote)}</div>` : ""}</td><td style="text-align:center">${renderPhotoUpdateMark(r, true)}</td><td><div class="text-[11px] truncate ${r.worker === "작업예정" ? "text-slate-500 font-medium" : "text-slate-800 font-bold"}">${r.worker === "작업예정" ? "작업예정" : `검사: ${esc(r.worker)}`}</div>${r.packer ? `<div class="text-slate-600 text-[11px] truncate mt-0.5">포장: ${esc(r.packer)}</div>` : ""}</td><td style="text-align:center" class="text-[10.5px] text-slate-600">${attHtml}</td><td style="text-align:center"><div class="flex flex-col items-center gap-0.5">${statusBadgeWithIssue(r, true)}${renderStockTransferBtn(r)}</div></td></tr>${subRowsHtml}`;
+          return `${grpHdrRow}<tr onclick="openDetailModal('${r.id}')" class="dense-row ${zebraCls}${isPlannedRow ? " is-planned-row" : ""} cursor-pointer"><td><div class="font-bold text-slate-900 font-mono text-[11px]">${esc(r.workDate)}</div>${dueLineHtml ? `<div class="mt-0.5">${dueLineHtml}</div>` : ""}${r.completedDate ? `<div class="text-[10px] font-semibold text-emerald-700 mt-0.5">완료 ${esc(r.completedDate.slice(5))}</div>` : `<div class="text-[10px] font-mono text-slate-400 truncate mt-0.5">${esc(r.workNo)}</div>`}</td><td class="break-words">${r.lotNo || orgLine ? `<div class="font-bold text-[#1f5a92] leading-snug">${esc(r.lotNo || "-")}</div><div class="text-slate-600 text-[11px] mt-0.5 truncate" title="${esc(orgLine)}">${esc(orgLine || "-")}</div>` : `<span class="text-slate-400">-</span>`}</td><td>${r.productName || r.partNo ? `<div class="font-semibold text-slate-800 truncate" title="${esc(r.productName || "")}">${esc(r.productName || "-")}</div><div class="text-slate-500 text-[11px] truncate mt-0.5" title="${esc(r.partNo || "")}">${esc(r.partNo || "-")}</div>` : `<span class="text-slate-400">-</span>`}</td><td><span class="text-[11px] font-medium text-slate-700 leading-tight break-words">${esc(normalizeCategory(r.category))}</span></td><td><div class="font-bold text-slate-900 truncate" title="${esc(r.title)}">${esc(r.title)}</div><div class="text-[11px] text-slate-600 truncate mt-0.5" title="${esc(sub)}">${esc(sub)}</div>${actionBtns}</td><td>${renderDocAndPackingBadges(r, "grid", true)}${r.packingNote ? `<div class="doc-note-line truncate" title="${esc(r.packingNote)}">${esc(r.packingNote)}</div>` : ""}</td><td style="text-align:center">${renderPhotoUpdateMark(r, true)}</td><td><div class="text-[11px] truncate ${r.worker === "작업예정" ? "text-slate-500 font-medium" : "text-slate-800 font-bold"}">${r.worker === "작업예정" ? "작업예정" : `검사: ${esc(r.worker)}`}</div>${r.packer ? `<div class="text-slate-600 text-[11px] truncate mt-0.5">포장: ${esc(r.packer)}</div>` : ""}</td><td style="text-align:center" class="text-[10.5px] text-slate-600">${attHtml}</td><td style="text-align:center"><div class="flex flex-col items-center gap-0.5">${statusBadgeWithIssue(r, true)}${renderStockTransferBtn(r)}<button type="button" onclick="event.stopPropagation(); openDuplicateModal('${r.id}')" title="이 업무 내용을 복사해 새 업무로 복제 등록" class="mt-0.5 inline-flex items-center justify-center px-1.5 py-0.2 rounded-[2px] text-[10px] font-semibold text-slate-500 bg-white border border-slate-200 hover:text-[#1f5a92] hover:border-[#1f5a92] hover:bg-[#edf4fb] transition whitespace-nowrap">복제</button></div></td></tr>${subRowsHtml}`;
         }).join("");
 
         let lastMobGroup = null;
@@ -5223,7 +5323,7 @@
             mGrpHdr = `<div class="px-3 py-1.5 rounded-lg border text-[11px] font-extrabold ${gm.rowCls}">${gm.label} <span class="font-mono opacity-80">(${filteredGroupTotals[mDueInfo.key] || 0}건)</span></div>`;
           }
           const mDueBadge = renderSalesDueBadge(r, false);
-          return `${mGrpHdr}<div onclick="openDetailModal('${r.id}')" class="${normalizeStatus(r.status) === "작업예정" ? "is-planned-row " : ""}bg-white p-3 rounded-[3px] border border-[#cbd5e1] active:bg-slate-50 space-y-1.5"><div class="flex items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-1 min-w-0"><span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 truncate">${esc(normalizeCategory(r.category))}</span>${mDueBadge}</div><div class="flex items-center gap-1.5 shrink-0">${statusBadgeWithIssue(r, true)}${toNum(r.qtyStock) > 0 ? `<button type="button" onclick="event.stopPropagation(); toggleStockTransfer('${r.id}')" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-extrabold border ${r.stockTransferred ? "bg-sky-100 text-sky-800 border-sky-300" : "bg-amber-50 text-amber-800 border-amber-300"}">${r.stockTransferred ? "☑ 이관완료" : "☐ 재고이관"}</button>` : ""}</div></div><div class="font-bold text-slate-900 text-sm leading-snug break-words">${esc(r.title)}</div>${hasTr ? `<div class="text-xs bg-slate-50 px-2.5 py-2 rounded-lg border border-slate-200/80 space-y-1">${(r.lotNo || r.client || r.vendor) ? `<div class="flex flex-wrap items-center justify-between gap-1">${r.lotNo ? `<span class="font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200/80">관리번호: ${esc(r.lotNo)}</span>` : `<span></span>`}<div class="flex flex-wrap items-center gap-1">${r.client ? `<span class="font-bold text-slate-700">${esc(r.client)}</span>` : ""}${r.vendor ? `<span class="font-bold text-purple-800 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200">외주: ${esc(r.vendor)}</span>` : ""}</div></div>` : ""}${(r.productName || r.partNo) ? `<div class="text-slate-600 break-words leading-relaxed">${r.productName ? `<span>품명: <strong class="text-slate-800">${esc(r.productName)}</strong></span>` : ""}${(r.productName && r.partNo) ? ` · ` : ""}${r.partNo ? `<span>품번: <strong class="text-slate-800">${esc(r.partNo)}</strong></span>` : ""}</div>` : ""}</div>` : ""}${ql ? `<div class="text-xs font-bold text-purple-900 bg-purple-50 px-2.5 py-1 rounded-lg border border-purple-200/70">📦 ${esc(ql)}</div>` : ""}${mActionBtns}${mSubList}<div>${renderDocAndPackingBadges(r, "grid", true)}</div>${r.packingNote ? `<div class="text-xs text-teal-900 bg-teal-50/80 px-2.5 py-1.5 rounded-lg border border-teal-200/80 break-all whitespace-pre-line">📦 포장비고: ${esc(r.packingNote)}</div>` : ""}${(r.result || r.description) ? `<p class="text-xs text-slate-500 line-clamp-2 break-all">${esc(r.result || r.description)}</p>` : ""}<div class="flex items-center justify-between text-[11px] text-slate-400 pt-1.5 border-t border-slate-100"><span>작업: ${esc(r.workDate)}${r.completedDate ? ` · <strong class="text-emerald-700">완료: ${esc(r.completedDate)}</strong>` : ""} · ${r.worker === "작업예정" ? `<strong class="text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">🗓️ 작업예정</strong>` : `검사: <strong class="text-slate-700">${esc(r.worker)}</strong>`}${r.packer ? ` · 포장: <strong class="text-teal-700">${esc(r.packer)}</strong>` : ""}</span><span>${pCnt > 0 ? `📷 ${pCnt} ` : ""}${(r.files?.length || 0) > 0 ? `📎 ${r.files.length}` : ""}</span></div></div>`;
+          return `${mGrpHdr}<div onclick="openDetailModal('${r.id}')" class="${normalizeStatus(r.status) === "작업예정" ? "is-planned-row " : ""}bg-white p-3 rounded-[3px] border border-[#cbd5e1] active:bg-slate-50 space-y-1.5"><div class="flex items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-1 min-w-0"><span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 truncate">${esc(normalizeCategory(r.category))}</span>${mDueBadge}</div><div class="flex items-center gap-1.5 shrink-0">${statusBadgeWithIssue(r, true)}${toNum(r.qtyStock) > 0 ? `<button type="button" onclick="event.stopPropagation(); toggleStockTransfer('${r.id}')" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-extrabold border ${r.stockTransferred ? "bg-sky-100 text-sky-800 border-sky-300" : "bg-amber-50 text-amber-800 border-amber-300"}">${r.stockTransferred ? "☑ 이관완료" : "☐ 재고이관"}</button>` : ""}</div></div><div class="font-bold text-slate-900 text-sm leading-snug break-words">${esc(r.title)}</div>${hasTr ? `<div class="text-xs bg-slate-50 px-2.5 py-2 rounded-lg border border-slate-200/80 space-y-1">${(r.lotNo || r.client || r.vendor) ? `<div class="flex flex-wrap items-center justify-between gap-1">${r.lotNo ? `<span class="font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200/80">관리번호: ${esc(r.lotNo)}</span>` : `<span></span>`}<div class="flex flex-wrap items-center gap-1">${r.client ? `<span class="font-bold text-slate-700">${esc(r.client)}</span>` : ""}${r.vendor ? `<span class="font-bold text-purple-800 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200">외주: ${esc(r.vendor)}</span>` : ""}</div></div>` : ""}${(r.productName || r.partNo) ? `<div class="text-slate-600 break-words leading-relaxed">${r.productName ? `<span>품명: <strong class="text-slate-800">${esc(r.productName)}</strong></span>` : ""}${(r.productName && r.partNo) ? ` · ` : ""}${r.partNo ? `<span>품번: <strong class="text-slate-800">${esc(r.partNo)}</strong></span>` : ""}</div>` : ""}</div>` : ""}${ql ? `<div class="text-xs font-bold text-purple-900 bg-purple-50 px-2.5 py-1 rounded-lg border border-purple-200/70">📦 ${esc(ql)}</div>` : ""}${mActionBtns}${mSubList}<div>${renderDocAndPackingBadges(r, "grid", true)}</div>${r.packingNote ? `<div class="text-xs text-teal-900 bg-teal-50/80 px-2.5 py-1.5 rounded-lg border border-teal-200/80 break-all whitespace-pre-line">📦 포장비고: ${esc(r.packingNote)}</div>` : ""}${(r.result || r.description) ? `<p class="text-xs text-slate-500 line-clamp-2 break-all">${esc(r.result || r.description)}</p>` : ""}<div class="flex items-center justify-between text-[11px] text-slate-400 pt-1.5 border-t border-slate-100"><span>작업: ${esc(r.workDate)}${r.completedDate ? ` · <strong class="text-emerald-700">완료: ${esc(r.completedDate)}</strong>` : ""} · ${r.worker === "작업예정" ? `<strong class="text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">🗓️ 작업예정</strong>` : `검사: <strong class="text-slate-700">${esc(r.worker)}</strong>`}${r.packer ? ` · 포장: <strong class="text-teal-700">${esc(r.packer)}</strong>` : ""}</span><span class="inline-flex items-center gap-1.5 shrink-0">${pCnt > 0 ? `📷 ${pCnt} ` : ""}${(r.files?.length || 0) > 0 ? `📎 ${r.files.length}` : ""}<button type="button" onclick="event.stopPropagation(); openDuplicateModal('${r.id}')" class="px-2 py-0.5 rounded-[2px] text-[10.5px] font-semibold text-slate-600 bg-slate-50 border border-slate-200 active:bg-slate-200">복제</button></span></div></div>`;
         }).join("");
       }
       if (currentTab === "packing") renderPackingQueue();
@@ -6412,6 +6512,7 @@
       document.getElementById("recordForm").reset(); tempPhotos = []; tempDocs = [];
       tempPhotosChanged = false; tempDocsChanged = false;
       activeParentIdForRework = record ? (record.parentRecordId || "") : "";
+      activeDuplicateSourceWorkNo = "";
       activeCalendarLink = (record && (record.calendarEventId || record.calendarName))
         ? { id: record.calendarEventId || "", calendar: record.calendarName || "", date: record.calendarSyncedDueDate || "" }
         : null;
@@ -6428,6 +6529,7 @@
       editingBaseUpdatedAt = record ? (record.updatedAt || 0) : 0;
       document.getElementById("concurrentEditBanner")?.classList.add("hidden");
       document.getElementById("reworkBanner").classList.add("hidden");
+      document.getElementById("duplicateBanner")?.classList.add("hidden");
       syncOperatorUI();
       resetOrderScanUI(); resetCalendarPasteUI();
 
@@ -6687,15 +6789,22 @@
         }
         const changes = isEdit ? diffRecordFields(beforeForLog, payload) : [];
         const isRework = !isEdit && Boolean(payload.parentRecordId);
+        const isDuplicate = !isEdit && !isRework && Boolean(activeDuplicateSourceWorkNo);
+        const dupSrcRef = activeDuplicateSourceWorkNo;
         const action = isEdit ? "UPDATE" : (isRework ? "REWORK" : "CREATE");
-        const actionLabel = isEdit ? "수정" : (isRework ? "재입고 추가" : "신규 등록");
+        const actionLabel = isEdit ? "수정" : (isRework ? "재입고 추가" : (isDuplicate ? "복제 등록" : "신규 등록"));
         const summary = summaryPrefix + (isEdit
           ? (changes.length > 0 ? `${changes.length}개 항목 변경` : "내용 저장 (변경 항목 없음)")
-          : (isRework ? `추가등록 (${formatQtyInline(payload) || "수량 미입력"})` : `신규 등록 (${formatQtyInline(payload) || "수량 미입력"})`));
+          : (isRework
+            ? `추가등록 (${formatQtyInline(payload) || "수량 미입력"})`
+            : (isDuplicate
+              ? `[${dupSrcRef} 복제] 신규 등록 (${formatQtyInline(payload) || "수량 미입력"})`
+              : `신규 등록 (${formatQtyInline(payload) || "수량 미입력"})`)));
         await writeActivityLog({ action, actionLabel, actor: payload.updatedBy, record: payload, summary, changes });
 
         if (payload.parentRecordId) expandedReworkParents.add(payload.parentRecordId);
         activeParentIdForRework = "";
+        activeDuplicateSourceWorkNo = "";
         activeCalendarLink = null;
         editingBaseRecord = null;
         editingBaseUpdatedAt = 0;
@@ -7844,6 +7953,7 @@
         .replace(/\b\d+(?:\.\d+)?\s*°/g, " ")
         .replace(/\b\d+(?:\.\d+)?\s*m?J\s*\/\s*cm[²2]\b/gi, " ")
         .replace(/\bS\/D\s*\d+\s*[-/]\s*\d+\b/gi, " ")
+        .replace(/\b(?:EFL|BFL|FFL|FL|EP|CA|WD|NA)\s*[=:]?\s*\d+(?:\.\d+)?\s*(?:mm|%)?\b/gi, " ")
         .replace(/\b[fFRr]\s*=\s*\d+(?:\.\d+)?\s*(?:mm)?\b/g, " ")
         .replace(/\b[fFRr]\d+(?:\.\d+)?\s*(?:mm|cc|cx|cv)?\b/g, " ")
         .replace(/\bC\d+(?:\.\d+)?\b/g, " ")
@@ -7857,31 +7967,44 @@
       };
       const execRe = (pat, flags = "i") => new RegExp(pat, flags).exec(cleaned);
 
-      // A. 3D 사각: W x H x T (mm/Thk/T 중 최소 1개 포함)
+      // A1. 3D 사각: W x H x T (mm/Thk/T 중 최소 1개 포함)
       let m = execRe(String.raw`(?<![A-Za-z0-9.])(\d+(?:\.\d+)?)\s*(mm)?(${TOL})?\s*[x*]\s*(\d+(?:\.\d+)?)\s*(mm)?(${TOL})?\s*[x*]\s*(\d+(?:\.\d+)?)\s*(mm\s*(?:Thk|T)|mm|Thk|T)?\b(${TOL})?`);
       if (m && (m[2] || m[5] || m[8])) {
         const d1 = fmtSpec(m[1], m[3]), d2 = fmtSpec(m[4], m[6]), d3 = fmtSpec(m[7], m[9]);
         return { shape: "rect", dims: [d1, d2], thickness: d3, summary: `${d1} × ${d2} × ${d3} mm` };
       }
 
-      // B. 정사각: 25mm² x 3mmThk, 25□ x 3T, 25sq x 3mm
-      m = execRe(String.raw`(?<![A-Za-z0-9.])(\d+(?:\.\d+)?)\s*(?:mm\s*)?(?:²|□|sq\.?)(${TOL})?(?:\s*[x*]\s*(\d+(?:\.\d+)?)\s*(?:mm\s*(?:Thk|T)|mm|Thk|T)?\b(${TOL})?)?`);
+      // A2. 2D 사각 + 공백/쉼표 + 명시적 두께: 1200mm x 800mm 3mmThk, 40x30mm, 3.0mmThk
+      m = execRe(String.raw`(?<![A-Za-z0-9.])(\d+(?:\.\d+)?)\s*(mm)?(${TOL})?\s*[x*]\s*(\d+(?:\.\d+)?)\s*(mm)(${TOL})?(?:\s*,\s*|\s+)(\d+(?:\.\d+)?)\s*(?:mm\s*(?:Thk|T)|Thk|T)\b(${TOL})?`);
       if (m) {
-        const d1 = fmtSpec(m[1], m[2]), thk = m[3] ? fmtSpec(m[3], m[4]) : "";
+        const d1 = fmtSpec(m[1], m[3]), d2 = fmtSpec(m[4], m[6]), d3 = fmtSpec(m[7], m[8]);
+        return { shape: "rect", dims: [d1, d2], thickness: d3, summary: `${d1} × ${d2} × ${d3} mm` };
+      }
+
+      // B. 정사각: 25mm² x 3mmThk, 25□ x 3T, 25sq x 3mm
+      m = execRe(String.raw`(?<![A-Za-z0-9.])(\d+(?:\.\d+)?)\s*(?:mm\s*)?(?:²|□|sq\.?)(${TOL})?(?:\s*[x*]\s*(\d+(?:\.\d+)?)\s*(?:mm\s*(?:Thk|T)|mm|Thk|T)?\b(${TOL})?|(?:\s*,\s*|\s+)(\d+(?:\.\d+)?)\s*(?:mm\s*(?:Thk|T)|Thk|T)\b(${TOL})?)?`);
+      if (m) {
+        const d1 = fmtSpec(m[1], m[2]);
+        const tNum = m[3] || m[5], tTol = m[4] || m[6];
+        const thk = tNum ? fmtSpec(tNum, tTol) : "";
         return { shape: "square", dims: [d1, d1], thickness: thk, summary: `${d1} × ${d1}${thk ? ` × ${thk}` : ""} mm` };
       }
 
-      // C1. 원형 (뒤쪽 Ø): 3.5mmØ x 1.5mmThk, 12.0mmø x 3.0mmThk, 25.4mmØ
-      m = execRe(String.raw`(?<![A-Za-z0-9.])(\d+(?:\.\d+)?)\s*(?:mm\s*)?[ØøΦφ](${TOL})?(?:\s*[x*]\s*(\d+(?:\.\d+)?)\s*(?:mm\s*(?:Thk|T)|mm|Thk|T)?\b(${TOL})?)?`);
+      // C1. 원형 (뒤쪽 Ø): 3.5mmØ x 1.5mmThk, 365mmØ, 30.0mmThk, 25.4mmØ
+      m = execRe(String.raw`(?<![A-Za-z0-9.])(\d+(?:\.\d+)?)\s*(?:mm\s*)?[ØøΦφ](${TOL})?(?:\s*[x*]\s*(\d+(?:\.\d+)?)\s*(?:mm\s*(?:Thk|T)|mm|Thk|T)?\b(${TOL})?|(?:\s*,\s*|\s+)(\d+(?:\.\d+)?)\s*(?:mm\s*(?:Thk|T)|Thk|T)\b(${TOL})?)?`);
       if (m) {
-        const d1 = fmtSpec(m[1], m[2]), thk = m[3] ? fmtSpec(m[3], m[4]) : "";
+        const d1 = fmtSpec(m[1], m[2]);
+        const tNum = m[3] || m[5], tTol = m[4] || m[6];
+        const thk = tNum ? fmtSpec(tNum, tTol) : "";
         return { shape: "round", dims: [d1], thickness: thk, summary: `Ø${d1}${thk ? ` × ${thk}` : ""} mm` };
       }
 
-      // C2. 원형 (앞쪽 Ø): Ø25.4 x 6.35mm, Φ50.8mm x 9.5T, dia 25.4 x 6
-      m = execRe(String.raw`(?:[ØøΦφ]|\bdia\.?\s*)\s*(\d+(?:\.\d+)?)\s*(?:mm)?(${TOL})?(?:\s*[x*]\s*(\d+(?:\.\d+)?)\s*(?:mm\s*(?:Thk|T)|mm|Thk|T)?\b(${TOL})?)?`);
+      // C2. 원형 (앞쪽 Ø): Ø25.4 x 6.35mm, Ø38.0mm, 3.0mmThk, Φ50.8mm x 9.5T
+      m = execRe(String.raw`(?:[ØøΦφ]|\bdia\.?\s*)\s*(\d+(?:\.\d+)?)\s*(?:mm)?(${TOL})?(?:\s*[x*]\s*(\d+(?:\.\d+)?)\s*(?:mm\s*(?:Thk|T)|mm|Thk|T)?\b(${TOL})?|(?:\s*,\s*|\s+)(\d+(?:\.\d+)?)\s*(?:mm\s*(?:Thk|T)|Thk|T)\b(${TOL})?)?`);
       if (m) {
-        const d1 = fmtSpec(m[1], m[2]), thk = m[3] ? fmtSpec(m[3], m[4]) : "";
+        const d1 = fmtSpec(m[1], m[2]);
+        const tNum = m[3] || m[5], tTol = m[4] || m[6];
+        const thk = tNum ? fmtSpec(tNum, tTol) : "";
         return { shape: "round", dims: [d1], thickness: thk, summary: `Ø${d1}${thk ? ` × ${thk}` : ""} mm` };
       }
 
@@ -7892,7 +8015,7 @@
         return { shape: "single", dims: [d1], thickness: thk, summary: `${d1} × ${thk} mm` };
       }
 
-      // E. 2항 사각 (mm, 두께 없음): 10mm x 20mm, 10 x 20mm
+      // E. 2항 사각 (mm, 두께 없음): 10mm x 20mm, 145x145mm
       m = execRe(String.raw`(?<![A-Za-z0-9.])(\d+(?:\.\d+)?)\s*(?:mm)?(${TOL})?\s*[x*]\s*(\d+(?:\.\d+)?)\s*mm\b(${TOL})?`);
       if (m) {
         const d1 = fmtSpec(m[1], m[2]), d2 = fmtSpec(m[3], m[4]);
@@ -7916,66 +8039,327 @@
       return null;
     }
 
-    function buildDefaultCertTestRowsWithSize(descRaw) {
-      const parsed = parseProductSizeForCert(descRaw);
+    function cleanMmSpecValue(raw) {
+      return String(raw || "")
+        .replace(/\+\-(?=\s*\d)/g, "±")
+        .replace(/\s*mm\s*(?:Thk|T|Ø|ø|Φ|φ)?\b/gi, "")
+        .replace(/[ØøΦφ]/g, "")
+        .replace(/\s*Thk\.?\b/gi, "")
+        .replace(/\s+/g, " ")
+        .replace(/\(\s+/g, "(")
+        .replace(/\s+\)/g, ")")
+        .trim();
+    }
+
+    function extractRecordSpecsForCert(rec, overrideDesc = "") {
+      const descText = String(overrideDesc || rec?.productName || "").trim();
+      const noteBlocks = [rec?.remarks || "", rec?.description || ""].filter(s => String(s).trim());
+      const noteText = noteBlocks.join("\n");
+      const lines = noteText
+        .replace(/\r/g, "")
+        .split(/\n+/)
+        .map(l => l.replace(/^\s*(?:[-•*·▪]+|\d+[.)])\s*/, "").trim())
+        .filter(Boolean);
+
+      const out = {
+        dims: [],
+        thickness: "",
+        surfaceQuality: "",
+        surfaceAccuracy: "",
+        radius: "",
+        chamfer: "",
+        clearAperture: "",
+        coatings: [],
+        isRound: false,
+        hasTolInDim: false,
+        hasTolInThk: false
+      };
+      const hasTol = s => /(?:±|\+\/-|\+-|\+\s*\d+(?:\.\d+)?\s*\/\s*-)/.test(String(s || ""));
+      const addCoating = s => {
+        const v = String(s || "").trim();
+        if (v && !out.coatings.some(c => c.toLowerCase() === v.toLowerCase())) out.coatings.push(v);
+      };
+
+      let ctVal = "", etVal = "";
+      const radiusParts = [];
+
+      for (const line of lines) {
+        // [캘린더 일정: ...] 헤더 줄은 스킵
+        if (/^\[캘린더\s*일정/.test(line)) continue;
+        // 1) Dimension / Outer Diameter
+        let m = line.match(/^(?:Dimension|Dimensions|Outer\s*Diameter|Diameter|Dia\.?|O\.?D\.?|Size|외경|치수|규격|크기)\s*[:：]\s*(.+)$/i);
+        if (m && out.dims.length === 0) {
+          const val = m[1].trim();
+          const parsedDim = parseProductSizeForCert(val);
+          if (parsedDim && parsedDim.dims.length > 0) {
+            out.dims = parsedDim.dims;
+            if (parsedDim.shape === "round") out.isRound = true;
+            if (parsedDim.thickness && !ctVal) ctVal = parsedDim.thickness;
+          } else {
+            const parts = val.split(/\s*[x×✕*]\s*/).map(cleanMmSpecValue).filter(Boolean);
+            if (parts.length > 0 && parts.length <= 2 && /\d/.test(parts[0])) out.dims = parts;
+          }
+          continue;
+        }
+        // 2) Thickness (Center thickness / CT 우선)
+        m = line.match(/^(?:Center\s*Thickness|C\.?T\.?|Thickness|Thk\.?|중심\s*두께|두께)\s*[:：]\s*(.+)$/i);
+        if (m) {
+          const v = cleanMmSpecValue(m[1]);
+          if (/\d/.test(v) && (!ctVal || (/center|c\.?t|중심/i.test(line) && !hasTol(ctVal)) || (hasTol(v) && !hasTol(ctVal)))) {
+            ctVal = v;
+          }
+          continue;
+        }
+        m = line.match(/^(?:Edge\s*Thickness|E\.?T\.?|엣지\s*두께)\s*[:：]\s*(.+)$/i);
+        if (m && !etVal) {
+          const v = cleanMmSpecValue(m[1]);
+          if (/\d/.test(v)) etVal = v;
+          continue;
+        }
+        // 3) Surface quality (S/D)
+        m = line.match(/^(?:Surface\s*Quality|S\s*\/\s*D|Scratch[\s-]*Dig|표면\s*품질|표면\s*조도)\s*[:：]\s*(.+)$/i);
+        if (m && !out.surfaceQuality) {
+          const v = m[1].replace(/^(?:S\s*\/\s*D|Scratch[\s-]*Dig)\s*[:=]?\s*/i, "").trim();
+          if (v && !/^tbd$/i.test(v)) out.surfaceQuality = v;
+          continue;
+        }
+        // 4) Surface accuracy / figure / flatness / irregularity
+        m = line.match(/^(?:Surface\s*Accuracy|Surface\s*Figure|Flatness|Irregularity(?:\s*P-?V)?|Wavefront|평탄도|면정도|표면\s*정밀도|면\s*정밀도)\s*[:：]\s*(.+)$/i);
+        if (m && !out.surfaceAccuracy) {
+          const v = m[1].trim();
+          if (v && !/^tbd$/i.test(v)) out.surfaceAccuracy = v;
+          continue;
+        }
+        // 5) Radius
+        m = line.match(/^(?:Radius(?:\s*of\s*Curvature)?(?:\s*\(R\))?|R\.?O\.?C\.?|곡률(?:\s*반경)?)\s*[:：]\s*(.+)$/i);
+        if (m) {
+          const v = m[1].trim();
+          if (v && !/^tbd$/i.test(v)) radiusParts.push(v);
+          continue;
+        }
+        m = line.match(/^((?:S1|S2)\s*(?:Radius|R)|R1|R2)\s*[:：=]\s*(.+)$/i);
+        if (m) {
+          const v = `${m[1].toUpperCase().replace(/\s+/g, " ")}: ${m[2].trim()}`;
+          radiusParts.push(v);
+          continue;
+        }
+        // 6) Chamfer
+        m = line.match(/^(?:Chamfer|Bevel|모따기|면취)\s*[:：]\s*(.+)$/i);
+        if (m && !out.chamfer) {
+          const v = m[1].trim();
+          if (v && !/^tbd$/i.test(v)) out.chamfer = v;
+          continue;
+        }
+        // 7) Clear aperture
+        m = line.match(/^(?:Clear\s*Aperture|C\.?A\.?|유효경)\s*[:：]\s*(.+)$/i);
+        if (m && !out.clearAperture) {
+          const v = m[1].trim();
+          if (v && !/^tbd$/i.test(v)) out.clearAperture = v;
+          continue;
+        }
+        // 8) Coating
+        m = line.match(/^(?:(?:S1|S2)\s*)?(?:AR\s*|HR\s*|PR\s*)?(?:Coating(?:\s*Spec)?|코팅(?:\s*스펙)?)\s*[:：]\s*(.+)$/i);
+        if (m) {
+          const prefix = line.match(/^(S1|S2)/i);
+          const v = m[1].trim();
+          if (v && !/^(?:tbd|none|uncoated|없음)$/i.test(v)) addCoating(prefix ? `${prefix[1].toUpperCase()}: ${v}` : v);
+          continue;
+        }
+        // 인라인 반사율/투과율 스펙 줄 (예: R>99.5% @ 808nm, 0° AOI)
+        if (/(?:R(?:avg|min|max)?|T(?:avg|min|max)?)\s*[><≤≥=]\s*\d+(?:\.\d+)?%\s*@/i.test(line)) {
+          addCoating(line);
+        }
+      }
+
+      if (ctVal || etVal) out.thickness = ctVal || etVal;
+      if (radiusParts.length > 0) out.radius = [...new Set(radiusParts)].join(" / ");
+
+      // 인라인 S/D, PV fallback (특이사항·상세내용·제품명 전체에서)
+      const fullScan = `${noteText}\n${descText}`;
+      if (!out.surfaceQuality) {
+        const sdm = fullScan.match(/(?:S\s*\/\s*D|Scratch[\s-]*Dig)\s*[:=]?\s*(\d{1,3}\s*[-/]\s*\d{1,3})/i);
+        if (sdm) out.surfaceQuality = sdm[1].replace(/\s+/g, "");
+      }
+      if (!out.surfaceAccuracy) {
+        const pvm = fullScan.match(/(?:P-?V)\s*[<≤=:]?\s*(?:λ\s*\/\s*\d+|\d+\s*\/\s*\d+\s*λ)(?:\s*@\s*\d+\s*nm)?/i);
+        if (pvm) out.surfaceAccuracy = pvm[0].replace(/\s+/g, " ").trim();
+      }
+
+      // 제품명에서 사이즈 추출 후, 메모에 없거나 메모보다 공차가 더 풍부하면 보완
+      const descParsed = parseProductSizeForCert(descText);
+      const noteParsed = (!descParsed && out.dims.length === 0 && !out.thickness) ? parseProductSizeForCert(noteText) : null;
+      const sizeSrc = descParsed || noteParsed;
+      if (sizeSrc) {
+        if (out.dims.length === 0 && sizeSrc.dims.length > 0) { out.dims = sizeSrc.dims; if (sizeSrc.shape === "round") out.isRound = true; }
+        else if (out.dims.length > 0 && sizeSrc.dims.length === out.dims.length && !out.dims.some(hasTol) && sizeSrc.dims.some(hasTol)) out.dims = sizeSrc.dims;
+        if (!out.thickness && sizeSrc.thickness) out.thickness = sizeSrc.thickness;
+        else if (out.thickness && sizeSrc.thickness && !hasTol(out.thickness) && hasTol(sizeSrc.thickness)) out.thickness = sizeSrc.thickness;
+      }
+
+      out.hasTolInDim = out.dims.some(hasTol);
+      out.hasTolInThk = hasTol(out.thickness);
+      return out;
+    }
+
+    function applyExtractedSpecsToRows(inputRows, specs, opts = {}) {
+      const { onlyEmpty = false, sizeOnly = false, replaceTemplateDefaults = true } = opts;
+      const rows = inputRows.map(x => ({ ...x }));
+      const applied = [];
+      if (!specs) return { rows, applied };
+
+      const isDimRow = r => (r.type || "normal") === "normal" && /^dimension$/i.test(String(r.item || "").trim());
+      const isThkRow = r => (r.type || "normal") === "normal" && /^thickness$/i.test(String(r.item || "").trim());
+      const findBeforeSpan4 = () => {
+        const i = rows.findIndex(r => r.type === "span4");
+        return i >= 0 ? i : rows.length;
+      };
+      const findBeforeRemarks = () => {
+        const i = rows.findIndex(r => r.type === "span4" && /^remarks$/i.test(String(r.item || "").trim()));
+        return i >= 0 ? i : rows.length;
+      };
+
+      // 1) Dimension
+      if (specs.dims.length > 0) {
+        let dimIdxs = rows.map((r, i) => isDimRow(r) ? i : -1).filter(i => i >= 0);
+        const allDimSpecEmpty = dimIdxs.length > 0 && dimIdxs.every(i => !String(rows[i].spec || "").trim());
+        const shouldApplyDim = onlyEmpty ? (dimIdxs.length === 0 || allDimSpecEmpty) : true;
+        if (shouldApplyDim) {
+          while (dimIdxs.length > specs.dims.length) {
+            const lastIdx = dimIdxs[dimIdxs.length - 1];
+            const lr = rows[lastIdx];
+            if (!String(lr.spec || "").trim() && !String(lr.min || "").trim() && !String(lr.max || "").trim()) {
+              rows.splice(lastIdx, 1);
+              dimIdxs = rows.map((r, i) => isDimRow(r) ? i : -1).filter(i => i >= 0);
+            } else break;
+          }
+          while (dimIdxs.length < specs.dims.length) {
+            const insertAt = dimIdxs.length > 0 ? dimIdxs[dimIdxs.length - 1] + 1 : 0;
+            rows.splice(insertAt, 0, { type: "normal", item: "Dimension", unit: "mm", spec: "", min: "", max: "", result: "Pass" });
+            dimIdxs = rows.map((r, i) => isDimRow(r) ? i : -1).filter(i => i >= 0);
+          }
+          specs.dims.forEach((d, k) => {
+            rows[dimIdxs[k]].spec = d;
+            if (!rows[dimIdxs[k]].unit) rows[dimIdxs[k]].unit = "mm";
+          });
+          applied.push(`사이즈 ${specs.dims.length === 1 ? (specs.isRound ? `Ø${specs.dims[0]}` : specs.dims[0]) : specs.dims.join("×")}`);
+        }
+      }
+
+      // 2) Thickness
+      if (specs.thickness) {
+        const thkIdx = rows.findIndex(isThkRow);
+        if (thkIdx >= 0) {
+          const curEmpty = !String(rows[thkIdx].spec || "").trim();
+          if (!onlyEmpty || curEmpty) {
+            rows[thkIdx].spec = specs.thickness;
+            if (!rows[thkIdx].unit) rows[thkIdx].unit = "mm";
+            applied.push(`두께 ${specs.thickness}`);
+          }
+        } else if (!onlyEmpty || sizeOnly) {
+          const dimIdxs = rows.map((r, i) => isDimRow(r) ? i : -1).filter(i => i >= 0);
+          const insertAt = dimIdxs.length > 0 ? dimIdxs[dimIdxs.length - 1] + 1 : 0;
+          rows.splice(insertAt, 0, { type: "normal", item: "Thickness", unit: "mm", spec: specs.thickness, min: "", max: "", result: "Pass" });
+          applied.push(`두께 ${specs.thickness}`);
+        }
+      }
+
+      if (sizeOnly) return { rows, applied };
+
+      // 3) Surface quality
+      if (specs.surfaceQuality) {
+        const idx = rows.findIndex(r => /surface\s*quality|scratch[\s-]*dig|s\/d/i.test(String(r.item || "")));
+        if (idx >= 0) {
+          const cur = String(rows[idx].spec || "").trim();
+          const isDef = cur === "40-20";
+          if (!cur || (!onlyEmpty) || (replaceTemplateDefaults && isDef)) {
+            if (cur !== specs.surfaceQuality) {
+              rows[idx].spec = specs.surfaceQuality;
+              applied.push(`S/D ${specs.surfaceQuality}`);
+            }
+          }
+        } else {
+          rows.splice(findBeforeSpan4(), 0, { type: "normal", item: "Surface quality", unit: "Scratch-Dig", spec: specs.surfaceQuality, min: "Ok", max: "Ok", result: "Pass" });
+          applied.push(`S/D ${specs.surfaceQuality}`);
+        }
+      }
+
+      // 4) Surface accuracy
+      if (specs.surfaceAccuracy) {
+        const idx = rows.findIndex(r => /surface\s*(accuracy|figure)|flatness|irregularity/i.test(String(r.item || "")));
+        if (idx >= 0) {
+          const cur = String(rows[idx].spec || "").trim();
+          const isDef = cur === "λ/4 @ 633nm on clear aperture surface";
+          if (!cur || (!onlyEmpty) || (replaceTemplateDefaults && isDef)) {
+            if (cur !== specs.surfaceAccuracy) {
+              rows[idx].spec = specs.surfaceAccuracy;
+              applied.push("면정도");
+            }
+          }
+        } else {
+          rows.splice(findBeforeSpan4(), 0, { type: "normal", item: "Surface accuracy", unit: "P-V and RMS", spec: specs.surfaceAccuracy, min: "Ok", max: "Ok", result: "Pass" });
+          applied.push("면정도");
+        }
+      }
+
+      // 5) Radius / Chamfer / Clear aperture (없으면 Remarks 앞에 추가)
+      const upsertNormal = (re, itemName, unitName, val, label) => {
+        if (!val) return;
+        const idx = rows.findIndex(r => re.test(String(r.item || "")));
+        if (idx >= 0) {
+          const cur = String(rows[idx].spec || "").trim();
+          if (!cur || !onlyEmpty) {
+            if (cur !== val) { rows[idx].spec = val; applied.push(label); }
+          }
+        } else {
+          rows.splice(findBeforeSpan4(), 0, { type: "normal", item: itemName, unit: unitName, spec: val, min: "", max: "", result: "Pass" });
+          applied.push(label);
+        }
+      };
+      upsertNormal(/radius|r\.?o\.?c/i, "Radius", "mm / INF", specs.radius, "곡률");
+      upsertNormal(/chamfer|bevel/i, "Chamfer", "mm", specs.chamfer, "면취");
+      upsertNormal(/clear\s*aperture|\bc\.?a\.?\b/i, "Clear aperture", "mm / %", specs.clearAperture, "유효경");
+
+      // 6) Coating (span4 행)
+      if (specs.coatings.length > 0) {
+        const coatStr = specs.coatings.join(" / ");
+        const idx = rows.findIndex(r => /coating/i.test(String(r.item || "")));
+        if (idx >= 0) {
+          const cur = String(rows[idx].spec || "").trim();
+          if (!cur || !onlyEmpty) {
+            if (cur !== coatStr) { rows[idx].spec = coatStr; applied.push("코팅"); }
+          }
+        } else {
+          rows.splice(findBeforeRemarks(), 0, { type: "span4", item: "Coating", spec: coatStr, result: "Pass" });
+          applied.push("코팅");
+        }
+      }
+
+      return { rows, applied };
+    }
+
+    function buildDefaultCertTestRowsWithSize(descRaw, rec = null) {
+      const specs = extractRecordSpecsForCert(rec, descRaw);
       const base = getDefaultCertTestRows();
-      if (!parsed) return { rows: base, parsed: null };
-      const dimList = parsed.dims.length > 0 ? parsed.dims : [""];
-      const dimRows = dimList.map(d => ({ type: "normal", item: "Dimension", unit: "mm", spec: d, min: "", max: "", result: "Pass" }));
-      const thkRow = { type: "normal", item: "Thickness", unit: "mm", spec: parsed.thickness || "", min: "", max: "", result: "Pass" };
-      const tail = base.slice(3);
-      return { rows: [...dimRows, thkRow, ...tail], parsed };
+      const { rows, applied } = applyExtractedSpecsToRows(base, specs, { onlyEmpty: true, sizeOnly: false, replaceTemplateDefaults: true });
+      return { rows, specs, applied };
     }
 
     window.applyCertSizeFromDescription = function () {
+      const recId = document.getElementById("certRecordId")?.value || "";
+      const rec = records.find(x => x.id === recId) || null;
       const desc = (document.getElementById("cDescription")?.value || "").trim();
-      const parsed = parseProductSizeForCert(desc);
-      if (!parsed) {
-        showToast("제품명에서 사이즈 규격(예: 40mmØ x 3mmThk, 21 x 21 x 9.5 mm)을 찾지 못했습니다.");
+      const specs = extractRecordSpecsForCert(rec, desc);
+      const { rows, applied } = applyExtractedSpecsToRows(certTestRows, specs, { onlyEmpty: false, sizeOnly: false, replaceTemplateDefaults: true });
+      if (applied.length === 0) {
+        showToast("제품명·등록 정보에서 추출할 사이즈나 스펙을 찾지 못했습니다.");
         return;
       }
-      const isDimRow = r => (r.type || "normal") === "normal" && /^dimension$/i.test(String(r.item || "").trim());
-      const isThkRow = r => (r.type || "normal") === "normal" && /^thickness$/i.test(String(r.item || "").trim());
-
-      if (parsed.dims.length > 0) {
-        let dimIdxs = certTestRows.map((r, i) => isDimRow(r) ? i : -1).filter(i => i >= 0);
-        // 원형 등 1개 치수인데 빈 Dimension 행이 여러 개면 뒤쪽 빈 행 정리
-        while (dimIdxs.length > parsed.dims.length) {
-          const lastIdx = dimIdxs[dimIdxs.length - 1];
-          const lr = certTestRows[lastIdx];
-          if (!String(lr.spec || "").trim() && !String(lr.min || "").trim() && !String(lr.max || "").trim()) {
-            certTestRows.splice(lastIdx, 1);
-            dimIdxs = certTestRows.map((r, i) => isDimRow(r) ? i : -1).filter(i => i >= 0);
-          } else break;
-        }
-        // 사각 등 2개 치수인데 Dimension 행이 부족하면 추가
-        while (dimIdxs.length < parsed.dims.length) {
-          const insertAt = dimIdxs.length > 0 ? dimIdxs[dimIdxs.length - 1] + 1 : 0;
-          certTestRows.splice(insertAt, 0, { type: "normal", item: "Dimension", unit: "mm", spec: "", min: "", max: "", result: "Pass" });
-          dimIdxs = certTestRows.map((r, i) => isDimRow(r) ? i : -1).filter(i => i >= 0);
-        }
-        parsed.dims.forEach((d, k) => {
-          certTestRows[dimIdxs[k]].spec = d;
-          if (!certTestRows[dimIdxs[k]].unit) certTestRows[dimIdxs[k]].unit = "mm";
-        });
-      }
-
-      if (parsed.thickness) {
-        const thkIdx = certTestRows.findIndex(isThkRow);
-        if (thkIdx >= 0) {
-          certTestRows[thkIdx].spec = parsed.thickness;
-          if (!certTestRows[thkIdx].unit) certTestRows[thkIdx].unit = "mm";
-        } else {
-          const dimIdxs = certTestRows.map((r, i) => isDimRow(r) ? i : -1).filter(i => i >= 0);
-          const insertAt = dimIdxs.length > 0 ? dimIdxs[dimIdxs.length - 1] + 1 : 0;
-          certTestRows.splice(insertAt, 0, { type: "normal", item: "Thickness", unit: "mm", spec: parsed.thickness, min: "", max: "", result: "Pass" });
-        }
-      }
-
-      certSpecAutoAppliedNote = `제품명에서 기본 사이즈 반영: ${parsed.summary} (공차는 도면 확인)`;
+      certTestRows = rows;
+      const tolNote = (specs.hasTolInDim || specs.hasTolInThk) ? "" : " (공차는 도면 확인)";
+      certSpecAutoAppliedNote = `등록 정보에서 사이즈·스펙 반영: ${applied.join(" · ")}${tolNote}`;
       renderCertTestRows();
       syncCertSpecBanner();
-      showToast(`기본 사이즈(${parsed.summary})가 표에 입력되었습니다.`);
+      showToast(`사이즈·스펙(${applied.join(", ")})이 표에 반영되었습니다.`);
     };
 
     function parseLotNoForCert(raw) {
@@ -8154,7 +8538,7 @@
         return;
       }
       if (certSpecAutoAppliedNote) {
-        const isSizeNote = certSpecAutoAppliedNote.startsWith("제품명에서 기본 사이즈");
+        const isSizeNote = certSpecAutoAppliedNote.startsWith("제품명에서") || certSpecAutoAppliedNote.startsWith("등록 정보에서");
         const extraHistBtn = (isSizeNote && found)
           ? `<button type="button" onclick="applySavedCertSpecMaster()" class="dense-btn-outline text-[10.5px] py-0.5 px-2 text-[#1f5a92] border-[#1f5a92]">${found.source === "master" ? "저장 스펙 불러오기" : "이전 성적서 스펙 불러오기"}</button>`
           : "";
@@ -8995,7 +9379,18 @@
       if (r.certificateData) {
         badge.classList.remove("hidden");
         if (delBtn) delBtn.classList.remove("hidden");
-        populateCertFormFields(r.certificateData);
+        const savedCopy = { ...r.certificateData };
+        const baseRows = Array.isArray(savedCopy.testRows) && savedCopy.testRows.length > 0
+          ? savedCopy.testRows.map(x => ({ ...x }))
+          : getDefaultCertTestRows();
+        const specs = extractRecordSpecsForCert(r, savedCopy.description || r.productName);
+        const filled = applyExtractedSpecsToRows(baseRows, specs, { onlyEmpty: true, sizeOnly: true, replaceTemplateDefaults: false });
+        savedCopy.testRows = filled.rows;
+        if (filled.applied.length > 0) {
+          const tolNote = (specs.hasTolInDim || specs.hasTolInThk) ? "" : " (공차는 도면 확인)";
+          certSpecAutoAppliedNote = `등록 정보에서 빈 사이즈 자동 채움: ${filled.applied.join(" · ")}${tolNote}`;
+        }
+        populateCertFormFields(savedCopy);
       } else {
         badge.classList.add("hidden");
         if (delBtn) delBtn.classList.add("hidden");
@@ -9005,10 +9400,11 @@
           fresh.testRows = foundSpec.spec.testRows.map(x => ({ ...x, min: "", max: "" }));
           certSpecAutoAppliedNote = `품번 [${foundSpec.spec.displayOrderNo || fresh.orderNo}] 저장 스펙 자동 적용 (측정값 Min/Max 비움)`;
         } else {
-          const sized = buildDefaultCertTestRowsWithSize(fresh.description);
+          const sized = buildDefaultCertTestRowsWithSize(fresh.description, r);
           fresh.testRows = sized.rows;
-          if (sized.parsed) {
-            certSpecAutoAppliedNote = `제품명에서 기본 사이즈 자동 입력: ${sized.parsed.summary} (공차는 도면 확인)`;
+          if (sized.applied.length > 0) {
+            const tolNote = (sized.specs.hasTolInDim || sized.specs.hasTolInThk) ? "" : " (공차는 도면 확인)";
+            certSpecAutoAppliedNote = `등록 정보에서 스펙 자동 입력: ${sized.applied.join(" · ")}${tolNote}`;
           }
         }
         populateCertFormFields(fresh);
@@ -9031,8 +9427,20 @@
       document.getElementById("cOrderLotNo").value = fresh.orderLotNo;
       document.getElementById("cQuantity").value = fresh.quantity;
       document.getElementById("cRemarks").value = fresh.remarks;
+
+      const specs = extractRecordSpecsForCert(r, fresh.description);
+      const isSaved = Boolean(r.certificateData);
+      const filled = applyExtractedSpecsToRows(certTestRows, specs, { onlyEmpty: true, sizeOnly: false, replaceTemplateDefaults: !isSaved });
+      if (filled.applied.length > 0) {
+        certTestRows = filled.rows;
+        const tolNote = (specs.hasTolInDim || specs.hasTolInThk) ? "" : " (공차는 도면 확인)";
+        certSpecAutoAppliedNote = `등록 정보에서 빈 스펙 반영: ${filled.applied.join(" · ")}${tolNote}`;
+        renderCertTestRows();
+      }
       syncCertSpecBanner();
-      showToast("업무 등록 정보(1~6번)를 다시 불러왔습니다.");
+      showToast(filled.applied.length > 0
+        ? `업무 정보(1~6번)와 스펙(${filled.applied.join(", ")})을 불러왔습니다.`
+        : "업무 등록 정보(1~6번)를 다시 불러왔습니다.");
     };
 
     function xmlEsc(str) {
