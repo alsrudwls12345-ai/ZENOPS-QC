@@ -425,7 +425,7 @@
         <div class="flex items-baseline gap-2 min-w-0">
           <span class="font-extrabold tracking-wide text-[15px] sm:text-base leading-none whitespace-nowrap">ZENOPS</span>
           <span class="hidden sm:inline text-xs text-white/85 font-medium whitespace-nowrap">품질팀</span>
-          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v62</span>
+          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v63</span>
         </div>
         <div class="flex lg:hidden items-center gap-1.5 shrink-0">
           <button onclick="lockScreenNow()" id="headerLockBtnMobile" class="hidden items-center justify-center px-2 py-1 rounded-[3px] border border-white/30 bg-white/10 hover:bg-white/20 text-xs text-white transition shrink-0" title="화면 잠금">🔒</button>
@@ -883,12 +883,13 @@
             <div class="flex items-center gap-1 ml-0.5"><input type="date" id="defectDateFrom" onchange="setDefectPeriod('CUSTOM')" class="dense-input" /><span class="text-slate-400 text-xs">~</span><input type="date" id="defectDateTo" onchange="setDefectPeriod('CUSTOM')" class="dense-input" /></div>
           </div>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-6 gap-2">
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
           <div class="sub-kpi-card"><span class="text-[11px] font-bold text-slate-700 block">총 1차 작업수량</span><strong id="sumWorkQty" class="tab-num text-[19px] font-extrabold text-slate-900 mt-1 block leading-tight">0 ea</strong><span id="sumReworkQtySub" class="text-[10.5px] text-slate-500 block mt-0.5">재입고·추가 0 ea 별도</span></div>
           <div class="sub-kpi-card"><span class="text-[11px] font-bold text-slate-700 block">총 납품수량</span><strong id="sumDelivered" class="tab-num text-[19px] font-extrabold text-slate-900 mt-1 block leading-tight">0 ea</strong><span id="sumDeliveredSub" class="text-[10.5px] text-slate-500 block mt-0.5">1차 0 ea</span></div>
           <div class="sub-kpi-card"><span class="text-[11px] font-bold text-slate-700 block">총 재고수량</span><strong id="sumStock" class="tab-num text-[19px] font-extrabold text-slate-900 mt-1 block leading-tight">0 ea</strong><span id="sumStockSub" class="text-[10.5px] text-slate-500 block mt-0.5">1차 0 ea</span></div>
+          <div class="sub-kpi-card" title="측정 및 분석건의 측정완료 수량 합계"><span class="text-[11px] font-bold text-slate-700 block">총 측정완료</span><strong id="sumMeasured" class="tab-num text-[19px] font-extrabold text-slate-900 mt-1 block leading-tight">0 ea</strong><span id="sumMeasuredSub" class="text-[10.5px] text-slate-500 block mt-0.5">측정·분석건</span></div>
           <div class="sub-kpi-card"><span class="text-[11px] font-bold text-[#b42313] block">최종 불량수량</span><strong id="sumDefect" class="tab-num text-[19px] font-extrabold text-[#b42313] mt-1 block leading-tight">0 ea</strong><span id="sumRecoveredSub" class="text-[10.5px] text-slate-600 block mt-0.5">1차 0 ea − 회수 0 ea</span></div>
-          <div class="sub-kpi-card" title="1차 모수 = 1차 작업수량 (작업수량 미입력 건은 납품+재고+불량 합계로 보정)"><span class="text-[11px] font-bold text-[#b42313] block">1차 평균 불량률</span><strong id="sumDefectRate" class="tab-num text-[19px] font-extrabold text-[#b42313] mt-1 block leading-tight">0.0%</strong><span id="sumBaseInfo" class="text-[10.5px] text-[#b42313] block mt-0.5">0 / 0 ea (1차 모수)</span></div>
+          <div class="sub-kpi-card" title="1차 모수 = 1차 작업수량 (작업수량 미입력 건은 납품+재고+측정완료+불량 합계로 보정)"><span class="text-[11px] font-bold text-[#b42313] block">1차 평균 불량률</span><strong id="sumDefectRate" class="tab-num text-[19px] font-extrabold text-[#b42313] mt-1 block leading-tight">0.0%</strong><span id="sumBaseInfo" class="text-[10.5px] text-[#b42313] block mt-0.5">0 / 0 ea (1차 모수)</span></div>
           <div class="sub-kpi-card" title="재입고·재가공으로 양품 회수된 수량을 뺀 최종 불량률"><span class="text-[11px] font-bold text-[#1f5a92] block">최종 평균 불량률</span><strong id="sumFinalDefectRate" class="tab-num text-[19px] font-extrabold text-[#1f5a92] mt-1 block leading-tight">0.0%</strong><span id="sumFinalPassInfo" class="text-[10.5px] text-[#1f5a92] block mt-0.5">양품률 100.0%</span></div>
         </div>
         <div id="defectAuditBar" class="bg-slate-50 border border-[#d9dde2] rounded-[2px] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
@@ -903,21 +904,25 @@
               <button type="button" onclick="setDefectAuditFilter('BLANK_WORK')" data-audit-filter="BLANK_WORK" class="due-pill-btn">작업수량 미입력 <span class="font-bold">0</span></button>
               <button type="button" onclick="setDefectAuditFilter('MISMATCH_OPEN')" data-audit-filter="MISMATCH_OPEN" class="due-pill-btn">진행중·차이 <span class="font-bold">0</span></button>
             </div>
-            <span class="text-[10.5px] text-slate-500">행을 클릭하면 상세 창이 열려 바로 수정할 수 있습니다.</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="batchFillMeasuredBtn" onclick="batchFillMeasuredQtyForDone()" class="hidden dense-btn-outline text-[11px] py-0.5 px-2 text-[#1f5a92] border-[#1f5a92]" title="완료된 측정·분석건 중 납품·재고·측정완료·불량이 모두 비어있는 건의 측정완료를 작업수량으로 일괄 채웁니다">완료 측정건 일괄 채우기 (0건)</button>
+              <span class="text-[10.5px] text-slate-500">행을 클릭하면 상세 창이 열려 바로 수정할 수 있습니다.</span>
+            </div>
           </div>
           <div class="overflow-x-auto max-h-[280px]">
             <table class="dense-table min-w-[820px]">
               <thead class="sticky top-0 z-10">
                 <tr>
-                  <th class="w-[9%]">작업일</th>
-                  <th class="w-[16%]">관리번호 · 업체명</th>
-                  <th class="w-[15%]">업무 제목</th>
-                  <th class="w-[8%]" style="text-align:center">상태</th>
-                  <th class="w-[8%]" style="text-align:right">작업수량</th>
-                  <th class="w-[8%]" style="text-align:right">납품</th>
-                  <th class="w-[8%]" style="text-align:right">재고</th>
-                  <th class="w-[7%]" style="text-align:right">불량</th>
-                  <th class="w-[8%]" style="text-align:right">차이</th>
+                  <th class="w-[8.5%]">작업일</th>
+                  <th class="w-[15%]">관리번호 · 업체명</th>
+                  <th class="w-[14%]">업무 제목</th>
+                  <th class="w-[7.5%]" style="text-align:center">상태</th>
+                  <th class="w-[7.5%]" style="text-align:right">작업수량</th>
+                  <th class="w-[6.5%]" style="text-align:right">납품</th>
+                  <th class="w-[6.5%]" style="text-align:right">재고</th>
+                  <th class="w-[7.5%]" style="text-align:right">측정완료</th>
+                  <th class="w-[6.5%]" style="text-align:right">불량</th>
+                  <th class="w-[7.5%]" style="text-align:right">차이</th>
                   <th class="w-[13%]">사유</th>
                 </tr>
               </thead>
@@ -963,21 +968,22 @@
       <div class="space-y-1.5">
         <div class="pt-1">
           <h3 class="text-[13.5px] font-extrabold text-slate-900">업무 분류(공정)별 수량 및 불량률 집계표</h3>
-          <p class="text-[11px] text-slate-500 mt-0.5">각 공정별 1차 작업수량, 납품, 재고, 불량(1차 → 최종) 및 불량률(%)을 비교합니다.</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">각 공정별 1차 작업수량, 납품, 재고, 측정완료, 불량(1차 → 최종) 및 불량률(%)을 비교합니다.</p>
         </div>
         <div class="dense-table-wrap">
           <div class="overflow-x-auto">
             <table class="dense-table min-w-[860px]">
               <thead>
                 <tr>
-                  <th class="w-[20%]">업무 분류</th>
-                  <th class="w-[8%]" style="text-align:right">건수</th>
-                  <th class="w-[12%]" style="text-align:right">1차 작업수량</th>
-                  <th class="w-[10%]" style="text-align:right">납품수량</th>
-                  <th class="w-[10%]" style="text-align:right">재고수량</th>
-                  <th class="w-[12%]" style="text-align:right">1차 → 최종 불량</th>
-                  <th class="w-[14%]">1차 불량률</th>
-                  <th class="w-[14%]">최종 불량률</th>
+                  <th class="w-[18%]">업무 분류</th>
+                  <th class="w-[7%]" style="text-align:right">건수</th>
+                  <th class="w-[11%]" style="text-align:right">1차 작업수량</th>
+                  <th class="w-[9%]" style="text-align:right">납품수량</th>
+                  <th class="w-[9%]" style="text-align:right">재고수량</th>
+                  <th class="w-[9%]" style="text-align:right">측정완료</th>
+                  <th class="w-[11%]" style="text-align:right">1차 → 최종 불량</th>
+                  <th class="w-[13%]">1차 불량률</th>
+                  <th class="w-[13%]">최종 불량률</th>
                 </tr>
               </thead>
               <tbody id="categoryDefectTableBody"></tbody>
@@ -1363,7 +1369,7 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">업무 분류 <span class="text-rose-600">*</span></label><select id="fCategory" required class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-purple-700 focus:outline-none"><option value="입고/출고/공정검사">입고/출고/공정검사</option><option value="광학 세정/조립/수리">광학 세정/조립/수리</option><option value="측정 및 분석건">측정 및 분석건</option><option value="코팅 및 외관검사">코팅 및 외관검사</option><option value="불량 분석 및 개선조치">불량 분석 및 개선조치</option><option value="고객사 및 협력업체 대응">고객사 및 협력업체 대응</option><option value="측정기 관리 및 기타">측정기 관리 및 기타</option></select></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">업무 분류 <span class="text-rose-600">*</span></label><select id="fCategory" required onchange="syncQtyMeasuredFieldUI()" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-purple-700 focus:outline-none"><option value="입고/출고/공정검사">입고/출고/공정검사</option><option value="광학 세정/조립/수리">광학 세정/조립/수리</option><option value="측정 및 분석건">측정 및 분석건</option><option value="코팅 및 외관검사">코팅 및 외관검사</option><option value="불량 분석 및 개선조치">불량 분석 및 개선조치</option><option value="고객사 및 협력업체 대응">고객사 및 협력업체 대응</option><option value="측정기 관리 및 기타">측정기 관리 및 기타</option></select></div>
           <div>
             <div class="flex items-center justify-between mb-1">
               <label class="block text-xs font-bold text-slate-700">검사 / 작업 담당자 <span class="text-rose-600">*</span></label>
@@ -1422,10 +1428,11 @@
             <span class="text-xs font-bold text-purple-950">📦 수량 현황 <span class="text-rose-600 font-extrabold">*</span> <span class="text-[11px] font-normal text-purple-800">(최소 1개 이상 입력 · 작업예정은 비워도 됨)</span></span>
             <span id="liveDefectPreview" class="text-[11px] font-bold text-rose-600"></span>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div id="qtyInputsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div class="bg-white p-2.5 rounded-lg border border-slate-200"><label class="block text-[11px] font-bold text-slate-700 mb-1">작업수량</label><div class="flex items-center gap-1"><input type="number" id="fQtyWork" min="0" inputmode="numeric" placeholder="0" oninput="updateLiveDefectPreview()" class="w-full text-right font-extrabold text-slate-900 border-b border-slate-300 focus:border-purple-700 focus:outline-none py-0.5 text-sm" /><span class="text-xs font-semibold text-slate-400">ea</span></div></div>
             <div class="bg-white p-2.5 rounded-lg border border-slate-200"><label class="block text-[11px] font-bold text-slate-700 mb-1">납품수량</label><div class="flex items-center gap-1"><input type="number" id="fQtyDelivered" min="0" inputmode="numeric" placeholder="0" oninput="updateLiveDefectPreview()" class="w-full text-right font-extrabold text-slate-900 border-b border-slate-300 focus:border-purple-700 focus:outline-none py-0.5 text-sm" /><span class="text-xs font-semibold text-slate-400">ea</span></div></div>
             <div class="bg-white p-2.5 rounded-lg border border-slate-200"><div class="flex items-center justify-between gap-1 mb-1"><label class="block text-[11px] font-bold text-slate-700">재고수량</label><label class="inline-flex items-center gap-1 text-[10px] font-bold text-blue-700 cursor-pointer select-none" title="재고 이관 완료 여부"><input type="checkbox" id="fStockTransferred" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500 w-3 h-3" /><span>재고이관</span></label></div><div class="flex items-center gap-1"><input type="number" id="fQtyStock" min="0" inputmode="numeric" placeholder="0" oninput="updateLiveDefectPreview()" class="w-full text-right font-extrabold text-slate-900 border-b border-slate-300 focus:border-purple-700 focus:outline-none py-0.5 text-sm" /><span class="text-xs font-semibold text-slate-400">ea</span></div></div>
+            <div id="qtyMeasuredWrap" class="hidden bg-white p-2.5 rounded-lg border border-[#93b2cb]"><div class="flex items-center justify-between gap-1 mb-1"><label class="block text-[11px] font-bold text-[#1f5a92]">측정완료</label><button type="button" onclick="copyWorkQtyToMeasured()" title="작업수량을 측정완료로 복사" class="text-[10px] font-semibold text-slate-500 hover:text-[#1f5a92] transition whitespace-nowrap">=작업수량</button></div><div class="flex items-center gap-1"><input type="number" id="fQtyMeasured" min="0" inputmode="numeric" placeholder="0" oninput="updateLiveDefectPreview()" class="w-full text-right font-extrabold text-[#1f5a92] border-b border-slate-300 focus:border-[#1f5a92] focus:outline-none py-0.5 text-sm" /><span class="text-xs font-semibold text-slate-400">ea</span></div></div>
             <div class="bg-white p-2.5 rounded-lg border border-slate-200"><label class="block text-[11px] font-bold text-rose-600 mb-1">불량수량</label><div class="flex items-center gap-1"><input type="number" id="fQtyDefect" min="0" inputmode="numeric" placeholder="0" oninput="updateLiveDefectPreview()" class="w-full text-right font-extrabold text-rose-600 border-b border-slate-300 focus:border-purple-700 focus:outline-none py-0.5 text-sm" /><span class="text-xs font-semibold text-slate-400">ea</span></div></div>
           </div>
 
@@ -3654,6 +3661,7 @@
       { key: "qtyWork", label: "작업수량", num: true },
       { key: "qtyDelivered", label: "납품수량", num: true },
       { key: "qtyStock", label: "재고수량", num: true },
+      { key: "qtyMeasured", label: "측정완료", num: true },
       { key: "qtyDefect", label: "불량수량", num: true },
       { key: "stockTransferred", label: "재고이관", bool: true },
       { key: "reportStatus", label: "성적서" },
@@ -4398,6 +4406,7 @@
         btn.className = active ? "title-quick-btn px-2.5 py-1.5 rounded-[3px] text-xs font-bold border border-[#1f5a92] bg-[#1f5a92] text-white transition whitespace-nowrap" : "title-quick-btn px-2.5 py-1.5 rounded-[3px] text-xs font-semibold border border-[#cbd5e1] bg-white text-slate-800 hover:bg-slate-50 transition whitespace-nowrap";
       });
       applyTitleDefaults();
+      syncQtyMeasuredFieldUI();
     };
 
     window.selectPackingStatus = val => {
@@ -4463,25 +4472,55 @@
     }
     function toNum(v) { const n = Number(v); return (v === undefined || v === null || String(v).trim() === "" || isNaN(n)) ? 0 : n; }
     function isIncomingInspectionTitle(r) { return (r.title || "").trim().includes("수입검사"); }
+    function isMeasureAnalysisRecord(r) {
+      if (!r) return false;
+      if (normalizeCategory(r.category) === "측정 및 분석건") return true;
+      const t = String(r.title || "").trim();
+      return getTitleTypes(t).includes("MEASURE") || t.includes("측정건") || t.includes("분석건");
+    }
+    function isQtyMeasuredVisibleInForm() {
+      const cat = document.getElementById("fCategory")?.value || "";
+      const title = document.getElementById("fTitle")?.value || "";
+      const curVal = String(document.getElementById("fQtyMeasured")?.value || "").trim();
+      return isMeasureAnalysisRecord({ category: cat, title }) || curVal !== "";
+    }
+    window.syncQtyMeasuredFieldUI = function () {
+      const wrap = document.getElementById("qtyMeasuredWrap");
+      const grid = document.getElementById("qtyInputsGrid");
+      if (!wrap || !grid) return;
+      const show = isQtyMeasuredVisibleInForm();
+      wrap.classList.toggle("hidden", !show);
+      grid.className = show ? "grid grid-cols-2 sm:grid-cols-5 gap-2" : "grid grid-cols-2 sm:grid-cols-4 gap-2";
+      updateLiveDefectPreview();
+    };
+    window.copyWorkQtyToMeasured = function () {
+      const wk = String(document.getElementById("fQtyWork")?.value || "").trim();
+      if (wk === "") { showToast("작업수량을 먼저 입력해 주세요."); return; }
+      const el = document.getElementById("fQtyMeasured");
+      if (el) { el.value = wk; updateLiveDefectPreview(); }
+    };
 
     function calcRecordDefectInfo(r) {
-      const wk = toNum(getEffectiveWorkQty(r)), del = toNum(r.qtyDelivered), stk = toNum(r.qtyStock), def = toNum(r.qtyDefect);
-      const base = wk > 0 ? wk : (del + stk + def);
+      const wk = toNum(getEffectiveWorkQty(r)), del = toNum(r.qtyDelivered), stk = toNum(r.qtyStock), msr = toNum(r.qtyMeasured), def = toNum(r.qtyDefect);
+      const base = wk > 0 ? wk : (del + stk + msr + def);
       if (base <= 0 && def <= 0) return null;
       const eff = Math.max(base, def); return { base: eff, defect: def, rate: eff > 0 ? (def / eff) * 100 : 0 };
     }
 
     window.updateLiveDefectPreview = function () {
-      const info = calcRecordDefectInfo({ title: document.getElementById("fTitle").value, qtyWork: document.getElementById("fQtyWork").value, qtyDelivered: document.getElementById("fQtyDelivered").value, qtyStock: document.getElementById("fQtyStock").value, qtyDefect: document.getElementById("fQtyDefect").value });
+      const wrap = document.getElementById("qtyMeasuredWrap");
+      const msrVal = (wrap && !wrap.classList.contains("hidden")) ? (document.getElementById("fQtyMeasured")?.value || "") : "";
+      const info = calcRecordDefectInfo({ title: document.getElementById("fTitle").value, qtyWork: document.getElementById("fQtyWork").value, qtyDelivered: document.getElementById("fQtyDelivered").value, qtyStock: document.getElementById("fQtyStock").value, qtyMeasured: msrVal, qtyDefect: document.getElementById("fQtyDefect").value });
       document.getElementById("liveDefectPreview").textContent = (info && info.base > 0) ? `불량률: ${info.rate.toFixed(1)}% (${info.defect}/${info.base}ea)` : "단위 ea";
     };
 
-    function hasAnyQty(r) { return [getEffectiveWorkQty(r), r.qtyDelivered, r.qtyStock, r.qtyDefect].some(v => v !== undefined && v !== null && String(v).trim() !== ""); }
+    function hasAnyQty(r) { return [getEffectiveWorkQty(r), r.qtyDelivered, r.qtyStock, r.qtyMeasured, r.qtyDefect].some(v => v !== undefined && v !== null && String(v).trim() !== ""); }
     function formatQtyInline(r) {
       const parts = [], wk = getEffectiveWorkQty(r);
       if (wk !== "") parts.push(`작업수량 ${wk}ea`);
       if (r.qtyDelivered !== undefined && r.qtyDelivered !== null && String(r.qtyDelivered) !== "") parts.push(`납품 ${r.qtyDelivered}ea`);
       if (r.qtyStock !== undefined && r.qtyStock !== null && String(r.qtyStock) !== "") parts.push(`재고 ${r.qtyStock}ea`);
+      if (r.qtyMeasured !== undefined && r.qtyMeasured !== null && String(r.qtyMeasured) !== "") parts.push(`측정완료 ${r.qtyMeasured}ea`);
       if (r.qtyDefect !== undefined && r.qtyDefect !== null && String(r.qtyDefect) !== "") parts.push(`불량 ${r.qtyDefect}ea`);
       const d = calcRecordDefectInfo(r);
       if (d && d.defect > 0 && d.base > 0) parts.push(`불량률 ${d.rate.toFixed(1)}%`);
@@ -4495,11 +4534,15 @@
       const vt = v => hasVal(v) ? `${v}ea` : "-";
       const wk = getEffectiveWorkQty(r);
       const hasDef = toNum(r.qtyDefect) > 0;
+      const showMsr = isMeasureAnalysisRecord(r) || hasVal(r.qtyMeasured);
       const d = calcRecordDefectInfo(r);
       const rb = (d && d.base > 0)
         ? `<span class="text-[11px] font-semibold px-2 py-0.5 rounded-[2px] border tab-num ${d.defect > 0 ? "bg-rose-50 text-[#b42313] border-rose-200 font-bold" : "bg-slate-50 text-slate-600 border-slate-200"}">불량률 ${d.rate.toFixed(1)}%</span>`
         : "";
-      return `<div><div class="flex items-center justify-between mb-1.5"><span class="text-[11.5px] font-bold text-slate-700">수량 현황</span>${rb}</div><div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-center"><div class="bg-slate-50 py-2.5 px-2 rounded-[3px] border border-slate-200"><span class="block text-[11px] text-slate-500 font-medium">작업수량</span><strong class="text-[15px] font-extrabold mt-0.5 block tab-num ${hasVal(wk) ? "text-slate-900" : "text-slate-400"}">${esc(vt(wk))}</strong></div><div class="bg-slate-50 py-2.5 px-2 rounded-[3px] border border-slate-200"><span class="block text-[11px] text-slate-500 font-medium">납품수량</span><strong class="text-[15px] font-extrabold mt-0.5 block tab-num ${hasVal(r.qtyDelivered) ? "text-slate-900" : "text-slate-400"}">${esc(vt(r.qtyDelivered))}</strong></div><div class="bg-slate-50 py-2.5 px-2 rounded-[3px] border border-slate-200"><div class="flex items-center justify-center gap-1"><span class="block text-[11px] text-slate-500 font-medium">재고수량</span>${r.stockTransferred ? `<span class="inline-flex items-center text-[9.5px] font-semibold px-1 py-0.2 rounded-[2px] bg-white text-[#1f5a92] border border-slate-300">이관완료</span>` : ""}</div><strong class="text-[15px] font-extrabold mt-0.5 block tab-num ${hasVal(r.qtyStock) ? "text-slate-900" : "text-slate-400"}">${esc(vt(r.qtyStock))}</strong></div><div class="py-2.5 px-2 rounded-[3px] border ${hasDef ? "bg-rose-50/60 border-rose-200" : "bg-slate-50 border-slate-200"}"><span class="block text-[11px] font-medium ${hasDef ? "text-[#b42313]" : "text-slate-500"}">불량수량</span><strong class="text-[15px] font-extrabold mt-0.5 block tab-num ${hasDef ? "text-[#b42313]" : "text-slate-400"}">${esc(vt(r.qtyDefect))}</strong></div></div></div>`;
+      const msrCard = showMsr
+        ? `<div class="bg-slate-50 py-2.5 px-2 rounded-[3px] border border-slate-200"><span class="block text-[11px] text-[#1f5a92] font-semibold">측정완료</span><strong class="text-[15px] font-extrabold mt-0.5 block tab-num ${hasVal(r.qtyMeasured) ? "text-[#1f5a92]" : "text-slate-400"}">${esc(vt(r.qtyMeasured))}</strong></div>`
+        : "";
+      return `<div><div class="flex items-center justify-between mb-1.5"><span class="text-[11.5px] font-bold text-slate-700">수량 현황</span>${rb}</div><div class="grid grid-cols-2 ${showMsr ? "sm:grid-cols-5" : "sm:grid-cols-4"} gap-1.5 text-center"><div class="bg-slate-50 py-2.5 px-2 rounded-[3px] border border-slate-200"><span class="block text-[11px] text-slate-500 font-medium">작업수량</span><strong class="text-[15px] font-extrabold mt-0.5 block tab-num ${hasVal(wk) ? "text-slate-900" : "text-slate-400"}">${esc(vt(wk))}</strong></div><div class="bg-slate-50 py-2.5 px-2 rounded-[3px] border border-slate-200"><span class="block text-[11px] text-slate-500 font-medium">납품수량</span><strong class="text-[15px] font-extrabold mt-0.5 block tab-num ${hasVal(r.qtyDelivered) ? "text-slate-900" : "text-slate-400"}">${esc(vt(r.qtyDelivered))}</strong></div><div class="bg-slate-50 py-2.5 px-2 rounded-[3px] border border-slate-200"><div class="flex items-center justify-center gap-1"><span class="block text-[11px] text-slate-500 font-medium">재고수량</span>${r.stockTransferred ? `<span class="inline-flex items-center text-[9.5px] font-semibold px-1 py-0.2 rounded-[2px] bg-white text-[#1f5a92] border border-slate-300">이관완료</span>` : ""}</div><strong class="text-[15px] font-extrabold mt-0.5 block tab-num ${hasVal(r.qtyStock) ? "text-slate-900" : "text-slate-400"}">${esc(vt(r.qtyStock))}</strong></div>${msrCard}<div class="py-2.5 px-2 rounded-[3px] border ${hasDef ? "bg-rose-50/60 border-rose-200" : "bg-slate-50 border-slate-200"}"><span class="block text-[11px] font-medium ${hasDef ? "text-[#b42313]" : "text-slate-500"}">불량수량</span><strong class="text-[15px] font-extrabold mt-0.5 block tab-num ${hasDef ? "text-[#b42313]" : "text-slate-400"}">${esc(vt(r.qtyDefect))}</strong></div></div></div>`;
     }
 
     window.selectDocCheck = function (type, val) {
@@ -4704,6 +4747,7 @@
       document.getElementById("fQtyWork").value = getEffectiveWorkQty(src);
       document.getElementById("fQtyDelivered").value = src.qtyDelivered ?? "";
       document.getElementById("fQtyStock").value = src.qtyStock ?? "";
+      document.getElementById("fQtyMeasured").value = src.qtyMeasured ?? "";
       document.getElementById("fQtyDefect").value = src.qtyDefect ?? "";
       document.getElementById("fStockTransferred").checked = Boolean(src.stockTransferred);
 
@@ -5940,10 +5984,11 @@
     }
 
     function renderPackingQtyCell(r) {
-      const del = toNum(r.qtyDelivered), wk = toNum(getEffectiveWorkQty(r)), stk = toNum(r.qtyStock), def = toNum(r.qtyDefect);
+      const del = toNum(r.qtyDelivered), wk = toNum(getEffectiveWorkQty(r)), stk = toNum(r.qtyStock), msr = toNum(r.qtyMeasured), def = toNum(r.qtyDefect);
       const subs = [];
       if (wk > 0) subs.push(`작업 ${wk}`);
       if (stk > 0) subs.push(`재고 ${stk}`);
+      if (msr > 0) subs.push(`측정완료 ${msr}`);
       if (def > 0) subs.push(`불량 ${def}`);
       return `<div>${del > 0 ? `<span class="pack-qty-badge tab-num">납품 ${del.toLocaleString()} ea</span>` : `<span class="text-[10.5px] font-medium text-slate-500">납품 미입력</span>`}${subs.length > 0 ? `<div class="text-[10.5px] text-slate-500 mt-0.5 tab-num">${subs.join(" · ")}</div>` : ""}</div>`;
     }
@@ -6424,8 +6469,14 @@
       });
       if (!defectAuditOpen) return;
       const rows = defectAuditFilter === "ALL" ? lastDefectAuditItems : lastDefectAuditItems.filter(it => it.kind === defectAuditFilter);
+      const fillCandidates = lastDefectAuditItems.filter(it => it.canAutoFillMeasured);
+      const fillBtn = document.getElementById("batchFillMeasuredBtn");
+      if (fillBtn) {
+        fillBtn.textContent = `완료 측정건 일괄 채우기 (${fillCandidates.length}건)`;
+        fillBtn.classList.toggle("hidden", fillCandidates.length === 0);
+      }
       if (rows.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="10" class="py-6 text-center text-xs text-slate-400">해당 조건에 수량 불일치·미입력 건이 없습니다.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="11" class="py-6 text-center text-xs text-slate-400">해당 조건에 수량 불일치·미입력 건이 없습니다.</td></tr>`;
         return;
       }
       tbody.innerHTML = rows.map((it, i) => {
@@ -6441,12 +6492,56 @@
           <td style="text-align:right" class="tab-num ${it.kind === "BLANK_WORK" ? "text-slate-400" : "font-bold text-slate-900"}">${it.hasBlankWork ? "미입력" : it.firstWork.toLocaleString()}</td>
           <td style="text-align:right" class="tab-num text-slate-700">${it.firstDel.toLocaleString()}</td>
           <td style="text-align:right" class="tab-num text-slate-700">${it.firstStk.toLocaleString()}</td>
+          <td style="text-align:right" class="tab-num ${it.firstMsr > 0 ? "text-[#1f5a92] font-semibold" : "text-slate-400"}">${it.firstMsr > 0 ? it.firstMsr.toLocaleString() : "-"}</td>
           <td style="text-align:right" class="tab-num ${it.firstDef > 0 ? "text-[#b42313] font-bold" : "text-slate-400"}">${it.firstDef.toLocaleString()}</td>
           <td style="text-align:right" class="tab-num ${diffCls}">${diffTxt}</td>
           <td class="text-[10.5px] text-slate-600">${esc(it.reason)}</td>
         </tr>`;
       }).join("");
     }
+    window.batchFillMeasuredQtyForDone = async function () {
+      const targets = lastDefectAuditItems.filter(it => it.canAutoFillMeasured).map(it => it.record);
+      if (targets.length === 0) { showToast("일괄 채우기 대상 측정건이 없습니다."); return; }
+      const msg = `[완료 측정건 일괄 채우기]\n\n• 대상: 완료 상태의 측정·분석건 중 납품·재고·측정완료·불량이 모두 비어있는(0인) 건\n• 건수: ${targets.length}건\n• 처리: 각 건의 [작업수량] 값을 [측정완료] 칸에 복사\n\n진행하시겠습니까?`;
+      if (!confirm(msg)) return;
+      const actor = resolveActorName();
+      const now = Date.now();
+      let okCnt = 0;
+      try {
+        for (const r of targets) {
+          let base = r;
+          if (db) {
+            const snap = await getDoc(doc(db, "zenops_quality_records", r.id));
+            if (!snap.exists()) continue;
+            base = snap.data();
+          }
+          const wk = toNum(getEffectiveWorkQty(base));
+          if (!isCompletedStatus(base.status) || !isMeasureAnalysisRecord(base) || wk <= 0) continue;
+          if (toNum(base.qtyDelivered) !== 0 || toNum(base.qtyStock) !== 0 || toNum(base.qtyMeasured) !== 0 || toNum(base.qtyDefect) !== 0) continue;
+          const updated = { ...base, qtyMeasured: wk, updatedAt: now, updatedBy: actor, version: (base.version || 0) + 1 };
+          const li = records.findIndex(x => x.id === r.id);
+          if (li >= 0) records[li] = updated;
+          if (db) await setDoc(doc(db, "zenops_quality_records", r.id), updated);
+          okCnt += 1;
+        }
+        if (!db) localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        if (okCnt > 0) {
+          await writeActivityLog({
+            action: "UPDATE",
+            actionLabel: "측정완료 일괄반영",
+            actor,
+            record: { id: "", workNo: "", lotNo: "", client: "", title: `완료 측정건 측정완료 일괄 반영 (${okCnt}건)` },
+            summary: `완료 상태 측정·분석건 ${okCnt}건의 작업수량을 측정완료로 일괄 반영`,
+            changes: [{ field: "qtyMeasured", label: "측정완료", before: "미입력", after: `작업수량 동일 (${okCnt}건)` }]
+          });
+        }
+        renderAll();
+        renderDefectDashboard();
+        showToast(`완료 측정건 ${okCnt}건의 측정완료 수량이 반영되었습니다.`);
+      } catch (err) {
+        alert("측정완료 일괄 반영 중 오류: " + err.message);
+      }
+    };
 
     function calcLotDefectStats(rootRec, allChildrenMap) {
       const info = calcRecordDefectInfo(rootRec);
@@ -6454,10 +6549,11 @@
       const firstWork = toNum(getEffectiveWorkQty(rootRec));
       const firstDel = toNum(rootRec.qtyDelivered);
       const firstStk = toNum(rootRec.qtyStock);
+      const firstMsr = toNum(rootRec.qtyMeasured);
       const firstDefect = toNum(rootRec.qtyDefect);
       const hasBlankWork = String(getEffectiveWorkQty(rootRec)).trim() === "" || firstWork <= 0;
       const children = allChildrenMap.get(rootRec.id) || [];
-      let reworkWork = 0, reworkPass = 0, reworkDel = 0, reworkStk = 0;
+      let reworkWork = 0, reworkPass = 0, reworkDel = 0, reworkStk = 0, reworkMsr = 0;
       children.forEach(c => {
         const cInfo = calcRecordDefectInfo(c);
         const cBase = cInfo ? cInfo.base : 0;
@@ -6466,6 +6562,7 @@
         reworkPass += Math.max(0, cBase - cDef);
         reworkDel += toNum(c.qtyDelivered);
         reworkStk += toNum(c.qtyStock);
+        reworkMsr += toNum(c.qtyMeasured);
       });
       const recovered = Math.min(firstDefect, reworkPass);
       const finalDefect = Math.max(0, firstDefect - recovered);
@@ -6474,16 +6571,19 @@
         firstWork,
         firstDel,
         firstStk,
+        firstMsr,
         firstDefect,
         finalDefect,
         recovered,
         reworkWork,
         reworkDel,
         reworkStk,
+        reworkMsr,
         reworkCount: children.length,
         hasBlankWork,
         totalDel: firstDel + reworkDel,
-        totalStk: firstStk + reworkStk
+        totalStk: firstStk + reworkStk,
+        totalMsr: firstMsr + reworkMsr
       };
     }
 
@@ -6501,7 +6601,7 @@
       // 기간 내 1차 원본 건만 집계 모수로 사용 (부모가 삭제된 고아 재입고건은 단독 처리)
       const rootList = periodList.filter(r => !r.parentRecordId || !allIds.has(r.parentRecordId));
 
-      let totalFirstWQ = 0, totalReworkWQ = 0, totalFirstDel = 0, totalReworkDel = 0, totalFirstStk = 0, totalReworkStk = 0;
+      let totalFirstWQ = 0, totalReworkWQ = 0, totalFirstDel = 0, totalReworkDel = 0, totalFirstStk = 0, totalReworkStk = 0, totalFirstMsr = 0, totalReworkMsr = 0;
       let totalFirstDef = 0, totalFinalDef = 0, totalRecovered = 0, totalBase = 0;
       let blankWorkCnt = 0, blankWorkOutSum = 0, mismatchDoneCnt = 0, mismatchOpenCnt = 0;
       const auditItems = [];
@@ -6514,30 +6614,36 @@
         totalReworkDel += st.reworkDel;
         totalFirstStk += st.firstStk;
         totalReworkStk += st.reworkStk;
+        totalFirstMsr += st.firstMsr;
+        totalReworkMsr += st.reworkMsr;
         totalFirstDef += st.firstDefect;
         totalFinalDef += st.finalDefect;
         totalRecovered += st.recovered;
         totalBase += st.firstBase;
 
-        const outSum = st.firstDel + st.firstStk + st.firstDefect;
+        const outSum = st.firstDel + st.firstStk + st.firstMsr + st.firstDefect;
         const diff = outSum - st.firstWork;
+        const isMeasure = isMeasureAnalysisRecord(r);
         if (st.hasBlankWork && outSum > 0) {
           blankWorkCnt += 1;
           blankWorkOutSum += outSum;
-          auditItems.push({ kind: "BLANK_WORK", record: r, firstWork: 0, firstDel: st.firstDel, firstStk: st.firstStk, firstDef: st.firstDefect, outSum, diff, hasBlankWork: true, reason: "작업수량 미입력" });
+          auditItems.push({ kind: "BLANK_WORK", record: r, firstWork: 0, firstDel: st.firstDel, firstStk: st.firstStk, firstMsr: st.firstMsr, firstDef: st.firstDefect, outSum, diff, hasBlankWork: true, canAutoFillMeasured: false, reason: "작업수량 미입력" });
         } else if (!st.hasBlankWork && diff !== 0) {
           if (isCompletedStatus(r.status)) {
             mismatchDoneCnt += 1;
-            auditItems.push({ kind: "MISMATCH_DONE", record: r, firstWork: st.firstWork, firstDel: st.firstDel, firstStk: st.firstStk, firstDef: st.firstDefect, outSum, diff, hasBlankWork: false, reason: diff > 0 ? "납품+재고+불량 초과" : "납품+재고+불량 부족" });
+            const canAutoFillMeasured = isMeasure && st.firstWork > 0 && outSum === 0;
+            const reason = diff > 0 ? "합계 초과" : (canAutoFillMeasured ? "측정완료 미입력" : (isMeasure ? "측정완료 수량 부족" : "납품+재고+불량 부족"));
+            auditItems.push({ kind: "MISMATCH_DONE", record: r, firstWork: st.firstWork, firstDel: st.firstDel, firstStk: st.firstStk, firstMsr: st.firstMsr, firstDef: st.firstDefect, outSum, diff, hasBlankWork: false, canAutoFillMeasured, reason });
           } else {
             mismatchOpenCnt += 1;
-            auditItems.push({ kind: "MISMATCH_OPEN", record: r, firstWork: st.firstWork, firstDel: st.firstDel, firstStk: st.firstStk, firstDef: st.firstDefect, outSum, diff, hasBlankWork: false, reason: "미완료 (분배 전/차이)" });
+            auditItems.push({ kind: "MISMATCH_OPEN", record: r, firstWork: st.firstWork, firstDel: st.firstDel, firstStk: st.firstStk, firstMsr: st.firstMsr, firstDef: st.firstDefect, outSum, diff, hasBlankWork: false, canAutoFillMeasured: false, reason: "미완료 (분배 전/차이)" });
           }
         }
       });
 
       const totalDel = totalFirstDel + totalReworkDel;
       const totalStk = totalFirstStk + totalReworkStk;
+      const totalMsr = totalFirstMsr + totalReworkMsr;
       const firstAvgRate = totalBase > 0 ? (totalFirstDef / totalBase) * 100 : 0;
       const finalAvgRate = totalBase > 0 ? (totalFinalDef / totalBase) * 100 : 0;
 
@@ -6547,6 +6653,10 @@
       document.getElementById("sumDeliveredSub").textContent = totalReworkDel > 0 ? `1차 ${totalFirstDel.toLocaleString()} · 재입고/추가 ${totalReworkDel.toLocaleString()}` : `1차 기준`;
       document.getElementById("sumStock").textContent = `${totalStk.toLocaleString()} ea`;
       document.getElementById("sumStockSub").textContent = totalReworkStk > 0 ? `1차 ${totalFirstStk.toLocaleString()} · 재입고/추가 ${totalReworkStk.toLocaleString()}` : `1차 기준`;
+      const sumMsrEl = document.getElementById("sumMeasured");
+      const sumMsrSubEl = document.getElementById("sumMeasuredSub");
+      if (sumMsrEl) sumMsrEl.textContent = `${totalMsr.toLocaleString()} ea`;
+      if (sumMsrSubEl) sumMsrSubEl.textContent = totalReworkMsr > 0 ? `1차 ${totalFirstMsr.toLocaleString()} · 추가 ${totalReworkMsr.toLocaleString()}` : `측정·분석건`;
       document.getElementById("sumDefect").textContent = `${totalFinalDef.toLocaleString()} ea`;
       document.getElementById("sumRecoveredSub").textContent = totalRecovered > 0 ? `1차 ${totalFirstDef.toLocaleString()} ea − 회수 ${totalRecovered.toLocaleString()} ea` : `1차 ${totalFirstDef.toLocaleString()} ea (회수 없음)`;
       document.getElementById("sumDefectRate").textContent = `${firstAvgRate.toFixed(1)}%`;
@@ -6554,7 +6664,7 @@
       document.getElementById("sumFinalDefectRate").textContent = `${finalAvgRate.toFixed(1)}%`;
       document.getElementById("sumFinalPassInfo").textContent = `${totalFinalDef.toLocaleString()} / ${totalBase.toLocaleString()} ea · 양품률 ${(totalBase > 0 ? Math.max(0, 100 - finalAvgRate) : 100).toFixed(1)}%`;
 
-      const firstOutTotal = totalFirstDel + totalFirstStk + totalFirstDef;
+      const firstOutTotal = totalFirstDel + totalFirstStk + totalFirstMsr + totalFirstDef;
       const firstGap = firstOutTotal - totalFirstWQ;
       const gapTxt = firstGap === 0 ? "일치" : `차이 ${firstGap > 0 ? "+" : ""}${firstGap.toLocaleString()} ea`;
       const reasons = [];
@@ -6563,7 +6673,7 @@
       if (mismatchOpenCnt > 0) reasons.push(`진행중·차이 ${mismatchOpenCnt}건`);
       const sumEl = document.getElementById("defectAuditSummary");
       if (sumEl) {
-        sumEl.innerHTML = `<strong>1차 검산:</strong> 납품 ${totalFirstDel.toLocaleString()} + 재고 ${totalFirstStk.toLocaleString()} + 1차불량 ${totalFirstDef.toLocaleString()} = <strong>${firstOutTotal.toLocaleString()} ea</strong> <span class="text-slate-400 mx-1">vs</span> 1차 작업수량 <strong>${totalFirstWQ.toLocaleString()} ea</strong> (<span class="${firstGap === 0 ? "text-emerald-700 font-bold" : "text-[#b42313] font-bold"}">${gapTxt}</span>)${reasons.length > 0 ? ` <span class="text-slate-500">· ${reasons.join(" / ")}</span>` : ""}`;
+        sumEl.innerHTML = `<strong>1차 검산:</strong> 납품 ${totalFirstDel.toLocaleString()} + 재고 ${totalFirstStk.toLocaleString()} + 측정완료 ${totalFirstMsr.toLocaleString()} + 1차불량 ${totalFirstDef.toLocaleString()} = <strong>${firstOutTotal.toLocaleString()} ea</strong> <span class="text-slate-400 mx-1">vs</span> 1차 작업수량 <strong>${totalFirstWQ.toLocaleString()} ea</strong> (<span class="${firstGap === 0 ? "text-emerald-700 font-bold" : "text-[#b42313] font-bold"}">${gapTxt}</span>)${reasons.length > 0 ? ` <span class="text-slate-500">· ${reasons.join(" / ")}</span>` : ""}`;
       }
       lastDefectAuditItems = auditItems.sort((a, b) => {
         const rank = { MISMATCH_DONE: 0, BLANK_WORK: 1, MISMATCH_OPEN: 2 };
@@ -6634,13 +6744,15 @@
       rootList.forEach(r => {
         const cat = normalizeCategory(r.category) || "기타";
         const st = calcLotDefectStats(r, allChildrenMap);
-        if (!catMap[cat]) catMap[cat] = { cat, count: 0, wq: 0, del: 0, rwDel: 0, stk: 0, rwStk: 0, firstDef: 0, finalDef: 0, base: 0 };
+        if (!catMap[cat]) catMap[cat] = { cat, count: 0, wq: 0, del: 0, rwDel: 0, stk: 0, rwStk: 0, msr: 0, rwMsr: 0, firstDef: 0, finalDef: 0, base: 0 };
         catMap[cat].count += 1;
         catMap[cat].wq += st.firstWork;
         catMap[cat].del += st.totalDel;
         catMap[cat].rwDel += st.reworkDel;
         catMap[cat].stk += st.totalStk;
         catMap[cat].rwStk += st.reworkStk;
+        catMap[cat].msr += st.totalMsr;
+        catMap[cat].rwMsr += st.reworkMsr;
         catMap[cat].firstDef += st.firstDefect;
         catMap[cat].finalDef += st.finalDefect;
         catMap[cat].base += st.firstBase;
@@ -6652,13 +6764,14 @@
       })).sort((a, b) => b.count - a.count);
 
       document.getElementById("categoryDefectTableBody").innerHTML = cRows.length === 0
-        ? `<tr><td colspan="8" class="py-8 text-center text-xs text-slate-400">해당 기간에 등록된 업무 데이터가 없습니다.</td></tr>`
+        ? `<tr><td colspan="9" class="py-8 text-center text-xs text-slate-400">해당 기간에 등록된 업무 데이터가 없습니다.</td></tr>`
         : cRows.map((c, i) => `<tr class="dense-row ${i % 2 === 0 ? "dense-row-odd" : "dense-row-even"}">
             <td class="font-bold text-slate-900 whitespace-nowrap">${esc(c.cat)}</td>
             <td style="text-align:right" class="tab-num text-slate-700">${c.count}건</td>
             <td style="text-align:right" class="tab-num font-bold text-[#1f5a92] whitespace-nowrap">${c.wq.toLocaleString()} ea</td>
             <td style="text-align:right" class="tab-num font-semibold text-slate-800 whitespace-nowrap">${c.del.toLocaleString()} ea${c.rwDel > 0 ? ` <span class="text-[10px] font-normal text-slate-400" title="재입고·추가등록 포함분">(+${c.rwDel.toLocaleString()})</span>` : ""}</td>
             <td style="text-align:right" class="tab-num font-semibold text-slate-700 whitespace-nowrap">${c.stk.toLocaleString()} ea${c.rwStk > 0 ? ` <span class="text-[10px] font-normal text-slate-400" title="재입고·추가등록 포함분">(+${c.rwStk.toLocaleString()})</span>` : ""}</td>
+            <td style="text-align:right" class="tab-num font-semibold ${c.msr > 0 ? "text-[#1f5a92]" : "text-slate-400"} whitespace-nowrap">${c.msr > 0 ? `${c.msr.toLocaleString()} ea` : "-"}${c.rwMsr > 0 ? ` <span class="text-[10px] font-normal text-slate-400" title="추가등록 포함분">(+${c.rwMsr.toLocaleString()})</span>` : ""}</td>
             <td style="text-align:right" class="tab-num font-bold whitespace-nowrap"><span class="${c.firstDef > 0 ? "text-[#b42313]" : "text-slate-400"}">${c.firstDef.toLocaleString()}</span> <span class="text-slate-400 font-normal">→</span> <span class="${c.finalDef > 0 ? "text-[#92400e]" : "text-slate-800"}">${c.finalDef.toLocaleString()} ea</span></td>
             <td>${rateBarHtml(c.firstRate)}</td>
             <td>${rateBarHtml(c.finalRate)}</td>
@@ -7225,7 +7338,7 @@
           document.getElementById("reworkBannerText").textContent = "🔄 원본 항목 아래에 연결된 추가등록(재입고) 이력을 수정 중입니다.";
         }
         document.getElementById("editRecordId").value = record.id; document.getElementById("fWorkDate").value = record.workDate; document.getElementById("fSalesDueDate").value = record.salesDueDate || ""; document.getElementById("fCompletedDate").value = record.completedDate || ""; document.getElementById("fWorkNo").value = record.workNo; document.getElementById("fStatus").value = normalizeStatus(record.status); document.getElementById("fCategory").value = normalizeCategory(record.category); document.getElementById("fWorker").value = record.worker; document.getElementById("fTitle").value = record.title; document.getElementById("fLotNo").value = record.lotNo || ""; document.getElementById("fClient").value = record.client || ""; document.getElementById("fVendor").value = record.vendor || ""; document.getElementById("fProductName").value = record.productName || ""; document.getElementById("fPartNo").value = record.partNo || "";
-        document.getElementById("fQtyWork").value = getEffectiveWorkQty(record); document.getElementById("fQtyDelivered").value = record.qtyDelivered ?? ""; document.getElementById("fQtyStock").value = record.qtyStock ?? ""; document.getElementById("fStockTransferred").checked = Boolean(record.stockTransferred); document.getElementById("fQtyDefect").value = record.qtyDefect ?? "";
+        document.getElementById("fQtyWork").value = getEffectiveWorkQty(record); document.getElementById("fQtyDelivered").value = record.qtyDelivered ?? ""; document.getElementById("fQtyStock").value = record.qtyStock ?? ""; document.getElementById("fStockTransferred").checked = Boolean(record.stockTransferred); document.getElementById("fQtyMeasured").value = record.qtyMeasured ?? ""; document.getElementById("fQtyDefect").value = record.qtyDefect ?? "";
         const subs = Array.isArray(record.subItems) ? record.subItems : []; buildSubItemsRows(subs); toggleSubItemsSection(subs.length > 0);
         document.getElementById("fReportStatus").value = (!record.reportStatus || record.reportStatus === "해당없음") ? "" : record.reportStatus;
         document.getElementById("fCoatingDataStatus").value = (!record.coatingDataStatus || record.coatingDataStatus === "해당없음") ? "" : record.coatingDataStatus;
@@ -7238,7 +7351,7 @@
         document.getElementById("fIssueReason").value = record.issueReason || "";
       } else {
         const today = getTodayKst(), seq = String(records.filter(r => r.workDate === today).length + 1).padStart(3, "0");
-        document.getElementById("formModalTitle").textContent = "새 품질 업무 등록"; document.getElementById("editRecordId").value = ""; document.getElementById("fWorkDate").value = today; document.getElementById("fSalesDueDate").value = ""; document.getElementById("fCompletedDate").value = ""; document.getElementById("fWorkNo").value = `Q-${today.replace(/-/g, "")}-${seq}`; document.getElementById("fStatus").value = "작업예정"; document.getElementById("fReportStatus").value = PENDING_DEFAULTS.fReportStatus; document.getElementById("fCoatingDataStatus").value = PENDING_DEFAULTS.fCoatingDataStatus; document.getElementById("fPackingStatus").value = PENDING_DEFAULTS.fPackingStatus; document.getElementById("fPacker").value = ""; document.getElementById("fPackingNote").value = ""; document.getElementById("fPhotoUpdateStatus").value = PENDING_DEFAULTS.fPhotoUpdateStatus; document.getElementById("fVendor").value = ""; document.getElementById("fQtyWork").value = ""; document.getElementById("fStockTransferred").checked = false;
+        document.getElementById("formModalTitle").textContent = "새 품질 업무 등록"; document.getElementById("editRecordId").value = ""; document.getElementById("fWorkDate").value = today; document.getElementById("fSalesDueDate").value = ""; document.getElementById("fCompletedDate").value = ""; document.getElementById("fWorkNo").value = `Q-${today.replace(/-/g, "")}-${seq}`; document.getElementById("fStatus").value = "작업예정"; document.getElementById("fReportStatus").value = PENDING_DEFAULTS.fReportStatus; document.getElementById("fCoatingDataStatus").value = PENDING_DEFAULTS.fCoatingDataStatus; document.getElementById("fPackingStatus").value = PENDING_DEFAULTS.fPackingStatus; document.getElementById("fPacker").value = ""; document.getElementById("fPackingNote").value = ""; document.getElementById("fPhotoUpdateStatus").value = PENDING_DEFAULTS.fPhotoUpdateStatus; document.getElementById("fVendor").value = ""; document.getElementById("fQtyWork").value = ""; document.getElementById("fQtyMeasured").value = ""; document.getElementById("fStockTransferred").checked = false;
         document.getElementById("fHadIssue").checked = false; document.getElementById("fIssueDate").value = ""; document.getElementById("fIssueReason").value = "";
         buildSubItemsRows([]); toggleSubItemsSection(false);
       }
@@ -7321,11 +7434,12 @@
       const pq = id => { const raw = document.getElementById(id).value.trim(); return raw === "" ? "" : Number(raw); };
       const subItems = collectSubItemsFromForm();
       let qtyWork = pq("fQtyWork"), qtyWorkDone = "", qtyIncoming = "", qtyDelivered = pq("fQtyDelivered"), qtyStock = pq("fQtyStock"), qtyDefect = pq("fQtyDefect");
-      if (![qtyWork, qtyDelivered, qtyStock, qtyDefect].some(v => v !== "") && subItems.length > 0) {
+      const qtyMeasured = isQtyMeasuredVisibleInForm() ? pq("fQtyMeasured") : "";
+      if (![qtyWork, qtyDelivered, qtyStock, qtyMeasured, qtyDefect].some(v => v !== "") && subItems.length > 0) {
         const { sumW, sumS, sumD, sumDl } = recalcSubItemsSummary();
         qtyWork = sumW; qtyStock = sumS; qtyDefect = sumD; qtyDelivered = sumDl;
       }
-      if (!isFormPlanned() && ![qtyWork, qtyDelivered, qtyStock, qtyDefect].some(v => v !== "")) { alert("필수 항목 안내: [수량 현황] 항목 중 최소 1개 이상 숫자를 입력해 주세요.\n(담당자가 '작업예정'이면 수량 없이 저장할 수 있습니다.)"); document.getElementById("qtySection").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+      if (!isFormPlanned() && ![qtyWork, qtyDelivered, qtyStock, qtyMeasured, qtyDefect].some(v => v !== "")) { alert("필수 항목 안내: [수량 현황] 항목 중 최소 1개 이상 숫자를 입력해 주세요.\n(담당자가 '작업예정'이면 수량 없이 저장할 수 있습니다.)"); document.getElementById("qtySection").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
       const reportStatus = document.getElementById("fReportStatus").value.trim(), coatingDataStatus = document.getElementById("fCoatingDataStatus").value.trim();
       const packingStatus = document.getElementById("fPackingStatus").value.trim(), photoUpdateStatus = document.getElementById("fPhotoUpdateStatus").value.trim();
       syncFormStage();
@@ -7402,7 +7516,7 @@
         calSyncedDueVal = "";
       }
 
-      const payload = { id, parentRecordId, workDate: document.getElementById("fWorkDate").value, salesDueDate: salesDueDateVal, calendarEventId: calEventIdVal, calendarName: calNameVal, calendarSyncedDueDate: calSyncedDueVal, completedDate: completedDateVal, completedDateAuto: Boolean(completedDateVal && document.getElementById("fCompletedDate").dataset.auto === completedDateVal), workNo: document.getElementById("fWorkNo").value, status: statusVal, hadIssue: hadIssueVal, issueDate: hadIssueVal ? issueDateVal : "", issueReason: hadIssueVal ? issueReasonVal : "", category: document.getElementById("fCategory").value, worker: document.getElementById("fWorker").value.trim(), title: document.getElementById("fTitle").value.trim(), lotNo: document.getElementById("fLotNo").value.trim(), client: document.getElementById("fClient").value.trim(), vendor: document.getElementById("fVendor").value.trim(), productName: document.getElementById("fProductName").value.trim(), partNo: document.getElementById("fPartNo").value.trim(), qtyWork, qtyWorkDone, qtyIncoming, qtyDelivered, qtyStock, qtyDefect, subItems, reportStatus, coatingDataStatus, description: document.getElementById("fDescription").value.trim(), judgment: document.getElementById("fJudgment").value, result: document.getElementById("fResult").value.trim(), remarks: document.getElementById("fRemarks").value.trim(), stockTransferred: stockChk, stockTransferredAt: stockAt, certificateData: existingLocal?.certificateData || null, packingStatus, packer: document.getElementById("fPacker").value.trim(), packingNote: document.getElementById("fPackingNote").value.trim(), photoUpdateStatus, photos: [], photoCount: tempPhotos.length, photoBytes: tempPhotos.reduce((a, s) => a + getByteLength(s), 0), docBytes: totalDocBytes, files: docMetaList, createdAt: existingLocal?.createdAt || nowMs, createdBy: existingLocal?.createdBy || actor, updatedAt: nowMs, updatedBy: actor, version: (existingLocal?.version || 0) + 1 };
+      const payload = { id, parentRecordId, workDate: document.getElementById("fWorkDate").value, salesDueDate: salesDueDateVal, calendarEventId: calEventIdVal, calendarName: calNameVal, calendarSyncedDueDate: calSyncedDueVal, completedDate: completedDateVal, completedDateAuto: Boolean(completedDateVal && document.getElementById("fCompletedDate").dataset.auto === completedDateVal), workNo: document.getElementById("fWorkNo").value, status: statusVal, hadIssue: hadIssueVal, issueDate: hadIssueVal ? issueDateVal : "", issueReason: hadIssueVal ? issueReasonVal : "", category: document.getElementById("fCategory").value, worker: document.getElementById("fWorker").value.trim(), title: document.getElementById("fTitle").value.trim(), lotNo: document.getElementById("fLotNo").value.trim(), client: document.getElementById("fClient").value.trim(), vendor: document.getElementById("fVendor").value.trim(), productName: document.getElementById("fProductName").value.trim(), partNo: document.getElementById("fPartNo").value.trim(), qtyWork, qtyWorkDone, qtyIncoming, qtyDelivered, qtyStock, qtyMeasured, qtyDefect, subItems, reportStatus, coatingDataStatus, description: document.getElementById("fDescription").value.trim(), judgment: document.getElementById("fJudgment").value, result: document.getElementById("fResult").value.trim(), remarks: document.getElementById("fRemarks").value.trim(), stockTransferred: stockChk, stockTransferredAt: stockAt, certificateData: existingLocal?.certificateData || null, packingStatus, packer: document.getElementById("fPacker").value.trim(), packingNote: document.getElementById("fPackingNote").value.trim(), photoUpdateStatus, photos: [], photoCount: tempPhotos.length, photoBytes: tempPhotos.reduce((a, s) => a + getByteLength(s), 0), docBytes: totalDocBytes, files: docMetaList, createdAt: existingLocal?.createdAt || nowMs, createdBy: existingLocal?.createdBy || actor, updatedAt: nowMs, updatedBy: actor, version: (existingLocal?.version || 0) + 1 };
       if (formPresetOn && payload.worker === "작업예정") payload.docTouched = [...formDocTouched];
 
       try {
@@ -8554,13 +8668,13 @@
     };
 
     window.exportCSV = function () {
-      const headers = ["작업일자", "영업납기일", "작업완료날짜", "차수구분", "고유번호", "관리번호", "고객사", "외주업체", "제품명", "품번", "업무분류", "진행상태", "이슈이력", "이슈발생일", "이슈사유", "검사담당자", "포장여부", "포장담당자", "포장비고", "재고이관여부", "사진업데이트여부", "업무제목", "작업수량(ea)", "납품수량(ea)", "재고수량(ea)", "불량수량(ea)", "불량률(%)", "세부품목내역", "성적서유무", "코팅데이터유무", "작업내용", "판정", "검사결과", "특이사항"];
+      const headers = ["작업일자", "영업납기일", "작업완료날짜", "차수구분", "고유번호", "관리번호", "고객사", "외주업체", "제품명", "품번", "업무분류", "진행상태", "이슈이력", "이슈발생일", "이슈사유", "검사담당자", "포장여부", "포장담당자", "포장비고", "재고이관여부", "사진업데이트여부", "업무제목", "작업수량(ea)", "납품수량(ea)", "재고수량(ea)", "측정완료(ea)", "불량수량(ea)", "불량률(%)", "세부품목내역", "성적서유무", "코팅데이터유무", "작업내용", "판정", "검사결과", "특이사항"];
       const allSorted = [...records].sort((a, b) => (b.workDate || "").localeCompare(a.workDate || "") || (b.updatedAt || 0) - (a.updatedAt || 0));
       const rows = allSorted.map(r => {
         const d = calcRecordDefectInfo(r), rs = (d && d.base > 0) ? d.rate.toFixed(1) + "%" : "0.0%";
         const roundLabel = r.parentRecordId ? "재입고 추가건" : "원본(1차)";
         const st = Array.isArray(r.subItems) && r.subItems.length > 0 ? r.subItems.map(s => `${s.no}.${s.name}(작업:${s.workQty || 0}, 재고:${s.stockQty || 0}, 불량:${s.defectQty || 0}, 납품:${s.deliveredQty || 0})`).join(" / ") : "";
-        return [r.workDate, r.salesDueDate || "", r.completedDate || "", roundLabel, r.workNo, r.lotNo || "", r.client || "", r.vendor || "", (r.productName || "").replace(/\n/g, " "), r.partNo || "", r.category, normalizeStatus(r.status), hasIssueHistory(r) ? (isCompletedStatus(r.status) ? "이슈 후 완료" : isHoldStatus(r.status) ? "보류(이슈)" : "이슈이력") : "", r.issueDate || "", (r.issueReason || "").replace(/\n/g, " "), r.worker, r.packingStatus || "해당없음", r.packer || "", (r.packingNote || "").replace(/\n/g, " "), toNum(r.qtyStock) > 0 ? (r.stockTransferred ? "재고 이관완료" : "재고 이관대기") : "재고없음", r.photoUpdateStatus || "해당없음", r.title, getEffectiveWorkQty(r), r.qtyDelivered ?? "", r.qtyStock ?? "", r.qtyDefect ?? "", rs, st, r.reportStatus || "해당없음", r.coatingDataStatus || "해당없음", (r.description || "").replace(/\n/g, " "), r.judgment || "", (r.result || "").replace(/\n/g, " "), (r.remarks || "").replace(/\n/g, " ")].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",");
+        return [r.workDate, r.salesDueDate || "", r.completedDate || "", roundLabel, r.workNo, r.lotNo || "", r.client || "", r.vendor || "", (r.productName || "").replace(/\n/g, " "), r.partNo || "", r.category, normalizeStatus(r.status), hasIssueHistory(r) ? (isCompletedStatus(r.status) ? "이슈 후 완료" : isHoldStatus(r.status) ? "보류(이슈)" : "이슈이력") : "", r.issueDate || "", (r.issueReason || "").replace(/\n/g, " "), r.worker, r.packingStatus || "해당없음", r.packer || "", (r.packingNote || "").replace(/\n/g, " "), toNum(r.qtyStock) > 0 ? (r.stockTransferred ? "재고 이관완료" : "재고 이관대기") : "재고없음", r.photoUpdateStatus || "해당없음", r.title, getEffectiveWorkQty(r), r.qtyDelivered ?? "", r.qtyStock ?? "", r.qtyMeasured ?? "", r.qtyDefect ?? "", rs, st, r.reportStatus || "해당없음", r.coatingDataStatus || "해당없음", (r.description || "").replace(/\n/g, " "), r.judgment || "", (r.result || "").replace(/\n/g, " "), (r.remarks || "").replace(/\n/g, " ")].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",");
       });
       const blob = new Blob(["\uFEFF" + [headers.join(","), ...rows].join("\n")], { type: "text/csv;charset=utf-8;" }), a = document.createElement("a");
       a.href = URL.createObjectURL(blob); a.download = `ZENOPS_품질팀_업무이력_${getTodayKst()}.csv`; a.click();
