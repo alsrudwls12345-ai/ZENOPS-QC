@@ -408,7 +408,7 @@
         <div class="flex items-baseline gap-2 min-w-0">
           <span class="font-extrabold tracking-wide text-[15px] sm:text-base leading-none whitespace-nowrap">ZENOPS</span>
           <span class="hidden sm:inline text-xs text-white/85 font-medium whitespace-nowrap">품질팀</span>
-          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v57</span>
+          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v59</span>
         </div>
         <div class="flex lg:hidden items-center gap-1.5 shrink-0">
           <button onclick="lockScreenNow()" id="headerLockBtnMobile" class="hidden items-center justify-center px-2 py-1 rounded-[3px] border border-white/30 bg-white/10 hover:bg-white/20 text-xs text-white transition shrink-0" title="화면 잠금">🔒</button>
@@ -465,8 +465,11 @@
           <span class="text-[11px] font-bold text-slate-700 truncate">진행중</span>
           <div class="flex items-center gap-1.5"><span id="statStageProgress" class="kpi-num text-[17px] lg:text-[18px] font-extrabold text-slate-900 leading-none">0</span><span class="hidden lg:inline kpi-arrow">›</span></div>
         </button>
-        <button onclick="quickFilter('서류대기')" id="kpi-서류대기" style="--kpi-accent:#7a5bd0" class="kpi-card kpi-cell px-2.5 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-0.5 lg:gap-1 min-w-0">
-          <span class="text-[11px] font-bold text-slate-700 truncate">서류대기</span>
+        <button onclick="quickFilter('서류대기')" id="kpi-서류대기" title="진행단계가 서류대기이거나, 완료 상태이지만 성적서·코팅데이터가 미완료·대기인 업무 (재입고 포함)" style="--kpi-accent:#7a5bd0" class="kpi-card kpi-cell px-2.5 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-0.5 lg:gap-1 min-w-0">
+          <div class="flex items-center justify-between lg:justify-start gap-1.5 min-w-0 w-full lg:w-auto">
+            <span class="text-[11px] font-bold text-slate-700 truncate">서류대기</span>
+            <span id="statDocDoneChip" title="완료 상태 중 성적서 미완료 또는 코팅데이터 대기 건" class="hidden text-[10px] font-bold text-[#b42313] whitespace-nowrap">누락 0</span>
+          </div>
           <div class="flex items-center gap-1.5"><span id="statStageDoc" class="kpi-num text-[17px] lg:text-[18px] font-extrabold text-slate-900 leading-none">0</span><span class="hidden lg:inline kpi-arrow">›</span></div>
         </button>
         <button onclick="quickFilter('포장대기')" id="kpi-포장대기" style="--kpi-accent:#2b7cc0" class="kpi-card kpi-cell px-2.5 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-0.5 lg:gap-1 min-w-0">
@@ -509,6 +512,14 @@
     </section>
 
     <section id="view-list" class="space-y-2.5 animate-fade">
+      <!-- 서류대기 보기: 서류대기 단계 + 완료 상태 중 성적서·코팅데이터 미완료/대기 건 -->
+      <div id="docTodoBar" class="hidden due-bar px-2.5 py-1.5 flex flex-wrap items-center gap-1.5 text-xs">
+        <span class="text-[11px] font-bold text-slate-700 shrink-0 mr-0.5">서류대기:</span>
+        <button type="button" onclick="setDocWaitSubFilter('ALL')" data-doc-wait="ALL" class="due-pill-btn">전체 <span class="font-bold">0</span></button>
+        <button type="button" onclick="setDocWaitSubFilter('STAGE')" data-doc-wait="STAGE" class="due-pill-btn">서류대기 단계 <span class="font-bold">0</span></button>
+        <button type="button" onclick="setDocWaitSubFilter('DONE_MISSING')" data-doc-wait="DONE_MISSING" class="due-pill-btn">완료·서류누락 <span class="font-bold">0</span></button>
+        <span class="text-[11px] text-slate-500 sm:ml-1">완료 상태여도 성적서 미완료 또는 코팅데이터 대기인 건은 누락 방지를 위해 함께 표시됩니다.</span>
+      </div>
       <!-- 사진정리 보기: 완료됐지만 사진이 남은 업무를 종류별로 -->
       <div id="photoTodoBar" class="hidden due-bar px-2.5 py-1.5 flex flex-wrap items-center gap-1.5 text-xs">
         <span class="text-[11px] font-bold text-slate-700 shrink-0 mr-0.5">사진정리:</span>
@@ -1647,6 +1658,24 @@
           </div>
           <!-- 품번별 스펙 마스터 안내 배너 -->
           <div id="certSpecBanner" class="hidden px-3.5 py-1.5 bg-[#dfeaf5] border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px]"></div>
+          <!-- 외경·두께 기본 공차 기준 입력 바 (행에 공차 미표기 시 검수 기준으로 사용) -->
+          <div id="certGlobalTolBar" class="px-3.5 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <span class="font-extrabold text-slate-700 shrink-0">공차 기준</span>
+              <label class="inline-flex items-center gap-1.5">
+                <span class="text-slate-600 font-semibold whitespace-nowrap">외경/치수</span>
+                <input type="text" id="cDimTol" oninput="onCertGlobalTolInput()" placeholder="예: 0.1 / +0/-0.05" title="Dimension 행의 허용 공차 (예: 0.1, ±0.05, +0/-0.05, 0.5%)" class="w-32 bg-white border border-slate-300 rounded px-2 py-1 text-xs font-mono text-slate-800 focus:border-[#1f5a92] focus:outline-none" />
+                <span class="text-[10.5px] text-slate-400">mm</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5">
+                <span class="text-slate-600 font-semibold whitespace-nowrap">두께</span>
+                <input type="text" id="cThkTol" oninput="onCertGlobalTolInput()" placeholder="예: 0.1 / ±0.05" title="Thickness 행의 허용 공차 (예: 0.1, ±0.05, +0/-0.1)" class="w-32 bg-white border border-slate-300 rounded px-2 py-1 text-xs font-mono text-slate-800 focus:border-[#1f5a92] focus:outline-none" />
+                <span class="text-[10.5px] text-slate-400">mm</span>
+              </label>
+              <button type="button" onclick="applyGlobalTolsToCertSpecs()" title="입력한 공차를 공차가 비어 있는 Dimension·Thickness 행의 Specification 문구에도 추가합니다" class="dense-btn-outline text-[10.5px] py-0.5 px-2 text-[#1f5a92] border-[#1f5a92]">표에 표기 반영</button>
+            </div>
+            <span class="text-[10.5px] text-slate-400">숫자만 입력 시 ± 적용 · 행에 직접 적은 공차가 우선</span>
+          </div>
           <!-- 실시간 공차/오타 경고 요약 -->
           <div id="certLiveCheckBar" class="hidden px-3.5 py-2 bg-rose-50/70 border-b border-rose-200 text-[11px] space-y-1"></div>
           <div class="overflow-x-auto">
@@ -2351,6 +2380,26 @@
     }
 
     // ===== 사진정리: 업무는 완료됐지만 사진이 남은 건 (포장 완료된 납품건 + 포장 해당없음인 수입검사 등) =====
+    const DOC_WAIT_MODE = "서류대기";
+    let docWaitSubFilter = "ALL";
+    function hasPendingDocs(r) {
+      if (!r) return false;
+      return r.reportStatus === "성적서 미완료" || r.coatingDataStatus === "코팅데이터 대기";
+    }
+    function isDoneWithPendingDocs(r) {
+      return Boolean(r) && isCompletedStatus(r.status) && hasPendingDocs(r);
+    }
+    function isDocWaitItem(r) {
+      if (!r) return false;
+      return normalizeStatus(r.status) === DOC_WAIT_MODE || isDoneWithPendingDocs(r);
+    }
+    function getPendingDocLabels(r) {
+      const list = [];
+      if (r?.reportStatus === "성적서 미완료") list.push("성적서 미완료");
+      if (r?.coatingDataStatus === "코팅데이터 대기") list.push("코팅데이터 대기");
+      return list;
+    }
+
     const PHOTO_MODE = "사진정리";
     let photoTypeFilter = "ALL";
     function isPhotoTodo(r) { return isCompletedStatus(r.status) && r.photoUpdateStatus === "사진 미완료"; }
@@ -4214,7 +4263,8 @@
       if (rec.coatingDataStatus === "코팅데이터 대기") left.push("코팅데이터");
       if (rec.packingStatus === "포장 미완료") left.push("포장");
       if (document.getElementById("fPhotoUpdateStatus").value === "사진 미완료") left.push("사진");
-      if (el) el.innerHTML = `저장 단계: ${statusBadge(rec.status)} <span class="text-slate-400 mx-1">/</span> <span>${left.length ? `남은 것: ${left.join(" · ")}` : "남은 것 없음"}</span>`;
+      const doneDocWarn = (rec.status === "완료" && hasPendingDocs(rec)) ? ` <span class="text-[#b42313] font-bold">(완료 후에도 서류대기에 표시)</span>` : "";
+      if (el) el.innerHTML = `저장 단계: ${statusBadge(rec.status)} <span class="text-slate-400 mx-1">/</span> <span>${left.length ? `남은 것: ${left.join(" · ")}` : "남은 것 없음"}</span>${doneDocWarn}`;
       if (btn) btn.textContent = formStageMode === "auto" ? "자동 적용 중" : "자동으로 맞추기";
     }
     window.setFormStageManual = function (v) { formStageMode = "manual"; handleStatusChange(v); if (v !== "완료") setFormStageValue(v); renderFormStagePreview(); };
@@ -4586,6 +4636,15 @@
       showToast("업무를 현재 상태 그대로 복제했습니다. 확인 후 저장하세요.");
     };
 
+    window.confirmDuplicateFromList = function (recordId) {
+      closeQuickStatusPopover();
+      const src = records.find(r => r.id === recordId);
+      if (!src) return;
+      const msg = `[${formatQuickConfirmTarget(src)}]\n\n• 이 업무의 현재 상태·내용 그대로 복제 등록 창을 엽니다.\n  (첨부파일·성적서 저장본 제외 · 저장 전까지 등록되지 않음)\n\n복제하시겠습니까?`;
+      if (!confirm(msg)) return;
+      openDuplicateModal(recordId);
+    };
+
     window.triggerDuplicateFromDetail = function () {
       const id = selectedRecordId;
       if (!id) return;
@@ -4602,12 +4661,17 @@
       const packFilterVals = [...selectedPackingFilters].filter(v => ["포장 완료", "포장 미완료", "해당없음"].includes(v));
       const stockFilterVals = [...selectedPackingFilters].filter(v => ["재고 이관대기", "재고 이관완료"].includes(v));
       return records.filter(r => {
-        // 사진정리에서는 재입고로 추가등록한 건도 따로 보여줌
-        if (quickFilterMode !== PHOTO_MODE && r.parentRecordId && records.some(p => p.id === r.parentRecordId)) return false;
+        // 사진정리·서류대기에서는 재입고로 추가등록한 건도 누락 없이 따로 보여줌
+        if (quickFilterMode !== PHOTO_MODE && quickFilterMode !== DOC_WAIT_MODE && r.parentRecordId && records.some(p => p.id === r.parentRecordId)) return false;
         const normSt = normalizeStatus(r.status);
         if (quickFilterMode === PHOTO_MODE && (!isPhotoTodo(r) || (photoTypeFilter !== "ALL" && getPhotoType(r) !== photoTypeFilter))) return false;
+        if (quickFilterMode === DOC_WAIT_MODE) {
+          if (!isDocWaitItem(r)) return false;
+          if (docWaitSubFilter === "STAGE" && normSt !== DOC_WAIT_MODE) return false;
+          if (docWaitSubFilter === "DONE_MISSING" && !isDoneWithPendingDocs(r)) return false;
+        }
         if (quickFilterMode === "TODAY" && r.workDate !== todayStr) return false;
-        if (STAGE_META[quickFilterMode] && normSt !== quickFilterMode) return false;
+        if (quickFilterMode !== DOC_WAIT_MODE && STAGE_META[quickFilterMode] && normSt !== quickFilterMode) return false;
         if (quickFilterMode === "PACK_DONE" && r.packingStatus !== "포장 완료") return false;
         if (dueFilterMode !== "ALL") {
           const di = getSalesDueInfo(r);
@@ -4618,6 +4682,7 @@
         if (st === "ACTIVE_ONLY") { if (normSt === "완료") return false; }
         else if (st === "ISSUE_ALL") { if (!hasIssueHistory(r)) return false; }
         else if (st === "ISSUE_DONE") { if (!(hasIssueHistory(r) && normSt === "완료")) return false; }
+        else if (st === DOC_WAIT_MODE) { if (!isDocWaitItem(r)) return false; }
         else if (st && normSt !== normalizeStatus(st)) return false;
         if (packFilterVals.length > 0 && !packFilterVals.includes(r.packingStatus || "해당없음")) return false;
         if (stockFilterVals.length > 0) {
@@ -4877,11 +4942,43 @@
     window.quickFilter = function (mode) {
       quickFilterMode = (mode === "ALL" || quickFilterMode !== mode) ? mode : "ALL";
       photoTypeFilter = "ALL";
+      docWaitSubFilter = "ALL";
       listCurrentPage = 1;
       syncQuickAndDueUI();
       if (currentTab !== "list") switchTab("list");
       renderAll();
     };
+
+    window.setDocWaitSubFilter = function (mode) {
+      docWaitSubFilter = mode || "ALL";
+      listCurrentPage = 1;
+      renderAll();
+    };
+    function syncDocTodoUI() {
+      let stageCnt = 0, doneMissingCnt = 0;
+      records.forEach(r => {
+        if (normalizeStatus(r.status) === DOC_WAIT_MODE) stageCnt += 1;
+        else if (isDoneWithPendingDocs(r)) doneMissingCnt += 1;
+      });
+      const totalCnt = stageCnt + doneMissingCnt;
+      const numEl = document.getElementById("statStageDoc");
+      if (numEl) numEl.textContent = totalCnt;
+      const chipEl = document.getElementById("statDocDoneChip");
+      if (chipEl) {
+        chipEl.textContent = `누락 ${doneMissingCnt}`;
+        chipEl.classList.toggle("hidden", doneMissingCnt === 0);
+      }
+      const bar = document.getElementById("docTodoBar");
+      if (bar) {
+        bar.classList.toggle("hidden", quickFilterMode !== DOC_WAIT_MODE);
+        const cntMap = { ALL: totalCnt, STAGE: stageCnt, DONE_MISSING: doneMissingCnt };
+        bar.querySelectorAll("[data-doc-wait]").forEach(b => {
+          const k = b.dataset.docWait;
+          b.querySelector("span").textContent = cntMap[k] ?? 0;
+          b.classList.toggle("is-active", k === docWaitSubFilter);
+        });
+      }
+    }
 
     window.setPhotoType = function (type) {
       photoTypeFilter = type;
@@ -5190,10 +5287,10 @@
       document.getElementById("statToday").textContent = todayWorkCnt;
       document.getElementById("statStagePlanned").textContent = stageCounts["작업예정"];
       document.getElementById("statStageProgress").textContent = stageCounts["진행중"];
-      document.getElementById("statStageDoc").textContent = stageCounts["서류대기"];
       document.getElementById("statStagePack").textContent = stageCounts["포장대기"];
       document.getElementById("statStageDone").textContent = stageCounts["완료"];
       document.getElementById("statHold").textContent = stageCounts["보류"];
+      syncDocTodoUI();
       syncPhotoTodoUI();
       document.getElementById("dueCntOverdue").textContent = dueCounts.OVERDUE;
       document.getElementById("dueCntToday").textContent = dueCounts.TODAY;
@@ -5245,7 +5342,7 @@
           const childKindLabel = isIncomingTitle ? "재입고" : "추가등록";
 
           const actionBtns = (isIncomingTitle || children.length > 0) ? `<div class="flex flex-wrap items-center gap-1 mt-1" onclick="event.stopPropagation()">
-            ${isIncomingTitle && !(quickFilterMode === PHOTO_MODE && r.parentRecordId) ? `<button type="button" onclick="openReworkModal('${r.id}')" class="text-[10.5px] font-semibold px-2 py-0.5 rounded-[2px] bg-white text-slate-700 border border-[#cbd5e1] hover:bg-slate-100 transition">+ 재입고 추가등록</button>` : ""}
+            ${isIncomingTitle && !((quickFilterMode === PHOTO_MODE || quickFilterMode === DOC_WAIT_MODE) && r.parentRecordId) ? `<button type="button" onclick="openReworkModal('${r.id}')" class="text-[10.5px] font-semibold px-2 py-0.5 rounded-[2px] bg-white text-slate-700 border border-[#cbd5e1] hover:bg-slate-100 transition">+ 재입고 추가등록</button>` : ""}
             ${children.length > 0 ? `<button type="button" onclick="toggleReworkExpand('${r.id}')" class="text-[10.5px] font-semibold px-2 py-0.5 rounded-[2px] bg-[#edf1f5] text-[#1f5a92] border border-[#cbd5e1] hover:bg-[#dfeaf5] transition">${childKindLabel} 내역 ${children.length}건 ${isExp ? "▴" : "▾"}</button>` : ""}
           </div>` : "";
 
@@ -5289,7 +5386,7 @@
           if (pCnt > 0) attParts.push(`<div>사진 ${pCnt}</div>`);
           if ((r.files?.length || 0) > 0) attParts.push(`<div>파일 ${r.files.length}</div>`);
           const attHtml = attParts.length > 0 ? attParts.join("") : `<span class="text-slate-400">-</span>`;
-          return `${grpHdrRow}<tr onclick="openDetailModal('${r.id}')" class="dense-row ${zebraCls}${isPlannedRow ? " is-planned-row" : ""} cursor-pointer"><td><div class="font-bold text-slate-900 font-mono text-[11px]">${esc(r.workDate)}</div>${dueLineHtml ? `<div class="mt-0.5">${dueLineHtml}</div>` : ""}${r.completedDate ? `<div class="text-[10px] font-semibold text-emerald-700 mt-0.5">완료 ${esc(r.completedDate.slice(5))}</div>` : `<div class="text-[10px] font-mono text-slate-400 truncate mt-0.5">${esc(r.workNo)}</div>`}</td><td class="break-words">${r.lotNo || orgLine ? `<div class="font-bold text-[#1f5a92] leading-snug">${esc(r.lotNo || "-")}</div><div class="text-slate-600 text-[11px] mt-0.5 truncate" title="${esc(orgLine)}">${esc(orgLine || "-")}</div>` : `<span class="text-slate-400">-</span>`}</td><td>${r.productName || r.partNo ? `<div class="font-semibold text-slate-800 truncate" title="${esc(r.productName || "")}">${esc(r.productName || "-")}</div><div class="text-slate-500 text-[11px] truncate mt-0.5" title="${esc(r.partNo || "")}">${esc(r.partNo || "-")}</div>` : `<span class="text-slate-400">-</span>`}</td><td><span class="text-[11px] font-medium text-slate-700 leading-tight break-words">${esc(normalizeCategory(r.category))}</span></td><td><div class="font-bold text-slate-900 truncate" title="${esc(r.title)}">${esc(r.title)}</div><div class="text-[11px] text-slate-600 truncate mt-0.5" title="${esc(sub)}">${esc(sub)}</div>${actionBtns}</td><td>${renderDocAndPackingBadges(r, "grid", true)}${r.packingNote ? `<div class="doc-note-line truncate" title="${esc(r.packingNote)}">${esc(r.packingNote)}</div>` : ""}</td><td style="text-align:center">${renderPhotoUpdateMark(r, true)}</td><td><div class="text-[11px] truncate ${r.worker === "작업예정" ? "text-slate-500 font-medium" : "text-slate-800 font-bold"}">${r.worker === "작업예정" ? "작업예정" : `검사: ${esc(r.worker)}`}</div>${r.packer ? `<div class="text-slate-600 text-[11px] truncate mt-0.5">포장: ${esc(r.packer)}</div>` : ""}</td><td style="text-align:center" class="text-[10.5px] text-slate-600">${attHtml}</td><td style="text-align:center"><div class="flex flex-col items-center gap-0.5">${statusBadgeWithIssue(r, true)}${renderStockTransferBtn(r)}<button type="button" onclick="event.stopPropagation(); openDuplicateModal('${r.id}')" title="이 업무 내용을 복사해 새 업무로 복제 등록" class="mt-0.5 inline-flex items-center justify-center px-1.5 py-0.2 rounded-[2px] text-[10px] font-semibold text-slate-500 bg-white border border-slate-200 hover:text-[#1f5a92] hover:border-[#1f5a92] hover:bg-[#edf4fb] transition whitespace-nowrap">복제</button></div></td></tr>${subRowsHtml}`;
+          return `${grpHdrRow}<tr onclick="openDetailModal('${r.id}')" class="dense-row ${zebraCls}${isPlannedRow ? " is-planned-row" : ""} cursor-pointer"><td><div class="font-bold text-slate-900 font-mono text-[11px]">${esc(r.workDate)}</div>${dueLineHtml ? `<div class="mt-0.5">${dueLineHtml}</div>` : ""}${r.completedDate ? `<div class="text-[10px] font-semibold text-emerald-700 mt-0.5">완료 ${esc(r.completedDate.slice(5))}</div>` : `<div class="text-[10px] font-mono text-slate-400 truncate mt-0.5">${esc(r.workNo)}</div>`}</td><td class="break-words">${r.lotNo || orgLine ? `<div class="font-bold text-[#1f5a92] leading-snug">${esc(r.lotNo || "-")}</div><div class="text-slate-600 text-[11px] mt-0.5 truncate" title="${esc(orgLine)}">${esc(orgLine || "-")}</div>` : `<span class="text-slate-400">-</span>`}</td><td>${r.productName || r.partNo ? `<div class="font-semibold text-slate-800 truncate" title="${esc(r.productName || "")}">${esc(r.productName || "-")}</div><div class="text-slate-500 text-[11px] truncate mt-0.5" title="${esc(r.partNo || "")}">${esc(r.partNo || "-")}</div>` : `<span class="text-slate-400">-</span>`}</td><td><span class="text-[11px] font-medium text-slate-700 leading-tight break-words">${esc(normalizeCategory(r.category))}</span></td><td><div class="font-bold text-slate-900 truncate" title="${esc(r.title)}">${esc(r.title)}</div><div class="text-[11px] text-slate-600 truncate mt-0.5" title="${esc(sub)}">${esc(sub)}</div>${actionBtns}</td><td>${renderDocAndPackingBadges(r, "grid", true)}${r.packingNote ? `<div class="doc-note-line truncate" title="${esc(r.packingNote)}">${esc(r.packingNote)}</div>` : ""}</td><td style="text-align:center">${renderPhotoUpdateMark(r, true)}</td><td><div class="text-[11px] truncate ${r.worker === "작업예정" ? "text-slate-500 font-medium" : "text-slate-800 font-bold"}">${r.worker === "작업예정" ? "작업예정" : `검사: ${esc(r.worker)}`}</div>${r.packer ? `<div class="text-slate-600 text-[11px] truncate mt-0.5">포장: ${esc(r.packer)}</div>` : ""}</td><td style="text-align:center" class="text-[10.5px] text-slate-600">${attHtml}</td><td style="text-align:center"><div class="flex flex-col items-center gap-0.5">${statusBadgeWithIssue(r, true)}${renderStockTransferBtn(r)}<button type="button" onclick="event.stopPropagation(); confirmDuplicateFromList('${r.id}')" title="이 업무 내용을 복사해 새 업무로 복제 등록" class="mt-0.5 inline-flex items-center justify-center px-1.5 py-0.2 rounded-[2px] text-[10px] font-semibold text-slate-500 bg-white border border-slate-200 hover:text-[#1f5a92] hover:border-[#1f5a92] hover:bg-[#edf4fb] transition whitespace-nowrap">복제</button></div></td></tr>${subRowsHtml}`;
         }).join("");
 
         let lastMobGroup = null;
@@ -5302,7 +5399,7 @@
           const baseStock = toNum(r.qtyStock), childStock = children.reduce((s, c) => s + toNum(c.qtyStock), 0);
 
           const mActionBtns = (isIncomingTitle || children.length > 0) ? `<div class="flex flex-wrap items-center gap-1.5 pt-1" onclick="event.stopPropagation()">
-            ${isIncomingTitle && !(quickFilterMode === PHOTO_MODE && r.parentRecordId) ? `<button type="button" onclick="openReworkModal('${r.id}')" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">+ 재입고 추가등록</button>` : ""}
+            ${isIncomingTitle && !((quickFilterMode === PHOTO_MODE || quickFilterMode === DOC_WAIT_MODE) && r.parentRecordId) ? `<button type="button" onclick="openReworkModal('${r.id}')" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">+ 재입고 추가등록</button>` : ""}
             ${children.length > 0 ? `<button type="button" onclick="toggleReworkExpand('${r.id}')" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200">📂 ${childKindLabel} 내역 ${children.length}건 ${isExp ? "접기 ▴" : "보기 ▾"}</button>` : ""}
           </div>` : "";
 
@@ -5323,7 +5420,7 @@
             mGrpHdr = `<div class="px-3 py-1.5 rounded-lg border text-[11px] font-extrabold ${gm.rowCls}">${gm.label} <span class="font-mono opacity-80">(${filteredGroupTotals[mDueInfo.key] || 0}건)</span></div>`;
           }
           const mDueBadge = renderSalesDueBadge(r, false);
-          return `${mGrpHdr}<div onclick="openDetailModal('${r.id}')" class="${normalizeStatus(r.status) === "작업예정" ? "is-planned-row " : ""}bg-white p-3 rounded-[3px] border border-[#cbd5e1] active:bg-slate-50 space-y-1.5"><div class="flex items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-1 min-w-0"><span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 truncate">${esc(normalizeCategory(r.category))}</span>${mDueBadge}</div><div class="flex items-center gap-1.5 shrink-0">${statusBadgeWithIssue(r, true)}${toNum(r.qtyStock) > 0 ? `<button type="button" onclick="event.stopPropagation(); toggleStockTransfer('${r.id}')" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-extrabold border ${r.stockTransferred ? "bg-sky-100 text-sky-800 border-sky-300" : "bg-amber-50 text-amber-800 border-amber-300"}">${r.stockTransferred ? "☑ 이관완료" : "☐ 재고이관"}</button>` : ""}</div></div><div class="font-bold text-slate-900 text-sm leading-snug break-words">${esc(r.title)}</div>${hasTr ? `<div class="text-xs bg-slate-50 px-2.5 py-2 rounded-lg border border-slate-200/80 space-y-1">${(r.lotNo || r.client || r.vendor) ? `<div class="flex flex-wrap items-center justify-between gap-1">${r.lotNo ? `<span class="font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200/80">관리번호: ${esc(r.lotNo)}</span>` : `<span></span>`}<div class="flex flex-wrap items-center gap-1">${r.client ? `<span class="font-bold text-slate-700">${esc(r.client)}</span>` : ""}${r.vendor ? `<span class="font-bold text-purple-800 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200">외주: ${esc(r.vendor)}</span>` : ""}</div></div>` : ""}${(r.productName || r.partNo) ? `<div class="text-slate-600 break-words leading-relaxed">${r.productName ? `<span>품명: <strong class="text-slate-800">${esc(r.productName)}</strong></span>` : ""}${(r.productName && r.partNo) ? ` · ` : ""}${r.partNo ? `<span>품번: <strong class="text-slate-800">${esc(r.partNo)}</strong></span>` : ""}</div>` : ""}</div>` : ""}${ql ? `<div class="text-xs font-bold text-purple-900 bg-purple-50 px-2.5 py-1 rounded-lg border border-purple-200/70">📦 ${esc(ql)}</div>` : ""}${mActionBtns}${mSubList}<div>${renderDocAndPackingBadges(r, "grid", true)}</div>${r.packingNote ? `<div class="text-xs text-teal-900 bg-teal-50/80 px-2.5 py-1.5 rounded-lg border border-teal-200/80 break-all whitespace-pre-line">📦 포장비고: ${esc(r.packingNote)}</div>` : ""}${(r.result || r.description) ? `<p class="text-xs text-slate-500 line-clamp-2 break-all">${esc(r.result || r.description)}</p>` : ""}<div class="flex items-center justify-between text-[11px] text-slate-400 pt-1.5 border-t border-slate-100"><span>작업: ${esc(r.workDate)}${r.completedDate ? ` · <strong class="text-emerald-700">완료: ${esc(r.completedDate)}</strong>` : ""} · ${r.worker === "작업예정" ? `<strong class="text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">🗓️ 작업예정</strong>` : `검사: <strong class="text-slate-700">${esc(r.worker)}</strong>`}${r.packer ? ` · 포장: <strong class="text-teal-700">${esc(r.packer)}</strong>` : ""}</span><span class="inline-flex items-center gap-1.5 shrink-0">${pCnt > 0 ? `📷 ${pCnt} ` : ""}${(r.files?.length || 0) > 0 ? `📎 ${r.files.length}` : ""}<button type="button" onclick="event.stopPropagation(); openDuplicateModal('${r.id}')" class="px-2 py-0.5 rounded-[2px] text-[10.5px] font-semibold text-slate-600 bg-slate-50 border border-slate-200 active:bg-slate-200">복제</button></span></div></div>`;
+          return `${mGrpHdr}<div onclick="openDetailModal('${r.id}')" class="${normalizeStatus(r.status) === "작업예정" ? "is-planned-row " : ""}bg-white p-3 rounded-[3px] border border-[#cbd5e1] active:bg-slate-50 space-y-1.5"><div class="flex items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-1 min-w-0"><span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 truncate">${esc(normalizeCategory(r.category))}</span>${mDueBadge}</div><div class="flex items-center gap-1.5 shrink-0">${statusBadgeWithIssue(r, true)}${toNum(r.qtyStock) > 0 ? `<button type="button" onclick="event.stopPropagation(); toggleStockTransfer('${r.id}')" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-extrabold border ${r.stockTransferred ? "bg-sky-100 text-sky-800 border-sky-300" : "bg-amber-50 text-amber-800 border-amber-300"}">${r.stockTransferred ? "☑ 이관완료" : "☐ 재고이관"}</button>` : ""}</div></div><div class="font-bold text-slate-900 text-sm leading-snug break-words">${esc(r.title)}</div>${hasTr ? `<div class="text-xs bg-slate-50 px-2.5 py-2 rounded-lg border border-slate-200/80 space-y-1">${(r.lotNo || r.client || r.vendor) ? `<div class="flex flex-wrap items-center justify-between gap-1">${r.lotNo ? `<span class="font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200/80">관리번호: ${esc(r.lotNo)}</span>` : `<span></span>`}<div class="flex flex-wrap items-center gap-1">${r.client ? `<span class="font-bold text-slate-700">${esc(r.client)}</span>` : ""}${r.vendor ? `<span class="font-bold text-purple-800 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200">외주: ${esc(r.vendor)}</span>` : ""}</div></div>` : ""}${(r.productName || r.partNo) ? `<div class="text-slate-600 break-words leading-relaxed">${r.productName ? `<span>품명: <strong class="text-slate-800">${esc(r.productName)}</strong></span>` : ""}${(r.productName && r.partNo) ? ` · ` : ""}${r.partNo ? `<span>품번: <strong class="text-slate-800">${esc(r.partNo)}</strong></span>` : ""}</div>` : ""}</div>` : ""}${ql ? `<div class="text-xs font-bold text-purple-900 bg-purple-50 px-2.5 py-1 rounded-lg border border-purple-200/70">📦 ${esc(ql)}</div>` : ""}${mActionBtns}${mSubList}<div>${renderDocAndPackingBadges(r, "grid", true)}</div>${r.packingNote ? `<div class="text-xs text-teal-900 bg-teal-50/80 px-2.5 py-1.5 rounded-lg border border-teal-200/80 break-all whitespace-pre-line">📦 포장비고: ${esc(r.packingNote)}</div>` : ""}${(r.result || r.description) ? `<p class="text-xs text-slate-500 line-clamp-2 break-all">${esc(r.result || r.description)}</p>` : ""}<div class="flex items-center justify-between text-[11px] text-slate-400 pt-1.5 border-t border-slate-100"><span>작업: ${esc(r.workDate)}${r.completedDate ? ` · <strong class="text-emerald-700">완료: ${esc(r.completedDate)}</strong>` : ""} · ${r.worker === "작업예정" ? `<strong class="text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">🗓️ 작업예정</strong>` : `검사: <strong class="text-slate-700">${esc(r.worker)}</strong>`}${r.packer ? ` · 포장: <strong class="text-teal-700">${esc(r.packer)}</strong>` : ""}</span><span class="inline-flex items-center gap-1.5 shrink-0">${pCnt > 0 ? `📷 ${pCnt} ` : ""}${(r.files?.length || 0) > 0 ? `📎 ${r.files.length}` : ""}<button type="button" onclick="event.stopPropagation(); confirmDuplicateFromList('${r.id}')" class="px-2 py-0.5 rounded-[2px] text-[10.5px] font-semibold text-slate-600 bg-slate-50 border border-slate-200 active:bg-slate-200">복제</button></span></div></div>`;
         }).join("");
       }
       if (currentTab === "packing") renderPackingQueue();
@@ -5347,11 +5444,16 @@
       const base = (interactive && r.id)
         ? `<button type="button" onclick="openQuickStatusPopover(event, '${esc(r.id)}')" title="클릭하여 진행단계 변경" class="status-pill-btn ${m.badge}"><span>${esc(ns)}</span><span class="text-[9px] opacity-70">▾</span></button>`
         : statusBadge(ns);
+      const extras = [];
+      if (isDoneWithPendingDocs(r)) {
+        const missingTip = `완료 상태이지만 ${getPendingDocLabels(r).join(", ")} (서류대기 목록에 포함됨)`;
+        extras.push(`<span title="${esc(missingTip)}" class="inline-flex items-center px-1.5 py-0.2 rounded-[2px] text-[9.5px] font-bold bg-violet-50 text-violet-700 border border-violet-200 whitespace-nowrap">서류누락</span>`);
+      }
       if (hasIssueHistory(r) && ns !== "보류") {
         const tip = [r.issueDate ? `이슈일: ${r.issueDate}` : "", r.issueReason ? `사유: ${r.issueReason}` : ""].filter(Boolean).join(" / ") || "과거 보류·이슈 이력 있음";
-        return `${base}<span title="${esc(tip)}" class="inline-flex items-center px-1.5 py-0.2 rounded-[2px] text-[9.5px] font-bold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">이슈이력</span>`;
+        extras.push(`<span title="${esc(tip)}" class="inline-flex items-center px-1.5 py-0.2 rounded-[2px] text-[9.5px] font-bold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">이슈이력</span>`);
       }
-      return base;
+      return extras.length > 0 ? `${base}${extras.join("")}` : base;
     }
 
     function closeQuickStatusPopover() {
@@ -5467,6 +5569,9 @@
         return `• ${c.label}: ${b} → ${a}${suffix}`;
       });
       if (plan.issueAutoAdded) lines.push(`• 이슈 이력: 자동 기록 (${plan.updated.issueDate})`);
+      if (field === "status" && isCompletedStatus(plan.updated.status) && hasPendingDocs(plan.updated)) {
+        lines.push(`• ⚠️ 안내: ${getPendingDocLabels(plan.updated).join(", ")} 상태입니다. 완료 처리해도 [서류대기] 목록에 함께 표시됩니다.`);
+      }
       return `[${formatQuickConfirmTarget(cur)}]\n\n${lines.join("\n")}\n\n변경하시겠습니까?`;
     }
 
@@ -8422,6 +8527,10 @@
       document.getElementById("cInspector").value = data.inspector || CERT_TEMPLATE_DEFAULTS.inspector;
       document.getElementById("cQcEngineer").value = data.qcEngineer || CERT_TEMPLATE_DEFAULTS.qcEngineer;
       document.getElementById("cApprovedBy").value = data.approvedBy || CERT_TEMPLATE_DEFAULTS.approvedBy;
+      const dimTolEl = document.getElementById("cDimTol");
+      const thkTolEl = document.getElementById("cThkTol");
+      if (dimTolEl) { dimTolEl.value = data.dimTol || ""; dimTolEl.classList.remove("cert-cell-warn"); }
+      if (thkTolEl) { thkTolEl.value = data.thkTol || ""; thkTolEl.classList.remove("cert-cell-warn"); }
       certTestRows = Array.isArray(data.testRows) && data.testRows.length > 0
         ? data.testRows.map(x => ({ ...x }))
         : getDefaultCertTestRows();
@@ -8517,6 +8626,8 @@
             orderNo: key,
             displayOrderNo: past[0].certificateData.orderNo || past[0].partNo || orderNoRaw,
             description: past[0].certificateData.description || past[0].productName || "",
+            dimTol: past[0].certificateData.dimTol || "",
+            thkTol: past[0].certificateData.thkTol || "",
             testRows: stripCertRowsForSpec(past[0].certificateData.testRows),
             updatedAt: past[0].updatedAt || 0,
             updatedBy: past[0].updatedBy || past[0].worker || ""
@@ -8561,6 +8672,14 @@
       const found = findSavedSpecForOrderNo(orderNo, recId);
       if (!found) { showToast("해당 품번의 저장된 스펙이 없습니다."); return; }
       certTestRows = found.spec.testRows.map(x => ({ ...x, min: "", max: "" }));
+      if (found.spec.dimTol !== undefined) {
+        const el = document.getElementById("cDimTol");
+        if (el) el.value = found.spec.dimTol || "";
+      }
+      if (found.spec.thkTol !== undefined) {
+        const el = document.getElementById("cThkTol");
+        if (el) el.value = found.spec.thkTol || "";
+      }
       certSpecAutoAppliedNote = found.source === "master"
         ? `품번 [${found.spec.displayOrderNo || orderNo}] 저장 스펙 불러옴 (측정값 비움)`
         : `이전 성적서 [${found.spec.displayOrderNo || orderNo}] 스펙 불러옴 (측정값 비움)`;
@@ -8579,6 +8698,8 @@
         orderNo: key,
         displayOrderNo: orderNo,
         description: (document.getElementById("cDescription")?.value || "").trim(),
+        dimTol: (document.getElementById("cDimTol")?.value || "").trim(),
+        thkTol: (document.getElementById("cThkTol")?.value || "").trim(),
         testRows: stripped,
         updatedAt: Date.now(),
         updatedBy: resolveActorName()
@@ -8645,7 +8766,7 @@
       let m = spec.match(/(\d+(?:\.\d+)?)\s*(?:mm|cm|um|µm|nm|%|°|deg|cc|cx|cv|mmØ|Ø|t|thk)?\s*\(?\s*(?:±|\+\/-|\+-|\+\s*\/\s*-)\s*(\d+(?:\.\d+)?)\s*%?\s*\)?/i);
       if (m) {
         const nom = Number(m[1]), tol = Number(m[2]);
-        const isPctTol = /(?:±|\+\/-|\+\s*\/\s*-)\s*\d+(?:\.\d+)?\s*%/.test(m[0]) && !/%/.test(unit);
+        const isPctTol = /(?:±|\+\/-|\+-|\+\s*\/\s*-)\s*\d+(?:\.\d+)?\s*%/.test(m[0]) && !/%/.test(unit);
         const delta = isPctTol ? (nom * tol / 100) : tol;
         return { lo: +(nom - delta).toFixed(6), hi: +(nom + delta).toFixed(6), label: `${+(nom - delta).toFixed(4)}~${+(nom + delta).toFixed(4)}`, isWave: false };
       }
@@ -8683,6 +8804,102 @@
       return null;
     }
 
+    function isCertDimItem(itemLow) {
+      return /dimension|diameter|\bdia\b|\bo\.?d\.?\b|외경|치수|가로|세로/i.test(String(itemLow || ""));
+    }
+    function isCertThkItem(itemLow) {
+      return /thickness|\bthk\b|\bc\.?t\.?\b|\be\.?t\.?\b|두께/i.test(String(itemLow || ""));
+    }
+
+    function parseStandaloneToleranceDelta(raw) {
+      const s = String(raw || "").trim()
+        .replace(/^\(+|\)+$/g, "")
+        .replace(/\s*mm\b/gi, "")
+        .trim();
+      if (!s) return null;
+
+      // 비대칭: +0/-0.05, 0/-0.05, +0.1,-0.05
+      let m = s.match(/^\+?\s*(\d+(?:\.\d+)?)\s*[\/,]\s*-\s*(\d+(?:\.\d+)?)$/);
+      if (m) {
+        return { plus: Number(m[1]), minus: Number(m[2]), isPct: false, display: `+${m[1]}/-${m[2]}` };
+      }
+      // 역순 비대칭: -0.05/+0
+      m = s.match(/^-\s*(\d+(?:\.\d+)?)\s*[\/,]\s*\+?\s*(\d+(?:\.\d+)?)$/);
+      if (m) {
+        return { plus: Number(m[2]), minus: Number(m[1]), isPct: false, display: `+${m[2]}/-${m[1]}` };
+      }
+      // 대칭: 0.1, ±0.1, +/-0.1, +-0.1, ±0.5%
+      m = s.match(/^(?:±|\+\/-|\+-|\+\s*\/\s*-)?\s*(\d+(?:\.\d+)?)\s*(%)?$/);
+      if (m) {
+        const v = Number(m[1]), isPct = Boolean(m[2]);
+        return { plus: v, minus: v, isPct, display: isPct ? `±${m[1]}%` : `±${m[1]}` };
+      }
+      return { invalid: true };
+    }
+
+    function buildTolFromNominalAndDelta(specRaw, unitRaw, delta) {
+      if (!delta || delta.invalid) return null;
+      const spec = String(specRaw || "").trim();
+      if (!spec || /flat|uncoated|n\/?a/i.test(spec)) return null;
+      const stripped = spec.replace(/^S\d+\s*[:：]\s*/i, "");
+      const m = stripped.match(/(\d+(?:\.\d+)?)/);
+      if (!m) return null;
+      const nom = Number(m[1]);
+      if (isNaN(nom)) return null;
+      const unit = String(unitRaw || "").trim();
+      const plus = (delta.isPct && !/%/.test(unit)) ? (nom * delta.plus / 100) : delta.plus;
+      const minus = (delta.isPct && !/%/.test(unit)) ? (nom * delta.minus / 100) : delta.minus;
+      const lo = +(nom - minus).toFixed(6);
+      const hi = +(nom + plus).toFixed(6);
+      return { lo, hi, label: `${+lo.toFixed(4)}~${+hi.toFixed(4)}`, isWave: false, fromGlobal: true };
+    }
+
+    function getCertGlobalTolerances() {
+      return {
+        dimTol: (document.getElementById("cDimTol")?.value || "").trim(),
+        thkTol: (document.getElementById("cThkTol")?.value || "").trim()
+      };
+    }
+
+    window.onCertGlobalTolInput = function () {
+      ["cDimTol", "cThkTol"].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const d = parseStandaloneToleranceDelta(el.value);
+        el.classList.toggle("cert-cell-warn", Boolean(d && d.invalid));
+      });
+      applyRowValidationClasses();
+    };
+
+    window.applyGlobalTolsToCertSpecs = function () {
+      const { dimTol, thkTol } = getCertGlobalTolerances();
+      const dDelta = parseStandaloneToleranceDelta(dimTol);
+      const tDelta = parseStandaloneToleranceDelta(thkTol);
+      if ((!dDelta || dDelta.invalid) && (!tDelta || tDelta.invalid)) {
+        showToast("먼저 상단에 외경/치수 또는 두께 공차를 입력해 주세요. (예: 0.1, ±0.05, +0/-0.05)");
+        return;
+      }
+      let updated = 0;
+      certTestRows.forEach((row, idx) => {
+        const type = (row.type === "span4" || row.type === "span3") ? row.type : "normal";
+        if (type !== "normal") return;
+        const spec = String(row.spec || "").trim();
+        if (!spec || parseCertSpecTolerance(spec, row.unit)) return;
+        const itemLow = getEffectiveRowItem(certTestRows, idx).toLowerCase();
+        const delta = isCertDimItem(itemLow) ? dDelta : (isCertThkItem(itemLow) ? tDelta : null);
+        if (delta && !delta.invalid) {
+          row.spec = `${spec} (${delta.display})`;
+          updated++;
+        }
+      });
+      if (updated === 0) {
+        showToast("공차를 추가할 빈 Dimension·Thickness 행이 없습니다. (이미 공차가 적힌 행은 유지)");
+        return;
+      }
+      renderCertTestRows();
+      showToast(`${updated}개 행의 Specification에 공차 표기를 반영했습니다.`);
+    };
+
     function isValInTol(val, tol) {
       if (val === null || !tol) return true;
       const eps = 1e-9;
@@ -8698,7 +8915,7 @@
       return String(rows[idx]?.item || "").trim();
     }
 
-    function evaluateCertRows(rows) {
+    function evaluateCertRows(rows, fallbackTols = null) {
       const rowStates = [];
       const issues = [];
       let judgeableCount = 0;
@@ -8736,7 +8953,16 @@
         }
 
         if (type === "normal" && !isRemarks) {
-          const tol = parseCertSpecTolerance(spec, row.unit);
+          const isDim = isCertDimItem(itemLow);
+          const isThk = isCertThkItem(itemLow);
+          let tol = parseCertSpecTolerance(spec, row.unit);
+          if (!tol && fallbackTols && (isDim || isThk)) {
+            const fbRaw = isDim ? fallbackTols.dimTol : fallbackTols.thkTol;
+            if (fbRaw) {
+              const delta = parseStandaloneToleranceDelta(fbRaw);
+              if (delta && !delta.invalid) tol = buildTolFromNominalAndDelta(spec, row.unit, delta);
+            }
+          }
           st.tol = tol;
           const minRaw = String(row.min ?? "").trim();
           const maxRaw = String(row.max ?? "").trim();
@@ -8781,6 +9007,8 @@
             } else {
               st.badge = tol.label;
             }
+          } else if ((isDim || isThk) && spec && (minNum !== null || maxNum !== null) && st.badge !== "Min>Max" && !/flat|uncoated|n\/?a/i.test(spec)) {
+            st.badge = "공차 미입력";
           }
         }
         rowStates.push(st);
@@ -8823,7 +9051,7 @@
     }
 
     function applyRowValidationClasses() {
-      const ev = evaluateCertRows(certTestRows);
+      const ev = evaluateCertRows(certTestRows, getCertGlobalTolerances());
       updateCertLiveCheckUI(ev);
       ev.rowStates.forEach((st, idx) => {
         const minEl = document.getElementById(`cr_min_${idx}`);
@@ -8859,7 +9087,7 @@
     }
 
     window.applyAutoJudgeToCertRows = function () {
-      const ev = evaluateCertRows(certTestRows);
+      const ev = evaluateCertRows(certTestRows, getCertGlobalTolerances());
       let changed = 0;
       ev.rowStates.forEach((st, idx) => {
         if (st.autoResult && certTestRows[idx] && certTestRows[idx].result !== st.autoResult) {
@@ -9228,7 +9456,8 @@
       if (parsed.testRows.length === 0) {
         add("warn", "측정표", "Test Result 표", "-", "(인식 실패)", "표 헤더(Item/Specification/Test Result)를 찾지 못함");
       } else {
-        const ev = evaluateCertRows(parsed.testRows);
+        const uiTols = getCertGlobalTolerances();
+        const ev = evaluateCertRows(parsed.testRows, { dimTol: uiTols.dimTol || specHit?.spec?.dimTol || "", thkTol: uiTols.thkTol || specHit?.spec?.thkTol || "" });
         ev.issues.forEach(it => add(it.level, "측정표", it.label, "-", "-", it.msg));
         if (ev.issues.length === 0) add("ok", "측정표", `전체 ${parsed.testRows.length}행`, "-", "-", "공차 · 누락 · 중복 이상 없음");
       }
@@ -9350,6 +9579,8 @@
         inspector: document.getElementById("cInspector").value.trim() || CERT_TEMPLATE_DEFAULTS.inspector,
         qcEngineer: document.getElementById("cQcEngineer").value.trim() || CERT_TEMPLATE_DEFAULTS.qcEngineer,
         approvedBy: document.getElementById("cApprovedBy").value.trim() || CERT_TEMPLATE_DEFAULTS.approvedBy,
+        dimTol: (document.getElementById("cDimTol")?.value || "").trim(),
+        thkTol: (document.getElementById("cThkTol")?.value || "").trim(),
         testRows: certTestRows.map(r => ({ ...r })),
         savedAt: new Date().toISOString()
       };
@@ -9398,6 +9629,8 @@
         const foundSpec = findSavedSpecForOrderNo(fresh.orderNo, r.id);
         if (foundSpec && foundSpec.source === "master") {
           fresh.testRows = foundSpec.spec.testRows.map(x => ({ ...x, min: "", max: "" }));
+          fresh.dimTol = foundSpec.spec.dimTol || "";
+          fresh.thkTol = foundSpec.spec.thkTol || "";
           certSpecAutoAppliedNote = `품번 [${foundSpec.spec.displayOrderNo || fresh.orderNo}] 저장 스펙 자동 적용 (측정값 Min/Max 비움)`;
         } else {
           const sized = buildDefaultCertTestRowsWithSize(fresh.description, r);
@@ -9546,7 +9779,7 @@
       btn1.disabled = true; btn2.disabled = true;
 
       const certData = collectCertDataFromModal();
-      const evErrs = evaluateCertRows(certData.testRows).issues.filter(i => i.level === "err");
+      const evErrs = evaluateCertRows(certData.testRows, { dimTol: certData.dimTol, thkTol: certData.thkTol }).issues.filter(i => i.level === "err");
       if (evErrs.length > 0) {
         const ok = confirm(`아래 ${evErrs.length}건의 오류가 감지되었습니다. 그래도 저장할까요?\n\n` + evErrs.map(e => `- [${e.label}] ${e.msg}`).join("\n"));
         if (!ok) { btn1.disabled = false; btn2.disabled = false; return; }
@@ -9604,7 +9837,7 @@
     window.downloadCertificateOnly = async function () {
       try {
         const certData = collectCertDataFromModal();
-        const evErrs = evaluateCertRows(certData.testRows).issues.filter(i => i.level === "err");
+        const evErrs = evaluateCertRows(certData.testRows, { dimTol: certData.dimTol, thkTol: certData.thkTol }).issues.filter(i => i.level === "err");
         if (evErrs.length > 0 && !confirm(`아래 ${evErrs.length}건의 오류가 감지되었습니다. 그래도 다운로드할까요?\n\n` + evErrs.map(e => `- [${e.label}] ${e.msg}`).join("\n"))) return;
         await triggerCertDocxDownload(certData);
         showToast("Word(.docx) 성적서 파일을 다운로드했습니다.");
