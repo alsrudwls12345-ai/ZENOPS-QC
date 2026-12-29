@@ -106,16 +106,26 @@
     .doc-chip-btn:hover { filter: brightness(0.95); }
     .doc-chip-btn.is-saving { opacity: 0.55; pointer-events: none; }
 
-    /* 진행단계 사각 뱃지 */
-    .stage-pill { display: inline-flex; align-items: center; justify-content: center; gap: 2px; min-width: 60px; padding: 2.5px 6px; border-radius: 2px; font-size: 11px; font-weight: 700; line-height: 1.2; white-space: nowrap; }
-    .stage-planned { background-color: #e6e9ed; color: #334155; }
-    .stage-progress { background-color: #ffe6ad; color: #5f3d02; }
-    .stage-doc { background-color: #e9e1fb; color: #4c1d95; }
-    .stage-pack { background-color: #d6e9fa; color: #1e4e79; }
-    .stage-done { background-color: #dcfce7; color: #166534; }
-    .stage-hold { background-color: #b42313; color: #ffffff; }
-    .status-pill-btn { cursor: pointer; transition: filter 0.12s; }
-    .status-pill-btn:hover { filter: brightness(0.93); }
+    /* 진행단계 사각 뱃지 (단조로운 슬레이트 톤 통일) */
+    .stage-cell-stack { display: inline-flex; flex-direction: column; align-items: stretch; gap: 3px; width: 70px; margin: 0 auto; }
+    .stage-cell-stack > .stage-pill,
+    .stage-cell-stack > .stage-sub-tag,
+    .stage-cell-stack > .stage-act-btn { width: 100%; min-width: 0; margin-top: 0; }
+    .stage-pill { display: inline-flex; align-items: center; justify-content: center; gap: 2px; min-width: 60px; padding: 2.5px 6px; border-radius: 2px; font-size: 11px; font-weight: 700; line-height: 1.2; white-space: nowrap; border: 1px solid #cbd5e1; background-color: #ffffff; color: #1e293b; }
+    .stage-planned { background-color: #f8fafc; color: #64748b; border-color: #dce2e8; font-weight: 600; }
+    .stage-progress, .stage-doc, .stage-pack { background-color: #ffffff; color: #0f172a; border-color: #94a3b8; }
+    .stage-done { background-color: #e9eef3; color: #475569; border-color: #cbd5e1; font-weight: 600; }
+    .stage-hold { background-color: #fdf2f2; color: #991b1b; border-color: #e5b4ae; }
+    .status-pill-btn { cursor: pointer; transition: background-color 0.12s, border-color 0.12s; }
+    .status-pill-btn:hover { background-color: #f1f5f9; border-color: #64748b; }
+    .stage-hold.status-pill-btn:hover { background-color: #fce7e7; border-color: #dc8a82; }
+    .stage-sub-tag { display: inline-flex; align-items: center; justify-content: center; gap: 3px; padding: 1px 5px; border-radius: 2px; font-size: 9.5px; font-weight: 600; line-height: 1.3; white-space: nowrap; background-color: #f8fafc; color: #475569; border: 1px solid #d5dce4; }
+    .stage-sub-tag-alert::before { content: ""; width: 4px; height: 4px; border-radius: 9999px; background-color: #b42313; flex-shrink: 0; }
+    .stage-act-btn { display: inline-flex; align-items: center; justify-content: center; gap: 2px; padding: 1.5px 5px; border-radius: 2px; font-size: 10px; font-weight: 600; line-height: 1.3; white-space: nowrap; background-color: #ffffff; color: #334155; border: 1px solid #cbd5e1; transition: background-color 0.12s, border-color 0.12s, color 0.12s; cursor: pointer; }
+    .stage-act-btn:hover { background-color: #f1f5f9; border-color: #64748b; color: #0f172a; }
+    .stage-act-pending { background-color: #ffffff; color: #1e293b; border-color: #94a3b8; }
+    .stage-act-done { background-color: #f8fafc; color: #64748b; border-color: #dce2e8; font-weight: 500; }
+    .stage-act-copy { background-color: #f8fafc; color: #64748b; border-color: #e2e8f0; font-weight: 500; }
 
     /* 영업납기 배지 */
     .due-tag { display: inline-block; padding: 1px 5px; border-radius: 2px; font-size: 10px; line-height: 1.35; white-space: nowrap; }
@@ -200,12 +210,19 @@
     body.theme-dark .dense-table tbody tr.dense-row-odd { background-color: #0f172a; }
     body.theme-dark .dense-table tbody tr.dense-row-even { background-color: #121c2e; }
     body.theme-dark .dense-table tbody tr.dense-row:hover { background-color: #17253d; }
-    body.theme-dark .stage-planned { background-color: #1e293b; color: #cbd5e1; }
-    body.theme-dark .stage-progress { background-color: rgba(217, 119, 6, 0.28); color: #fcd34d; }
-    body.theme-dark .stage-doc { background-color: rgba(109, 40, 217, 0.30); color: #c4b5fd; }
-    body.theme-dark .stage-pack { background-color: rgba(30, 58, 138, 0.35); color: #93c5fd; }
-    body.theme-dark .stage-done { background-color: rgba(6, 95, 70, 0.32); color: #6ee7b7; }
-    body.theme-dark .stage-hold { background-color: #b91c1c; color: #ffffff; }
+    body.theme-dark .stage-planned { background-color: #0f172a; color: #64748b; border-color: #1e293b; }
+    body.theme-dark .stage-progress, body.theme-dark .stage-doc, body.theme-dark .stage-pack { background-color: #1e293b; color: #f1f5f9; border-color: #475569; }
+    body.theme-dark .stage-done { background-color: #131c2e; color: #94a3b8; border-color: #334155; }
+    body.theme-dark .stage-hold { background-color: rgba(127, 29, 29, 0.32); color: #fca5a5; border-color: rgba(248, 113, 113, 0.45); }
+    body.theme-dark .status-pill-btn:hover { background-color: #26354d; border-color: #64748b; }
+    body.theme-dark .stage-hold.status-pill-btn:hover { background-color: rgba(153, 27, 27, 0.45); border-color: rgba(248, 113, 113, 0.65); }
+    body.theme-dark .stage-sub-tag { background-color: #0f172a; color: #cbd5e1; border-color: #334155; }
+    body.theme-dark .stage-sub-tag-alert::before { background-color: #f87171; }
+    body.theme-dark .stage-act-btn { background-color: #0f172a; color: #cbd5e1; border-color: #334155; }
+    body.theme-dark .stage-act-btn:hover { background-color: #1e293b; border-color: #64748b; color: #f8fafc; }
+    body.theme-dark .stage-act-pending { background-color: #162033; color: #f1f5f9; border-color: #475569; }
+    body.theme-dark .stage-act-done { background-color: #0b1221; color: #64748b; border-color: #1e293b; }
+    body.theme-dark .stage-act-copy { background-color: transparent; color: #94a3b8; border-color: #26354d; }
     body.theme-dark .due-tag-today { background-color: rgba(194, 65, 12, 0.35); color: #fdba74; }
     body.theme-dark .due-tag-soon { background-color: rgba(180, 83, 9, 0.32); color: #fcd34d; }
     body.theme-dark .due-tag-safe, body.theme-dark .due-tag-none { color: #94a3b8; }
@@ -408,7 +425,7 @@
         <div class="flex items-baseline gap-2 min-w-0">
           <span class="font-extrabold tracking-wide text-[15px] sm:text-base leading-none whitespace-nowrap">ZENOPS</span>
           <span class="hidden sm:inline text-xs text-white/85 font-medium whitespace-nowrap">품질팀</span>
-          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v59</span>
+          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v60</span>
         </div>
         <div class="flex lg:hidden items-center gap-1.5 shrink-0">
           <button onclick="lockScreenNow()" id="headerLockBtnMobile" class="hidden items-center justify-center px-2 py-1 rounded-[3px] border border-white/30 bg-white/10 hover:bg-white/20 text-xs text-white transition shrink-0" title="화면 잠금">🔒</button>
@@ -2324,7 +2341,9 @@
       { match: s => s.includes("외주출고품") && s.includes("사내코팅"),
         defaults: { fReportStatus: "성적서 완료", fCoatingDataStatus: "코팅데이터 대기", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" } },
       { match: s => s.includes("외주출고품") && (s.includes("외주코팅") || s.includes("수입검사")),
-        defaults: { fReportStatus: "성적서 완료", fCoatingDataStatus: "코팅데이터 있음", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" } }
+        defaults: { fReportStatus: "성적서 완료", fCoatingDataStatus: "코팅데이터 있음", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" } },
+      { match: s => s.includes("조립출고품") && (s.includes("사내코팅") || s.includes("외주코팅")),
+        defaults: { fReportStatus: "성적서 없음", fCoatingDataStatus: "코팅데이터 있음", fPackingStatus: "포장 미완료", fPhotoUpdateStatus: "사진 미완료" } }
     ];
     // 신규 등록·작업예정 배정 시 제목별 기본 진행단계 (서류 완료·있음이어도 초기 단계를 서류대기로 시작)
     function getTitleDefaultStage(title) {
@@ -5386,7 +5405,7 @@
           if (pCnt > 0) attParts.push(`<div>사진 ${pCnt}</div>`);
           if ((r.files?.length || 0) > 0) attParts.push(`<div>파일 ${r.files.length}</div>`);
           const attHtml = attParts.length > 0 ? attParts.join("") : `<span class="text-slate-400">-</span>`;
-          return `${grpHdrRow}<tr onclick="openDetailModal('${r.id}')" class="dense-row ${zebraCls}${isPlannedRow ? " is-planned-row" : ""} cursor-pointer"><td><div class="font-bold text-slate-900 font-mono text-[11px]">${esc(r.workDate)}</div>${dueLineHtml ? `<div class="mt-0.5">${dueLineHtml}</div>` : ""}${r.completedDate ? `<div class="text-[10px] font-semibold text-emerald-700 mt-0.5">완료 ${esc(r.completedDate.slice(5))}</div>` : `<div class="text-[10px] font-mono text-slate-400 truncate mt-0.5">${esc(r.workNo)}</div>`}</td><td class="break-words">${r.lotNo || orgLine ? `<div class="font-bold text-[#1f5a92] leading-snug">${esc(r.lotNo || "-")}</div><div class="text-slate-600 text-[11px] mt-0.5 truncate" title="${esc(orgLine)}">${esc(orgLine || "-")}</div>` : `<span class="text-slate-400">-</span>`}</td><td>${r.productName || r.partNo ? `<div class="font-semibold text-slate-800 truncate" title="${esc(r.productName || "")}">${esc(r.productName || "-")}</div><div class="text-slate-500 text-[11px] truncate mt-0.5" title="${esc(r.partNo || "")}">${esc(r.partNo || "-")}</div>` : `<span class="text-slate-400">-</span>`}</td><td><span class="text-[11px] font-medium text-slate-700 leading-tight break-words">${esc(normalizeCategory(r.category))}</span></td><td><div class="font-bold text-slate-900 truncate" title="${esc(r.title)}">${esc(r.title)}</div><div class="text-[11px] text-slate-600 truncate mt-0.5" title="${esc(sub)}">${esc(sub)}</div>${actionBtns}</td><td>${renderDocAndPackingBadges(r, "grid", true)}${r.packingNote ? `<div class="doc-note-line truncate" title="${esc(r.packingNote)}">${esc(r.packingNote)}</div>` : ""}</td><td style="text-align:center">${renderPhotoUpdateMark(r, true)}</td><td><div class="text-[11px] truncate ${r.worker === "작업예정" ? "text-slate-500 font-medium" : "text-slate-800 font-bold"}">${r.worker === "작업예정" ? "작업예정" : `검사: ${esc(r.worker)}`}</div>${r.packer ? `<div class="text-slate-600 text-[11px] truncate mt-0.5">포장: ${esc(r.packer)}</div>` : ""}</td><td style="text-align:center" class="text-[10.5px] text-slate-600">${attHtml}</td><td style="text-align:center"><div class="flex flex-col items-center gap-0.5">${statusBadgeWithIssue(r, true)}${renderStockTransferBtn(r)}<button type="button" onclick="event.stopPropagation(); confirmDuplicateFromList('${r.id}')" title="이 업무 내용을 복사해 새 업무로 복제 등록" class="mt-0.5 inline-flex items-center justify-center px-1.5 py-0.2 rounded-[2px] text-[10px] font-semibold text-slate-500 bg-white border border-slate-200 hover:text-[#1f5a92] hover:border-[#1f5a92] hover:bg-[#edf4fb] transition whitespace-nowrap">복제</button></div></td></tr>${subRowsHtml}`;
+          return `${grpHdrRow}<tr onclick="openDetailModal('${r.id}')" class="dense-row ${zebraCls}${isPlannedRow ? " is-planned-row" : ""} cursor-pointer"><td><div class="font-bold text-slate-900 font-mono text-[11px]">${esc(r.workDate)}</div>${dueLineHtml ? `<div class="mt-0.5">${dueLineHtml}</div>` : ""}${r.completedDate ? `<div class="text-[10px] font-semibold text-emerald-700 mt-0.5">완료 ${esc(r.completedDate.slice(5))}</div>` : `<div class="text-[10px] font-mono text-slate-400 truncate mt-0.5">${esc(r.workNo)}</div>`}</td><td class="break-words">${r.lotNo || orgLine ? `<div class="font-bold text-[#1f5a92] leading-snug">${esc(r.lotNo || "-")}</div><div class="text-slate-600 text-[11px] mt-0.5 truncate" title="${esc(orgLine)}">${esc(orgLine || "-")}</div>` : `<span class="text-slate-400">-</span>`}</td><td>${r.productName || r.partNo ? `<div class="font-semibold text-slate-800 truncate" title="${esc(r.productName || "")}">${esc(r.productName || "-")}</div><div class="text-slate-500 text-[11px] truncate mt-0.5" title="${esc(r.partNo || "")}">${esc(r.partNo || "-")}</div>` : `<span class="text-slate-400">-</span>`}</td><td><span class="text-[11px] font-medium text-slate-700 leading-tight break-words">${esc(normalizeCategory(r.category))}</span></td><td><div class="font-bold text-slate-900 truncate" title="${esc(r.title)}">${esc(r.title)}</div><div class="text-[11px] text-slate-600 truncate mt-0.5" title="${esc(sub)}">${esc(sub)}</div>${actionBtns}</td><td>${renderDocAndPackingBadges(r, "grid", true)}${r.packingNote ? `<div class="doc-note-line truncate" title="${esc(r.packingNote)}">${esc(r.packingNote)}</div>` : ""}</td><td style="text-align:center">${renderPhotoUpdateMark(r, true)}</td><td><div class="text-[11px] truncate ${r.worker === "작업예정" ? "text-slate-500 font-medium" : "text-slate-800 font-bold"}">${r.worker === "작업예정" ? "작업예정" : `검사: ${esc(r.worker)}`}</div>${r.packer ? `<div class="text-slate-600 text-[11px] truncate mt-0.5">포장: ${esc(r.packer)}</div>` : ""}</td><td style="text-align:center" class="text-[10.5px] text-slate-600">${attHtml}</td><td style="text-align:center"><div class="stage-cell-stack">${statusBadgeWithIssue(r, true)}${renderStockTransferBtn(r)}<button type="button" onclick="event.stopPropagation(); confirmDuplicateFromList('${r.id}')" title="이 업무 내용을 복사해 새 업무로 복제 등록" class="stage-act-btn stage-act-copy">복제</button></div></td></tr>${subRowsHtml}`;
         }).join("");
 
         let lastMobGroup = null;
@@ -5420,7 +5439,7 @@
             mGrpHdr = `<div class="px-3 py-1.5 rounded-lg border text-[11px] font-extrabold ${gm.rowCls}">${gm.label} <span class="font-mono opacity-80">(${filteredGroupTotals[mDueInfo.key] || 0}건)</span></div>`;
           }
           const mDueBadge = renderSalesDueBadge(r, false);
-          return `${mGrpHdr}<div onclick="openDetailModal('${r.id}')" class="${normalizeStatus(r.status) === "작업예정" ? "is-planned-row " : ""}bg-white p-3 rounded-[3px] border border-[#cbd5e1] active:bg-slate-50 space-y-1.5"><div class="flex items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-1 min-w-0"><span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 truncate">${esc(normalizeCategory(r.category))}</span>${mDueBadge}</div><div class="flex items-center gap-1.5 shrink-0">${statusBadgeWithIssue(r, true)}${toNum(r.qtyStock) > 0 ? `<button type="button" onclick="event.stopPropagation(); toggleStockTransfer('${r.id}')" class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-extrabold border ${r.stockTransferred ? "bg-sky-100 text-sky-800 border-sky-300" : "bg-amber-50 text-amber-800 border-amber-300"}">${r.stockTransferred ? "☑ 이관완료" : "☐ 재고이관"}</button>` : ""}</div></div><div class="font-bold text-slate-900 text-sm leading-snug break-words">${esc(r.title)}</div>${hasTr ? `<div class="text-xs bg-slate-50 px-2.5 py-2 rounded-lg border border-slate-200/80 space-y-1">${(r.lotNo || r.client || r.vendor) ? `<div class="flex flex-wrap items-center justify-between gap-1">${r.lotNo ? `<span class="font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200/80">관리번호: ${esc(r.lotNo)}</span>` : `<span></span>`}<div class="flex flex-wrap items-center gap-1">${r.client ? `<span class="font-bold text-slate-700">${esc(r.client)}</span>` : ""}${r.vendor ? `<span class="font-bold text-purple-800 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200">외주: ${esc(r.vendor)}</span>` : ""}</div></div>` : ""}${(r.productName || r.partNo) ? `<div class="text-slate-600 break-words leading-relaxed">${r.productName ? `<span>품명: <strong class="text-slate-800">${esc(r.productName)}</strong></span>` : ""}${(r.productName && r.partNo) ? ` · ` : ""}${r.partNo ? `<span>품번: <strong class="text-slate-800">${esc(r.partNo)}</strong></span>` : ""}</div>` : ""}</div>` : ""}${ql ? `<div class="text-xs font-bold text-purple-900 bg-purple-50 px-2.5 py-1 rounded-lg border border-purple-200/70">📦 ${esc(ql)}</div>` : ""}${mActionBtns}${mSubList}<div>${renderDocAndPackingBadges(r, "grid", true)}</div>${r.packingNote ? `<div class="text-xs text-teal-900 bg-teal-50/80 px-2.5 py-1.5 rounded-lg border border-teal-200/80 break-all whitespace-pre-line">📦 포장비고: ${esc(r.packingNote)}</div>` : ""}${(r.result || r.description) ? `<p class="text-xs text-slate-500 line-clamp-2 break-all">${esc(r.result || r.description)}</p>` : ""}<div class="flex items-center justify-between text-[11px] text-slate-400 pt-1.5 border-t border-slate-100"><span>작업: ${esc(r.workDate)}${r.completedDate ? ` · <strong class="text-emerald-700">완료: ${esc(r.completedDate)}</strong>` : ""} · ${r.worker === "작업예정" ? `<strong class="text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">🗓️ 작업예정</strong>` : `검사: <strong class="text-slate-700">${esc(r.worker)}</strong>`}${r.packer ? ` · 포장: <strong class="text-teal-700">${esc(r.packer)}</strong>` : ""}</span><span class="inline-flex items-center gap-1.5 shrink-0">${pCnt > 0 ? `📷 ${pCnt} ` : ""}${(r.files?.length || 0) > 0 ? `📎 ${r.files.length}` : ""}<button type="button" onclick="event.stopPropagation(); confirmDuplicateFromList('${r.id}')" class="px-2 py-0.5 rounded-[2px] text-[10.5px] font-semibold text-slate-600 bg-slate-50 border border-slate-200 active:bg-slate-200">복제</button></span></div></div>`;
+          return `${mGrpHdr}<div onclick="openDetailModal('${r.id}')" class="${normalizeStatus(r.status) === "작업예정" ? "is-planned-row " : ""}bg-white p-3 rounded-[3px] border border-[#cbd5e1] active:bg-slate-50 space-y-1.5"><div class="flex items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-1 min-w-0"><span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 truncate">${esc(normalizeCategory(r.category))}</span>${mDueBadge}</div><div class="flex items-center gap-1.5 shrink-0">${statusBadgeWithIssue(r, true)}${toNum(r.qtyStock) > 0 ? `<button type="button" onclick="event.stopPropagation(); toggleStockTransfer('${r.id}')" class="stage-act-btn ${r.stockTransferred ? "stage-act-done" : "stage-act-pending"}">${r.stockTransferred ? "☑ 이관완료" : "☐ 재고이관"}</button>` : ""}</div></div><div class="font-bold text-slate-900 text-sm leading-snug break-words">${esc(r.title)}</div>${hasTr ? `<div class="text-xs bg-slate-50 px-2.5 py-2 rounded-lg border border-slate-200/80 space-y-1">${(r.lotNo || r.client || r.vendor) ? `<div class="flex flex-wrap items-center justify-between gap-1">${r.lotNo ? `<span class="font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200/80">관리번호: ${esc(r.lotNo)}</span>` : `<span></span>`}<div class="flex flex-wrap items-center gap-1">${r.client ? `<span class="font-bold text-slate-700">${esc(r.client)}</span>` : ""}${r.vendor ? `<span class="font-bold text-purple-800 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200">외주: ${esc(r.vendor)}</span>` : ""}</div></div>` : ""}${(r.productName || r.partNo) ? `<div class="text-slate-600 break-words leading-relaxed">${r.productName ? `<span>품명: <strong class="text-slate-800">${esc(r.productName)}</strong></span>` : ""}${(r.productName && r.partNo) ? ` · ` : ""}${r.partNo ? `<span>품번: <strong class="text-slate-800">${esc(r.partNo)}</strong></span>` : ""}</div>` : ""}</div>` : ""}${ql ? `<div class="text-xs font-bold text-purple-900 bg-purple-50 px-2.5 py-1 rounded-lg border border-purple-200/70">📦 ${esc(ql)}</div>` : ""}${mActionBtns}${mSubList}<div>${renderDocAndPackingBadges(r, "grid", true)}</div>${r.packingNote ? `<div class="text-xs text-teal-900 bg-teal-50/80 px-2.5 py-1.5 rounded-lg border border-teal-200/80 break-all whitespace-pre-line">📦 포장비고: ${esc(r.packingNote)}</div>` : ""}${(r.result || r.description) ? `<p class="text-xs text-slate-500 line-clamp-2 break-all">${esc(r.result || r.description)}</p>` : ""}<div class="flex items-center justify-between text-[11px] text-slate-400 pt-1.5 border-t border-slate-100"><span>작업: ${esc(r.workDate)}${r.completedDate ? ` · <strong class="text-emerald-700">완료: ${esc(r.completedDate)}</strong>` : ""} · ${r.worker === "작업예정" ? `<strong class="text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">🗓️ 작업예정</strong>` : `검사: <strong class="text-slate-700">${esc(r.worker)}</strong>`}${r.packer ? ` · 포장: <strong class="text-teal-700">${esc(r.packer)}</strong>` : ""}</span><span class="inline-flex items-center gap-1.5 shrink-0">${pCnt > 0 ? `📷 ${pCnt} ` : ""}${(r.files?.length || 0) > 0 ? `📎 ${r.files.length}` : ""}<button type="button" onclick="event.stopPropagation(); confirmDuplicateFromList('${r.id}')" class="stage-act-btn stage-act-copy">복제</button></span></div></div>`;
         }).join("");
       }
       if (currentTab === "packing") renderPackingQueue();
@@ -5447,11 +5466,11 @@
       const extras = [];
       if (isDoneWithPendingDocs(r)) {
         const missingTip = `완료 상태이지만 ${getPendingDocLabels(r).join(", ")} (서류대기 목록에 포함됨)`;
-        extras.push(`<span title="${esc(missingTip)}" class="inline-flex items-center px-1.5 py-0.2 rounded-[2px] text-[9.5px] font-bold bg-violet-50 text-violet-700 border border-violet-200 whitespace-nowrap">서류누락</span>`);
+        extras.push(`<span title="${esc(missingTip)}" class="stage-sub-tag stage-sub-tag-alert">서류누락</span>`);
       }
       if (hasIssueHistory(r) && ns !== "보류") {
         const tip = [r.issueDate ? `이슈일: ${r.issueDate}` : "", r.issueReason ? `사유: ${r.issueReason}` : ""].filter(Boolean).join(" / ") || "과거 보류·이슈 이력 있음";
-        extras.push(`<span title="${esc(tip)}" class="inline-flex items-center px-1.5 py-0.2 rounded-[2px] text-[9.5px] font-bold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">이슈이력</span>`);
+        extras.push(`<span title="${esc(tip)}" class="stage-sub-tag stage-sub-tag-alert">이슈이력</span>`);
       }
       return extras.length > 0 ? `${base}${extras.join("")}` : base;
     }
@@ -5660,9 +5679,9 @@
       if (stk <= 0) return "";
       const done = Boolean(r.stockTransferred);
       if (done) {
-        return `<button type="button" onclick="event.stopPropagation(); toggleStockTransfer('${r.id}')" title="클릭 시 재고 이관완료 해제" class="mt-1 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-[2px] text-[10px] font-bold bg-[#dfeaf5] text-[#1f5a92] border border-[#93b2cb] hover:brightness-95 transition whitespace-nowrap"><span>☑</span><span>이관완료</span></button>`;
+        return `<button type="button" onclick="event.stopPropagation(); toggleStockTransfer('${r.id}')" title="클릭 시 재고 이관완료 해제" class="stage-act-btn stage-act-done"><span>☑</span><span>이관완료</span></button>`;
       }
-      return `<button type="button" onclick="event.stopPropagation(); toggleStockTransfer('${r.id}')" title="생산관리부서로 재고 ${stk}ea 이관 완료 체크" class="mt-1 inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-[2px] text-[10px] font-bold bg-[#fff0d1] text-[#5f3d02] border border-[#e5ca91] hover:brightness-95 transition whitespace-nowrap"><span>☐</span><span>재고 이관</span></button>`;
+      return `<button type="button" onclick="event.stopPropagation(); toggleStockTransfer('${r.id}')" title="생산관리부서로 재고 ${stk}ea 이관 완료 체크" class="stage-act-btn stage-act-pending"><span>☐</span><span>재고 이관</span></button>`;
     }
 
     window.toggleStockTransfer = async function (recordId) {
