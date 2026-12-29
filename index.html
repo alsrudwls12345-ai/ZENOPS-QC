@@ -426,7 +426,7 @@
         <div class="flex items-baseline gap-2 min-w-0">
           <span class="font-extrabold tracking-wide text-[15px] sm:text-base leading-none whitespace-nowrap">ZENOPS</span>
           <span class="hidden sm:inline text-xs text-white/85 font-medium whitespace-nowrap">품질팀</span>
-          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v65</span>
+          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v66</span>
         </div>
         <div class="flex lg:hidden items-center gap-1.5 shrink-0">
           <button onclick="lockScreenNow()" id="headerLockBtnMobile" class="hidden items-center justify-center px-2 py-1 rounded-[3px] border border-white/30 bg-white/10 hover:bg-white/20 text-xs text-white transition shrink-0" title="화면 잠금">🔒</button>
@@ -1613,6 +1613,7 @@
           <button id="detailReworkBtn" onclick="triggerReworkFromDetail()" class="dense-btn-outline text-xs py-1.5 px-3">+ 추가등록</button>
           <button id="detailDuplicateBtn" onclick="triggerDuplicateFromDetail()" title="이 업무의 내용을 복사해 새 업무로 등록합니다" class="dense-btn-outline text-xs py-1.5 px-3">복제</button>
           <button id="detailSaveFolderBtn" onclick="saveAllRecordAssetsToPcFolder()" title="기준폴더 > 오늘날짜 > 관리번호_고객사 폴더에 사진·성적서·첨부파일 일괄 저장" class="hidden md:inline-flex dense-btn-outline text-xs py-1.5 px-3">PC 폴더 저장</button>
+          <button id="detailCoatingCheckBtn" onclick="openCertModalWithCoatingCheck()" title="코팅 그래프(PDF·이미지)를 올려 성적서 코팅 스펙과 수치를 자동 비교합니다" class="dense-btn-outline text-xs py-1.5 px-3">코팅 검수</button>
           <button id="detailDocxCheckBtn" onclick="openCertModalWithDocxCheck()" title="별도 작성한 Word(.docx) 성적서 파일을 올려 웹 업무정보·공차·오타를 자동 검수합니다" class="dense-btn-outline text-xs py-1.5 px-3">워드 검수</button>
           <button id="detailCertBtn" onclick="openCertModalFromDetail()" class="dense-btn-outline text-xs py-1.5 px-3">성적서 발행</button>
           <button onclick="editCurrentRecord()" class="dense-btn-primary text-xs py-1.5 px-3.5">수정하기</button>
@@ -1654,6 +1655,39 @@
           <div id="certDocxCheckResult" class="hidden space-y-2 pt-2 border-t border-slate-200"></div>
         </div>
 
+        <!-- 코팅 그래프(PDF·이미지) 스펙 자동 비교 -->
+        <div id="certCoatingDropZone" tabindex="0" ondragover="handleCertCoatingDrag(event, true)" ondragleave="handleCertCoatingDrag(event, false)" ondrop="handleCertCoatingDrop(event)" onpaste="handleCertCoatingPaste(event)" class="cert-dropzone px-3.5 py-2.5 space-y-2 outline-none">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-extrabold text-slate-800">코팅 그래프(PDF·이미지) 스펙 자동 비교</span>
+                <span class="text-[10px] font-semibold px-1.5 py-0.2 rounded-[2px] bg-white text-slate-500 border border-slate-200">PDF 로컬 추출 · 이미지 AI 판독</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">코팅 그래프 PDF 또는 이미지(여러 장 가능)를 끌어다 놓거나 Ctrl+V로 붙여넣으면 Lot·품번·파장·T/R 수치를 아래 코팅 스펙과 비교해 오류를 알려줍니다.</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="toggleCertCoatingManualBox()" class="dense-btn-outline text-[11px] py-1.5 px-2.5">직접 입력</button>
+              <label class="dense-btn-outline text-[11.5px] py-1.5 px-3 cursor-pointer">
+                <span>PDF / 이미지 선택</span>
+                <input type="file" id="certCoatingInput" accept=".pdf,application/pdf,image/*" multiple onchange="handleCertCoatingFileSelect(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+          <div id="certCoatingManualBox" class="hidden bg-white p-2.5 rounded-[3px] border border-slate-200 space-y-2 text-[11px]">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input type="text" id="ccManLot" placeholder="관리번호 / Lot (예: 261370)" class="border border-slate-300 rounded px-2 py-1 text-xs focus:border-[#1f5a92] focus:outline-none" />
+              <input type="text" id="ccManPart" placeholder="품번 (예: WG203U38VISSM)" class="border border-slate-300 rounded px-2 py-1 text-xs focus:border-[#1f5a92] focus:outline-none" />
+              <input type="text" id="ccManSurface" placeholder="면 표기 선택 (예: S1, S2)" class="border border-slate-300 rounded px-2 py-1 text-xs focus:border-[#1f5a92] focus:outline-none" />
+            </div>
+            <textarea id="ccManText" rows="2" placeholder="그래프 수치 텍스트를 붙여넣거나 입력하세요 (예: 420-680nm Tavg = 69.6521%&#10;420-680nm Ravg = 30.1920%)" class="w-full border border-slate-300 rounded px-2 py-1 text-xs font-mono focus:border-[#1f5a92] focus:outline-none resize-y"></textarea>
+            <div class="flex items-center justify-end gap-1.5">
+              <button type="button" onclick="toggleCertCoatingManualBox(false)" class="dense-btn-outline text-[11px] py-1 px-2">취소</button>
+              <button type="button" onclick="applyCertCoatingManualInput()" class="dense-btn-primary text-[11px] py-1 px-2.5">비교 실행</button>
+            </div>
+          </div>
+          <div id="certCoatingCheckResult" class="hidden space-y-2 pt-2 border-t border-slate-200"></div>
+        </div>
+
         <div class="bg-slate-50 p-3 rounded-[3px] border border-slate-200 flex flex-col sm:flex-row sm:items-end justify-between gap-2.5">
           <div class="flex-1">
             <label class="block text-[11px] font-bold text-slate-700 mb-1">Certificate No. <span class="font-normal text-slate-400">(1번 - 4번 자동 조합)</span></label>
@@ -1685,7 +1719,7 @@
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-700 mb-1"><span class="inline-block px-1 py-0.2 rounded bg-slate-200 text-slate-700 mr-1 font-mono text-[10px]">3</span>Order number <span class="font-normal text-slate-400">(품번 · 스펙 저장/불러오기 기준)</span></label>
-              <input type="text" id="cOrderNo" oninput="syncCertSpecBanner()" placeholder="예: WG40U3IR" class="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-sm font-semibold focus:ring-2 focus:ring-purple-700 focus:outline-none" />
+              <input type="text" id="cOrderNo" oninput="syncCertSpecBanner(); if (certCoatingGraphs.length > 0) renderCertCoatingCheckResult();" placeholder="예: WG40U3IR" class="w-full bg-white border border-slate-300 rounded px-3 py-1.5 text-sm font-semibold focus:ring-2 focus:ring-purple-700 focus:outline-none" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-slate-700 mb-1"><span class="inline-block px-1 py-0.2 rounded bg-slate-200 text-slate-700 mr-1 font-mono text-[10px]">5</span>Quantity <span class="font-normal text-slate-400">(납품수량 기준)</span></label>
@@ -7307,6 +7341,29 @@
       for (const f of files) tempPhotos.push(await compressImage(f, 960, 0.7));
       renderAttachmentsPreview(); e.target.value = "";
     };
+    function compressImageWhiteBg(file, maxWidth = 1600, quality = 0.9) {
+      return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onerror = () => rej(new Error("이미지 파일을 읽지 못했습니다."));
+        r.onload = ev => {
+          const img = new Image();
+          img.onerror = () => rej(new Error("이미지 디코딩에 실패했습니다."));
+          img.onload = () => {
+            const c = document.createElement("canvas");
+            let w = img.width, h = img.height;
+            if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
+            c.width = w; c.height = h;
+            const ctx = c.getContext("2d");
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            res(c.toDataURL("image/jpeg", quality));
+          };
+          img.src = ev.target.result;
+        };
+        r.readAsDataURL(file);
+      });
+    }
     function compressImage(file, maxWidth, quality) {
       return new Promise(res => { const r = new FileReader(); r.onload = ev => { const img = new Image(); img.onload = () => { const c = document.createElement("canvas"); let w = img.width, h = img.height; if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; } c.width = w; c.height = h; c.getContext("2d").drawImage(img, 0, 0, w, h); res(c.toDataURL("image/jpeg", quality)); }; img.src = ev.target.result; }; r.readAsDataURL(file); });
     }
@@ -7508,6 +7565,8 @@
             payload.docBytes = getRecordDocBytes(beforeForLog);
           }
           await setDoc(doc(db, "zenops_quality_records", id), payload);
+          const li = records.findIndex(r => r.id === id);
+          if (li >= 0) records[li] = payload; else records.unshift(payload);
         } else {
           const lp = { ...payload, photos: [...tempPhotos], files: fullDocs }, idx = records.findIndex(r => r.id === id);
           if (idx >= 0) records[idx] = lp; else records.unshift(lp);
@@ -7535,7 +7594,18 @@
         activeCalendarLink = null;
         editingBaseRecord = null;
         editingBaseUpdatedAt = 0;
-        requestCloseModal("formModal");
+        const fIdx = modalStack.indexOf("formModal");
+        if (fIdx >= 0) {
+          modalStack.splice(fIdx, 1);
+          if (!modalStack.includes("detailModal")) {
+            modalStack.push("detailModal");
+            try { history.replaceState({ zenopsModal: "detailModal" }, ""); } catch {}
+          }
+        }
+        document.getElementById("formModal")?.classList.add("hidden");
+        await openDetailModal(id);
+        const detailBodyEl = document.getElementById("detailBody");
+        if (detailBodyEl) detailBodyEl.scrollTop = 0;
         const savedStageCh = isEdit ? changes.find(c => c.field === "status") : null;
         const savedStageMsg = savedStageCh ? ` · 단계: ${savedStageCh.before} → ${savedStageCh.after}` : "";
         showToast((isRework ? "추가등록 이력이 원본 목록 아래에 저장되었습니다." : "업무 이력이 안전하게 저장되었습니다.") + savedStageMsg);
@@ -9764,6 +9834,7 @@
       }).join("");
       resizeAllCertTextareas();
       applyRowValidationClasses();
+      if (typeof renderCertCoatingCheckResult === "function" && certCoatingGraphs.length > 0) renderCertCoatingCheckResult();
     }
 
     window.autoResizeCertTextarea = function (el) {
@@ -9778,6 +9849,7 @@
     window.updateCertRowField = function (idx, field, val) {
       if (certTestRows[idx]) certTestRows[idx][field] = val;
       applyRowValidationClasses();
+      if (typeof renderCertCoatingCheckResult === "function" && certCoatingGraphs.length > 0) renderCertCoatingCheckResult();
     };
 
     window.toggleCertRowMerge = function (idx) {
@@ -10223,6 +10295,833 @@
       openCertModal(selectedRecordId);
     };
 
+    // ========================================================
+    // 코팅 그래프(PDF·이미지) 파서 & 스펙 자동 비교
+    // ========================================================
+    let certCoatingGraphs = [];
+    let pdfJsLoadPromise = null;
+
+    const COATING_GRAPH_OCR_PROMPT = [
+      "당신은 광학 제조기업(ZENOPS)의 분광광도계(Spectrophotometer) 코팅 측정 그래프(T/R 스펙트럼)를 정확히 판독하는 QC 전담 OCR 분석기입니다.",
+      "이미지에서 텍스트와 수치를 있는 그대로 추출하고, 반드시 아래 JSON 형식만 반환하세요.",
+      "{",
+      '  "lotNo": "하단 좌측의 관리번호/Lot No (예: 261370, 프로젝트코드가 붙어있으면 함께)",',
+      '  "partNo": "하단 슬래시(/) 뒤의 품번 (예: WG203U38VISSM)",',
+      '  "description": "하단 중앙의 제품명/치수/재질 텍스트 (슬래시 앞부분)",',
+      '  "surface": "그래프에 명시된 면 표기 (예: S1, S2, 없으면 빈 문자열)",',
+      '  "axisRange": "X축 파장 범위 (예: 400-800nm)",',
+      '  "yAxisLabel": "Y축 라벨 (예: %R, %T)",',
+      '  "measurements": [',
+      '    { "wavelength": "420-680nm", "metric": "Tavg", "value": 69.6521, "raw": "420-680nm Tavg = 69.6521%" }',
+      "  ]",
+      "}",
+      "규칙:",
+      "1. metric은 반드시 Tavg, Ravg, Tmin, Rmin, Tmax, Rmax, Tabs, Rabs, T, R 중 하나로 정규화하세요.",
+      "2. 그래프 내부에 적힌 모든 평균/최소/최대/단일파장 수치(Tavg, Ravg 등)를 빠짐없이 소수점 그대로 숫자로 추출하세요.",
+      "3. X축/Y축 눈금 숫자(0, 10, 20..., 400, 450...)는 measurements에 절대 넣지 마세요.",
+      "4. 없는 항목은 빈 문자열(\"\")로 두세요."
+    ].join("\n");
+
+    function ensurePdfJsLoaded() {
+      if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+      if (pdfJsLoadPromise) return pdfJsLoadPromise;
+      pdfJsLoadPromise = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js";
+        s.onload = () => {
+          if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+            resolve(window.pdfjsLib);
+          } else {
+            reject(new Error("PDF.js 라이브러리를 초기화하지 못했습니다."));
+          }
+        };
+        s.onerror = () => {
+          pdfJsLoadPromise = null;
+          reject(new Error("PDF.js 로드에 실패했습니다. 네트워크 연결을 확인해 주세요."));
+        };
+        document.head.appendChild(s);
+      });
+      return pdfJsLoadPromise;
+    }
+
+    function normalizeCoatingMetric(raw) {
+      const s = String(raw || "").trim().toLowerCase().replace(/[\s_().%]+/g, "");
+      if (s === "tavg" || s === "tave" || s === "tmean" || s === "transmittanceavg") return "Tavg";
+      if (s === "ravg" || s === "rave" || s === "rmean" || s === "reflectanceavg") return "Ravg";
+      if (s === "tmin" || s === "transmittancemin") return "Tmin";
+      if (s === "rmin" || s === "reflectancemin") return "Rmin";
+      if (s === "tmax" || s === "transmittancemax") return "Tmax";
+      if (s === "rmax" || s === "reflectancemax") return "Rmax";
+      if (s === "tabs" || s === "ta") return "Tabs";
+      if (s === "rabs" || s === "ra") return "Rabs";
+      if (s === "t" || s === "transmittance" || s === "trans") return "T";
+      if (s === "r" || s === "reflectance" || s === "refl") return "R";
+      return String(raw || "").trim().toUpperCase();
+    }
+
+    function parseWavelengthToken(raw) {
+      const s = String(raw || "").replace(/nm/gi, "").replace(/\s+/g, "").trim();
+      if (!s) return { min: null, max: null, label: "" };
+      const mr = s.match(/^(\d+(?:\.\d+)?)[-~–](\d+(?:\.\d+)?)$/);
+      if (mr) {
+        const a = Number(mr[1]), b = Number(mr[2]);
+        if (!isNaN(a) && !isNaN(b)) {
+          const lo = Math.min(a, b), hi = Math.max(a, b);
+          return { min: lo, max: hi, label: `${lo}-${hi}nm` };
+        }
+      }
+      const ms = s.match(/^(\d+(?:\.\d+)?)$/);
+      if (ms) {
+        const v = Number(ms[1]);
+        if (!isNaN(v) && v >= 100 && v <= 20000) return { min: v, max: v, label: `${v}nm` };
+      }
+      return { min: null, max: null, label: String(raw || "").trim() };
+    }
+
+    function normalizeCoatingMeasurement(m) {
+      const metric = normalizeCoatingMetric(m.metric);
+      const val = Number(String(m.value ?? "").replace(/%/g, "").trim());
+      if (!metric || !/^(T|R)/i.test(metric) || isNaN(val)) return null;
+      const wl = parseWavelengthToken(m.wavelength || "");
+      return {
+        metric,
+        channel: metric.startsWith("T") ? "T" : "R",
+        value: val,
+        wlMin: wl.min,
+        wlMax: wl.max,
+        wlLabel: wl.label,
+        raw: String(m.raw || `${wl.label ? wl.label + " " : ""}${metric} = ${val}%`).trim()
+      };
+    }
+
+    function parseCoatingGraphText(rawText) {
+      const text = String(rawText || "").replace(/\r/g, "");
+      const lines = text.split("\n").map(l => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+      const meas = [];
+      const seen = new Set();
+      const pushM = (wlStr, metricStr, valStr, raw) => {
+        const nm = normalizeCoatingMeasurement({ wavelength: wlStr, metric: metricStr, value: valStr, raw });
+        if (!nm) return;
+        const key = `${nm.metric}|${nm.wlLabel}|${nm.value.toFixed(4)}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        meas.push(nm);
+      };
+
+      const wlPat = "(\\d+(?:\\.\\d+)?\\s*(?:[-~–]\\s*\\d+(?:\\.\\d+)?)?)";
+      const metPat = "(T\\s*avg|R\\s*avg|T\\s*ave|R\\s*ave|T\\s*min|R\\s*min|T\\s*max|R\\s*max|T\\s*abs|R\\s*abs|T|R)";
+      // A: 420-680nm Tavg = 69.6521%
+      const reA = new RegExp(`${wlPat}\\s*nm[\\s,:@]*${metPat}\\s*(?:\\([^)]*\\))?\\s*[:=]\\s*(\\d+(?:\\.\\d+)?)\\s*%?`, "gi");
+      // B: Tavg @ 420-680nm = 69.6521%
+      const reB = new RegExp(`\\b${metPat}\\s*(?:\\([^)]*\\))?\\s*(?:@|at)\\s*${wlPat}\\s*nm\\s*[:=]\\s*(\\d+(?:\\.\\d+)?)\\s*%?`, "gi");
+      // C: Tavg = 69.6521% @ 420-680nm
+      const reC = new RegExp(`\\b${metPat}\\s*(?:\\([^)]*\\))?\\s*[:=]\\s*(\\d+(?:\\.\\d+)?)\\s*%\\s*(?:@|at)\\s*${wlPat}\\s*nm`, "gi");
+      // D: Tavg = 69.6521% (no wavelength)
+      const reD = /\b(T\s*avg|R\s*avg|T\s*ave|R\s*ave|T\s*min|R\s*min|T\s*max|R\s*max|T\s*abs|R\s*abs)\s*(?:\([^)]*\))?\s*[:=]\s*(\d+(?:\.\d+)?)\s*%/gi;
+
+      let match;
+      while ((match = reA.exec(text)) !== null) pushM(match[1], match[2], match[3], match[0]);
+      while ((match = reB.exec(text)) !== null) pushM(match[2], match[1], match[3], match[0]);
+      while ((match = reC.exec(text)) !== null) pushM(match[3], match[1], match[2], match[0]);
+      if (meas.length === 0) {
+        while ((match = reD.exec(text)) !== null) pushM("", match[1], match[2], match[0]);
+      }
+
+      let lotNo = "", partNo = "", description = "", surface = "";
+      // Footer line detection (contains '/' with part code or Dia/Thk/Window/Mirror/Lens)
+      for (let i = lines.length - 1; i >= 0; i--) {
+        const ln = lines[i];
+        if (!partNo && ln.includes("/")) {
+          const parts = ln.split("/");
+          const tail = (parts[parts.length - 1] || "").trim().split(/\s+/)[0] || "";
+          if (/^[A-Z0-9][A-Z0-9._\-#]{2,}$/i.test(tail) && (/\d/.test(tail) || tail.length >= 5) && !/^nm$/i.test(tail)) {
+            partNo = tail;
+            const head = parts.slice(0, -1).join("/").trim();
+            if (!description && head) description = head;
+          }
+        }
+        if (!description && /(?:Dia\b|mmØ|Ø|mmThk|Thk|Fused|Silica|BK7|Window|Mirror|Lens|Prism)/i.test(ln)) {
+          description = ln;
+        }
+      }
+      // Lot No detection (prefer footer tokens: optional project code + 5~7 digit lot)
+      const footerPool = lines.slice(Math.max(0, lines.length - 6)).join("  ");
+      const lotCombo = footerPool.match(/\b([0-9]{3,5}[A-Z]{2,}[0-9A-Z]*)\s*[- ]\s*(\d{5,7}[A-Z]?)\b/);
+      if (lotCombo) {
+        lotNo = `${lotCombo[1]} ${lotCombo[2]}`;
+      } else {
+        const cleanedFooter = footerPool.replace(/\d+(?:\.\d+)?\s*(?:nm|mm|um|µm|%)/gi, " ");
+        const lotSix = cleanedFooter.match(/\b(2\d{5}|[1-9]\d{4,6})\b/);
+        if (lotSix) lotNo = lotSix[1];
+      }
+      if (description && lotNo && description.startsWith(lotNo)) {
+        description = description.slice(lotNo.length).trim();
+      }
+      const surfM = footerPool.match(/\b(S[12](?:\s*&\s*S[12])?)\b/i);
+      if (surfM) surface = surfM[1].toUpperCase().replace(/\s+/g, "");
+
+      return { lotNo, partNo, description, surface, axisRange: "", yAxisLabel: "", measurements: meas };
+    }
+
+    async function extractCoatingGraphFromPdf(file) {
+      const pdfjsLib = await ensurePdfJsLoaded();
+      const buf = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+      const maxPages = Math.min(pdf.numPages, 3);
+      const allLines = [];
+      for (let p = 1; p <= maxPages; p++) {
+        const page = await pdf.getPage(p);
+        const tc = await page.getTextContent();
+        const rowsMap = new Map();
+        for (const item of tc.items) {
+          const str = String(item.str || "");
+          if (!str.trim()) continue;
+          const x = item.transform ? item.transform[4] : 0;
+          const y = item.transform ? Math.round(item.transform[5] / 4) * 4 : 0;
+          if (!rowsMap.has(y)) rowsMap.set(y, []);
+          rowsMap.get(y).push({ x, str });
+        }
+        const sortedYs = [...rowsMap.keys()].sort((a, b) => b - a);
+        for (const y of sortedYs) {
+          const lineTxt = rowsMap.get(y).sort((a, b) => a.x - b.x).map(t => t.str).join(" ").replace(/\s+/g, " ").trim();
+          if (lineTxt) allLines.push(lineTxt);
+        }
+      }
+      const rawText = allLines.join("\n");
+      const parsedLocal = parseCoatingGraphText(rawText);
+
+      // Render page 1 preview thumbnail (also used for AI fallback if PDF is image-only)
+      let thumbUrl = "";
+      let aiFallbackUrl = "";
+      try {
+        const page1 = await pdf.getPage(1);
+        const vpThumb = page1.getViewport({ scale: parsedLocal.measurements.length === 0 ? 2.0 : 0.75 });
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(vpThumb.width);
+        canvas.height = Math.round(vpThumb.height);
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page1.render({ canvasContext: ctx, viewport: vpThumb }).promise;
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.88);
+        thumbUrl = dataUrl;
+        if (parsedLocal.measurements.length === 0) aiFallbackUrl = dataUrl;
+      } catch {}
+
+      if (parsedLocal.measurements.length > 0) {
+        return { ...parsedLocal, source: "PDF 텍스트", thumbUrl, rawText };
+      }
+      if (aiFallbackUrl) {
+        const b64 = aiFallbackUrl.slice(aiFallbackUrl.indexOf(",") + 1);
+        const ai = await callGeminiVisionJson(b64, "image/jpeg", COATING_GRAPH_OCR_PROMPT);
+        const aiMeas = (Array.isArray(ai.measurements) ? ai.measurements : []).map(normalizeCoatingMeasurement).filter(Boolean);
+        return {
+          lotNo: String(ai.lotNo || parsedLocal.lotNo || "").trim(),
+          partNo: String(ai.partNo || parsedLocal.partNo || "").trim(),
+          description: String(ai.description || parsedLocal.description || "").trim(),
+          surface: String(ai.surface || parsedLocal.surface || "").trim(),
+          axisRange: String(ai.axisRange || "").trim(),
+          yAxisLabel: String(ai.yAxisLabel || "").trim(),
+          measurements: aiMeas,
+          source: "PDF AI 판독",
+          thumbUrl,
+          rawText
+        };
+      }
+      return { ...parsedLocal, source: "PDF 텍스트", thumbUrl, rawText };
+    }
+
+    function parseCoatingSpecsFromText(rawSpec) {
+      const src = String(rawSpec || "").replace(/\r/g, "");
+      if (!src.trim()) return [];
+      // Split into clauses while keeping (+0.0/-1.0) tolerances intact
+      const protectedSrc = src.replace(/([0-9.%])\/([+-])/g, "$1__SLASH__$2");
+      const rawClauses = protectedSrc
+        .split(/[\n;]+|\s+\/\s+|\/(?=\s*(?:S[12]\b|AR\b|HR\b|PR\b|HT\b|BS\b|Others\b|Tavg|Ravg|Tmin|Rmin|Tmax|Rmax|[TR]\s*(?:\(|[<>=≤≥])))/i)
+        .map(c => c.replace(/__SLASH__/g, "/").trim())
+        .filter(Boolean);
+
+      const specs = [];
+      let prevWl = null;
+      for (const clause of rawClauses) {
+        if (/\buncoated\b/i.test(clause) && !/[0-9]\s*%/.test(clause)) continue;
+        const surfM = clause.match(/^\s*(S[12](?:\s*(?:&|,|and)\s*S[12])*|Both\s*sides?)\s*[:：\-]?/i);
+        const surface = surfM ? surfM[1].toUpperCase().replace(/\s+/g, "") : "";
+        const isAR = /\bAR\b|anti[\s-]?reflect/i.test(clause);
+        const isHR = /\bHR\b|high[\s-]?reflect/i.test(clause);
+
+        // Extract wavelength markers with character offsets
+        const wls = [];
+        const wlRe = /(?:@|at)?\s*(\d+(?:\.\d+)?\s*(?:[-~–]\s*\d+(?:\.\d+)?)?)\s*nm\b|(?:@|at)\s*(\d{3,4}(?:\.\d+)?\s*(?:[-~–]\s*\d{3,4}(?:\.\d+)?))(?![\d.°%])/gi;
+        let wm;
+        while ((wm = wlRe.exec(clause)) !== null) {
+          const tok = wm[1] || wm[2];
+          const parsedWl = parseWavelengthToken(tok);
+          if (parsedWl.min !== null) wls.push({ idx: wm.index, end: wm.index + wm[0].length, ...parsedWl });
+        }
+        const pickNearestWl = pos => {
+          if (wls.length === 0) return prevWl;
+          const after = wls.find(w => w.idx >= pos);
+          if (after) return after;
+          let best = wls[0], bestD = Math.abs(wls[0].idx - pos);
+          for (const w of wls) {
+            const d = Math.abs(w.idx - pos);
+            if (d < bestD) { best = w; bestD = d; }
+          }
+          return best;
+        };
+        if (wls.length > 0) prevWl = wls[wls.length - 1];
+
+        const aoiM = clause.match(/AOI\s*[:=]?\s*(\d+(?:\.\d+)?)\s*°?|(\d+(?:\.\d+)?)\s*°\s*AOI/i);
+        const aoi = aoiM ? `${aoiM[1] || aoiM[2]}°` : "";
+
+        // Match metric + numeric condition
+        const metPat = "(T\\s*avg|R\\s*avg|T\\s*ave|R\\s*ave|T\\s*min|R\\s*min|T\\s*max|R\\s*max|T\\s*abs|R\\s*abs|T|R)";
+        const condRe = new RegExp(
+          `\\b${metPat}\\s*(?:\\(\\s*%\\s*\\))?\\s*[:=]?\\s*(?:` +
+          `(≤|≥|<=|>=|<|>)\\s*(\\d+(?:\\.\\d+)?)\\s*%` +
+          `|(\\d+(?:\\.\\d+)?)\\s*%?\\s*[-~–]\\s*(\\d+(?:\\.\\d+)?)\\s*%` +
+          `|(\\d+(?:\\.\\d+)?)\\s*%?\\s*\\(\\s*([±]?\\s*\\d+(?:\\.\\d+)?|[+]\\s*\\d+(?:\\.\\d+)?\\s*\\/\\s*[-]\\s*\\d+(?:\\.\\d+)?)\\s*%?\\s*\\)` +
+          `|(\\d+(?:\\.\\d+)?)\\s*%?\\s*(±\\s*\\d+(?:\\.\\d+)?|[+]\\s*\\d+(?:\\.\\d+)?\\s*\\/\\s*[-]\\s*\\d+(?:\\.\\d+)?)\\s*%?` +
+          `)`,
+          "gi"
+        );
+        let cm;
+        while ((cm = condRe.exec(clause)) !== null) {
+          const metric = normalizeCoatingMetric(cm[1]);
+          if (!metric || !/^(T|R)/.test(metric)) continue;
+          const wl = pickNearestWl(cm.index + cm[0].length);
+          let lo = null, hi = null, strictLo = false, strictHi = false, target = null, condLabel = "";
+          if (cm[2]) {
+            const op = cm[2], v = Number(cm[3]);
+            if (op === "<") { hi = v; strictHi = true; condLabel = `< ${v}%`; }
+            else if (op === "≤" || op === "<=") { hi = v; strictHi = false; condLabel = `≤ ${v}%`; }
+            else if (op === ">") { lo = v; strictLo = true; condLabel = `> ${v}%`; }
+            else if (op === "≥" || op === ">=") { lo = v; strictLo = false; condLabel = `≥ ${v}%`; }
+          } else if (cm[4] && cm[5]) {
+            const a = Number(cm[4]), b = Number(cm[5]);
+            lo = Math.min(a, b); hi = Math.max(a, b); target = (lo + hi) / 2;
+            condLabel = `${lo}~${hi}%`;
+          } else {
+            const nom = Number(cm[6] || cm[8]);
+            const tolStr = String(cm[7] || cm[9] || "").replace(/\s+/g, "");
+            const asym = tolStr.match(/^\+(\d+(?:\.\d+)?)\/-(\d+(?:\.\d+)?)$/);
+            if (asym) {
+              lo = nom - Number(asym[2]); hi = nom + Number(asym[1]); target = nom;
+              condLabel = `${nom}% (+${asym[1]}/-${asym[2]}%)`;
+            } else {
+              const d = Number(tolStr.replace(/^[±]/, ""));
+              lo = nom - d; hi = nom + d; target = nom;
+              condLabel = `${nom}% (±${d}%)`;
+            }
+          }
+          specs.push({
+            id: `sp_${specs.length}`,
+            metric,
+            channel: metric.startsWith("T") ? "T" : "R",
+            lo, hi, strictLo, strictHi, target,
+            condLabel,
+            wlMin: wl ? wl.min : null,
+            wlMax: wl ? wl.max : null,
+            wlLabel: wl ? wl.label : "",
+            surface,
+            aoi,
+            tag: isAR ? "AR" : isHR ? "HR" : "",
+            clause
+          });
+        }
+      }
+      return specs;
+    }
+
+    function evalCoatingSpecValue(spec, val) {
+      const eps = 1e-6;
+      if (spec.lo !== null) {
+        if (spec.strictLo ? !(val > spec.lo + eps) : !(val >= spec.lo - eps)) {
+          return { pass: false, diff: val - spec.lo, kind: "low" };
+        }
+      }
+      if (spec.hi !== null) {
+        if (spec.strictHi ? !(val < spec.hi - eps) : !(val <= spec.hi + eps)) {
+          return { pass: false, diff: val - spec.hi, kind: "high" };
+        }
+      }
+      return { pass: true, diff: spec.target !== null ? (val - spec.target) : 0, kind: "ok" };
+    }
+
+    function specDistanceToVal(spec, val) {
+      if (spec.lo !== null && val < spec.lo) return spec.lo - val;
+      if (spec.hi !== null && val > spec.hi) return val - spec.hi;
+      if (spec.target !== null) return Math.abs(val - spec.target) * 0.1;
+      if (spec.hi !== null) return Math.abs(spec.hi - val) * 0.05;
+      if (spec.lo !== null) return Math.abs(val - spec.lo) * 0.05;
+      return 0;
+    }
+
+    function runCoatingGraphDoubleCheck(graphs, record) {
+      const findings = [];
+      const certLot = (document.getElementById("cOrderLotNo")?.value || "").trim();
+      const certProj = (document.getElementById("cProjectCode")?.value || "").trim();
+      const certPart = (document.getElementById("cOrderNo")?.value || "").trim();
+      const fullLotWeb = `${certProj} ${certLot}`.trim() || (record?.lotNo || "").trim();
+      const partWeb = certPart || (record?.partNo || "").trim();
+
+      const normCode = s => String(s || "").toUpperCase().replace(/[\s\-_]+/g, "");
+
+      // Extract nominal dimension & thickness from cert rows for reference check
+      const dimRow = certTestRows.find((r, i) => isCertDimItem(getEffectiveRowItem(certTestRows, i).toLowerCase()));
+      const thkRow = certTestRows.find((r, i) => isCertThkItem(getEffectiveRowItem(certTestRows, i).toLowerCase()));
+      const dimNom = dimRow ? Number((String(dimRow.spec || "").match(/(\d+(?:\.\d+)?)/) || [])[1]) : NaN;
+      const thkNom = thkRow ? Number((String(thkRow.spec || "").match(/(\d+(?:\.\d+)?)/) || [])[1]) : NaN;
+
+      const allMeas = [];
+      graphs.forEach((g, gIdx) => {
+        const prefix = graphs.length > 1 ? `[#${gIdx + 1}] ` : "";
+        // 1. Lot No. check
+        if (g.lotNo) {
+          const gLotN = normCode(g.lotNo);
+          const wLotN = normCode(certLot || fullLotWeb);
+          const wFullN = normCode(fullLotWeb);
+          const matched = wLotN && (gLotN === wLotN || gLotN === wFullN || wFullN.includes(gLotN) || gLotN.includes(wLotN));
+          findings.push({
+            level: matched ? "ok" : "err",
+            field: `${prefix}관리번호(Lot)`,
+            webVal: fullLotWeb || "(미입력)",
+            docVal: g.lotNo,
+            note: matched ? "관리번호 일치" : "그래프와 성적서의 관리번호가 다릅니다. 다른 제품 그래프인지 확인하세요."
+          });
+        } else {
+          findings.push({
+            level: "warn",
+            field: `${prefix}관리번호(Lot)`,
+            webVal: fullLotWeb || "(미입력)",
+            docVal: "(미인식)",
+            note: "그래프에서 관리번호를 찾지 못했습니다. 육안 확인 바랍니다."
+          });
+        }
+
+        // 2. Part No. check
+        if (g.partNo && partWeb) {
+          const matched = normCode(g.partNo) === normCode(partWeb);
+          findings.push({
+            level: matched ? "ok" : "err",
+            field: `${prefix}품번(Part No.)`,
+            webVal: partWeb,
+            docVal: g.partNo,
+            note: matched ? "품번 일치" : "그래프와 성적서의 품번이 다릅니다."
+          });
+        } else if (!g.partNo && partWeb) {
+          findings.push({
+            level: "warn",
+            field: `${prefix}품번(Part No.)`,
+            webVal: partWeb,
+            docVal: "(미인식)",
+            note: "그래프에서 품번을 찾지 못했습니다."
+          });
+        }
+
+        // 3. Dimension / Thickness reference check from graph footer
+        if (g.description) {
+          const dM = g.description.match(/(?:Dia\.?\s*|Ø\s*)(\d+(?:\.\d+)?)\s*mm|(\d+(?:\.\d+)?)\s*mm\s*Ø/i);
+          if (dM && !isNaN(dimNom)) {
+            const gDim = Number(dM[1] || dM[2]);
+            if (Math.abs(gDim - dimNom) > 0.05) {
+              findings.push({ level: "warn", field: `${prefix}외경(참고)`, webVal: `${dimNom} mm`, docVal: `${gDim} mm`, note: "그래프 하단 외경과 성적서 Dimension이 다릅니다." });
+            }
+          }
+          const tM = g.description.match(/(\d+(?:\.\d+)?)\s*mm\s*Thk/i);
+          if (tM && !isNaN(thkNom)) {
+            const gThk = Number(tM[1]);
+            if (Math.abs(gThk - thkNom) > 0.05) {
+              findings.push({ level: "warn", field: `${prefix}두께(참고)`, webVal: `${thkNom} mm`, docVal: `${gThk} mm`, note: "그래프 하단 두께와 성적서 Thickness가 다릅니다." });
+            }
+          }
+        }
+
+        // 4. T + R sum check per wavelength
+        const byWl = new Map();
+        (g.measurements || []).forEach(m => {
+          allMeas.push({ ...m, graphIdx: gIdx, graphName: g.fileName, surface: g.surface || "" });
+          const wk = m.wlLabel || "__ANY__";
+          if (!byWl.has(wk)) byWl.set(wk, {});
+          const b = byWl.get(wk);
+          if (m.metric === "Tavg" || (m.metric === "T" && b.T === undefined)) b.T = m.value;
+          if (m.metric === "Ravg" || (m.metric === "R" && b.R === undefined)) b.R = m.value;
+        });
+        byWl.forEach((b, wk) => {
+          if (b.T !== undefined && b.R !== undefined) {
+            const sum = b.T + b.R;
+            const wlDisp = wk === "__ANY__" ? "" : `${wk} `;
+            if (sum > 101.0) {
+              findings.push({ level: "err", field: `${prefix}T+R 합계`, webVal: "≤ 100%", docVal: `${wlDisp}${sum.toFixed(2)}%`, note: "T+R 합계가 101%를 초과합니다. 베이스라인/측정 오류를 확인하세요." });
+            } else if (sum > 100.3 || sum < 95.0) {
+              findings.push({ level: "warn", field: `${prefix}T+R 합계`, webVal: "~100%", docVal: `${wlDisp}${sum.toFixed(2)}%`, note: sum > 100.3 ? "T+R이 100%를 소폭 초과합니다." : "T+R 합계가 95% 미만입니다. 흡수/산란 또는 측정 조건을 확인하세요." });
+            } else {
+              findings.push({ level: "ok", field: `${prefix}T+R 합계`, webVal: "~100%", docVal: `${wlDisp}${sum.toFixed(2)}%`, note: "정상 범위 (T + R 일치)" });
+            }
+          }
+        });
+      });
+
+      // 5. Gather Coating specs from certTestRows
+      const coatingRows = certTestRows
+        .map((r, idx) => ({ row: r, idx, item: getEffectiveRowItem(certTestRows, idx) }))
+        .filter(x => /coating|코팅/i.test(x.item));
+      const combinedSpecText = coatingRows.map(x => String(x.row.spec || "").trim()).filter(Boolean).join("\n");
+      const specs = parseCoatingSpecsFromText(combinedSpecText);
+
+      if (allMeas.length === 0) {
+        findings.push({
+          level: "warn",
+          field: "측정 수치",
+          webVal: specs.length > 0 ? `${specs.length}개 기준` : "(없음)",
+          docVal: "(0건 추출)",
+          note: "그래프에서 T/R 수치를 추출하지 못했습니다. [직접 입력]으로 수치를 넣어 비교해 보세요."
+        });
+        return findings;
+      }
+
+      if (specs.length === 0) {
+        findings.push({
+          level: "warn",
+          field: "코팅 스펙",
+          webVal: combinedSpecText ? "(수치 기준 없음)" : "(비어있음)",
+          docVal: `${allMeas.length}건 추출`,
+          note: "성적서 Coating 칸에 비교할 수치(%, ±, <, >)가 없습니다."
+        });
+        allMeas.forEach(m => {
+          findings.push({ level: "info", field: `${m.metric} (참고)`, webVal: "-", docVal: `${m.wlLabel ? m.wlLabel + " " : ""}${m.value}%`, note: "참고 수치" });
+        });
+        return findings;
+      }
+
+      // 6. Best-fit 1:1 matching between specs and measurements
+      const pairs = [];
+      specs.forEach((sp, si) => {
+        allMeas.forEach((m, mi) => {
+          if (sp.channel !== m.channel) return;
+          if (sp.surface && m.surface && !sp.surface.includes(m.surface) && !m.surface.includes(sp.surface)) return;
+          let wlStatus = "ok", score = 0;
+          if (sp.wlMin !== null && m.wlMin !== null) {
+            if (Math.abs(sp.wlMin - m.wlMin) <= 1 && Math.abs(sp.wlMax - m.wlMax) <= 1) {
+              score += 30; wlStatus = "exact";
+            } else if (m.wlMax >= sp.wlMin && sp.wlMax >= m.wlMin) {
+              score += 10; wlStatus = "partial";
+            } else {
+              return; // disjoint wavelength
+            }
+          } else {
+            score += 5; wlStatus = "unspec";
+          }
+          if (sp.metric === m.metric) score += 15;
+          else if ((sp.metric === "T" && m.metric === "Tavg") || (sp.metric === "R" && m.metric === "Ravg") || (sp.metric === "Tavg" && m.metric === "T") || (sp.metric === "Ravg" && m.metric === "R")) score += 8;
+          else score += 3;
+
+          if (sp.surface && m.surface) score += 10;
+          const ev = evalCoatingSpecValue(sp, m.value);
+          if (ev.pass) score += 20;
+          const dist = specDistanceToVal(sp, m.value);
+          pairs.push({ si, mi, score, dist, wlStatus, ev });
+        });
+      });
+      pairs.sort((a, b) => b.score - a.score || a.dist - b.dist);
+
+      const usedSpecs = new Set();
+      const usedMeas = new Set();
+      const matchedMap = new Map();
+      for (const p of pairs) {
+        if (usedSpecs.has(p.si) || usedMeas.has(p.mi)) continue;
+        usedSpecs.add(p.si);
+        usedMeas.add(p.mi);
+        matchedMap.set(p.si, p);
+      }
+
+      let hasAnySpecFail = false;
+      specs.forEach((sp, si) => {
+        const tagPart = [sp.surface, sp.tag].filter(Boolean).join(" ");
+        const spField = `${tagPart ? tagPart + " " : ""}${sp.metric}${sp.wlLabel ? " @ " + sp.wlLabel : ""}`;
+        const p = matchedMap.get(si);
+        if (!p) {
+          const sameCh = allMeas.filter(m => m.channel === sp.channel);
+          const wlNote = sameCh.length > 0 && sameCh.every(m => !usedMeas.has(allMeas.indexOf(m)))
+            ? `파장 불일치 — 그래프에는 ${sameCh.map(m => m.wlLabel || m.metric).join(", ")}만 있습니다.`
+            : "그래프에 해당 조건의 데이터가 없습니다. 별도 그래프(예: AR 면)가 있다면 추가 등록하세요.";
+          findings.push({
+            level: "warn",
+            field: spField,
+            webVal: `${sp.condLabel}${sp.wlLabel ? " @ " + sp.wlLabel : ""}`,
+            docVal: "(데이터 없음)",
+            note: wlNote
+          });
+          return;
+        }
+        const m = allMeas[p.mi];
+        const rangeTxt = (sp.lo !== null && sp.hi !== null) ? `허용 ${sp.lo}~${sp.hi}%` : sp.condLabel;
+        const gDisp = `${m.wlLabel ? m.wlLabel + " " : ""}${m.metric} = ${m.value}%`;
+        if (p.ev.pass) {
+          const deltaTxt = sp.target !== null ? ` (${p.ev.diff >= 0 ? "+" : ""}${p.ev.diff.toFixed(3)}%p)` : "";
+          const extra = p.wlStatus === "partial" ? ` · ⚠️ 파장 범위 일부 차이(${m.wlLabel})` : (sp.metric !== m.metric ? ` · 항목표기(${m.metric})` : "");
+          findings.push({
+            level: p.wlStatus === "partial" ? "warn" : "ok",
+            field: spField,
+            webVal: sp.condLabel,
+            docVal: gDisp,
+            note: `${rangeTxt} 적합${deltaTxt}${extra}`
+          });
+        } else {
+          hasAnySpecFail = true;
+          const overTxt = p.ev.kind === "high"
+            ? `+${Math.abs(p.ev.diff).toFixed(3)}%p 초과`
+            : `-${Math.abs(p.ev.diff).toFixed(3)}%p 미달`;
+          findings.push({
+            level: "err",
+            field: spField,
+            webVal: sp.condLabel,
+            docVal: gDisp,
+            note: `스펙 이탈 (${rangeTxt}, ${overTxt})`
+          });
+        }
+      });
+
+      // Unmatched measurements shown as info
+      allMeas.forEach((m, mi) => {
+        if (usedMeas.has(mi)) return;
+        findings.push({
+          level: "info",
+          field: `${m.metric} (참고)`,
+          webVal: "스펙 기준 없음",
+          docVal: `${m.wlLabel ? m.wlLabel + " " : ""}${m.value}%`,
+          note: "성적서 코팅 스펙에 없는 참고 수치입니다."
+        });
+      });
+
+      if (hasAnySpecFail && coatingRows.some(x => /^pass$|^ok$/i.test(String(x.row.result || "").trim()))) {
+        findings.push({
+          level: "err",
+          field: "Coating 판정",
+          webVal: "Pass",
+          docVal: "스펙 이탈 있음",
+          note: "코팅 스펙 이탈 항목이 있는데 성적서 Test Result가 'Pass'로 표기되어 있습니다."
+        });
+      }
+
+      return findings;
+    }
+
+    function renderCertCoatingCheckResult(loadingMsg = "", errorMsg = "") {
+      const resEl = document.getElementById("certCoatingCheckResult");
+      if (!resEl) return;
+      if (loadingMsg) {
+        resEl.classList.remove("hidden");
+        resEl.innerHTML = `<div class="text-xs text-[#1f5a92] font-semibold py-2 animate-pulse">${esc(loadingMsg)}</div>`;
+        return;
+      }
+      if (errorMsg && certCoatingGraphs.length === 0) {
+        resEl.classList.remove("hidden");
+        resEl.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#b42313] font-semibold py-1"><span>${esc(errorMsg)}</span><div class="flex items-center gap-1.5"><button type="button" onclick="openAiSettingsFromForm()" class="dense-btn-outline text-[11px] py-0.5 px-2">AI 설정</button><button type="button" onclick="toggleCertCoatingManualBox(true)" class="dense-btn-outline text-[11px] py-0.5 px-2">직접 입력</button></div></div>`;
+        return;
+      }
+      if (certCoatingGraphs.length === 0) {
+        resEl.classList.add("hidden");
+        resEl.innerHTML = "";
+        return;
+      }
+
+      const recId = document.getElementById("certRecordId")?.value;
+      const record = records.find(x => x.id === recId) || null;
+      const findings = runCoatingGraphDoubleCheck(certCoatingGraphs, record);
+      const errs = findings.filter(f => f.level === "err");
+      const warns = findings.filter(f => f.level === "warn");
+      const oks = findings.filter(f => f.level === "ok");
+      const infos = findings.filter(f => f.level === "info");
+      const sorted = [...errs, ...warns, ...oks, ...infos];
+
+      const fileChips = certCoatingGraphs.map((g, i) => `
+        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[2px] bg-white border border-slate-300 text-[10.5px]">
+          ${g.thumbUrl ? `<img src="${g.thumbUrl}" alt="" onclick="previewCoatingGraphThumb(${i})" class="w-5 h-3.5 object-cover rounded-[1px] border border-slate-200 cursor-pointer" title="클릭해 그래프 미리보기" />` : ""}
+          <strong class="text-slate-800 truncate max-w-[160px]" title="${esc(g.fileName)}">${esc(g.fileName)}</strong>
+          <span class="text-slate-400">${esc(g.source || "")}</span>
+          <button type="button" onclick="removeCertCoatingGraph(${i})" class="text-slate-400 hover:text-[#b42313] font-bold">✕</button>
+        </span>
+      `).join("");
+
+      resEl.classList.remove("hidden");
+      resEl.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+            ${fileChips}
+            <span class="px-1.5 py-0.5 rounded-[2px] font-bold ${errs.length ? "bg-rose-100 text-[#b42313]" : "bg-slate-100 text-slate-400"}">오류 ${errs.length}</span>
+            <span class="px-1.5 py-0.5 rounded-[2px] font-bold ${warns.length ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-400"}">주의 ${warns.length}</span>
+            <span class="px-1.5 py-0.5 rounded-[2px] font-semibold bg-emerald-50 text-emerald-700">적합 ${oks.length}</span>
+            ${infos.length ? `<span class="px-1.5 py-0.5 rounded-[2px] font-medium bg-slate-100 text-slate-600">참고 ${infos.length}</span>` : ""}
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="clearCertCoatingCheck()" class="dense-btn-outline text-[11px] py-1 px-2">초기화</button>
+          </div>
+        </div>
+        ${errorMsg ? `<div class="text-[11px] font-semibold text-[#b42313]">${esc(errorMsg)}</div>` : ""}
+        <div class="overflow-x-auto rounded-[2px] border border-slate-200 max-h-60">
+          <table class="w-full text-left border-collapse text-[11px] bg-white min-w-[540px]">
+            <thead class="sticky top-0 bg-slate-100 border-b border-slate-200 text-slate-600">
+              <tr>
+                <th class="py-1.5 px-2 w-12 text-center">판정</th>
+                <th class="py-1.5 px-2 w-36">항목</th>
+                <th class="py-1.5 px-2 w-36">성적서 · 스펙 기준</th>
+                <th class="py-1.5 px-2 w-40">그래프 데이터</th>
+                <th class="py-1.5 px-2">검수 내용</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${sorted.map(f => {
+                const pill = f.level === "err"
+                  ? `<span class="inline-block px-1.5 py-0.2 rounded-[2px] bg-rose-100 text-[#b42313] font-bold">오류</span>`
+                  : f.level === "warn"
+                    ? `<span class="inline-block px-1.5 py-0.2 rounded-[2px] bg-amber-100 text-amber-800 font-bold">주의</span>`
+                    : f.level === "ok"
+                      ? `<span class="inline-block px-1.5 py-0.2 rounded-[2px] bg-emerald-50 text-emerald-700 font-semibold">적합</span>`
+                      : `<span class="inline-block px-1.5 py-0.2 rounded-[2px] bg-slate-100 text-slate-600 font-medium">참고</span>`;
+                const rowCls = f.level === "err" ? "bg-rose-50/40" : f.level === "warn" ? "bg-amber-50/30" : "";
+                return `<tr class="${rowCls}">
+                  <td class="py-1 px-2 text-center">${pill}</td>
+                  <td class="py-1 px-2 font-semibold text-slate-800">${esc(f.field)}</td>
+                  <td class="py-1 px-2 text-slate-600 break-words tab-num">${esc(shortDiffVal(f.webVal, 60))}</td>
+                  <td class="py-1 px-2 font-medium text-slate-900 break-words tab-num">${esc(shortDiffVal(f.docVal, 60))}</td>
+                  <td class="py-1 px-2 ${f.level === "err" ? "text-[#b42313] font-bold" : f.level === "warn" ? "text-amber-800 font-semibold" : "text-slate-500"}">${esc(f.note)}</td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    async function processCertCoatingFiles(fileList) {
+      const files = Array.from(fileList || []).filter(Boolean);
+      if (files.length === 0) return;
+      const errMsgs = [];
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const isPdf = /\.pdf$/i.test(file.name) || file.type === "application/pdf";
+        const isImg = /^image\//i.test(file.type) || /\.(png|jpe?g|webp|bmp|gif)$/i.test(file.name);
+        if (!isPdf && !isImg) {
+          errMsgs.push(`${file.name}: PDF 또는 이미지 파일만 지원합니다.`);
+          continue;
+        }
+        renderCertCoatingCheckResult(`코팅 그래프 분석 중... (${i + 1}/${files.length}: ${file.name})`);
+        try {
+          let parsed;
+          if (isPdf) {
+            parsed = await extractCoatingGraphFromPdf(file);
+          } else {
+            const dataUrl = await compressImageWhiteBg(file, 1600, 0.9);
+            const b64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
+            const ai = await callGeminiVisionJson(b64, "image/jpeg", COATING_GRAPH_OCR_PROMPT);
+            const aiMeas = (Array.isArray(ai.measurements) ? ai.measurements : []).map(normalizeCoatingMeasurement).filter(Boolean);
+            parsed = {
+              lotNo: String(ai.lotNo || "").trim(),
+              partNo: String(ai.partNo || "").trim(),
+              description: String(ai.description || "").trim(),
+              surface: String(ai.surface || "").trim(),
+              axisRange: String(ai.axisRange || "").trim(),
+              yAxisLabel: String(ai.yAxisLabel || "").trim(),
+              measurements: aiMeas,
+              source: "이미지 AI 판독",
+              thumbUrl: dataUrl
+            };
+          }
+          certCoatingGraphs.push({ ...parsed, fileName: file.name || `붙여넣은_그래프_${certCoatingGraphs.length + 1}.png` });
+        } catch (err) {
+          if (err.message === "NEED_KEY") errMsgs.push(`${file.name}: Gemini API 키가 설정되지 않았습니다. PDF 원본을 올리거나 [직접 입력]을 이용해 주세요.`);
+          else if (err.message === "APPS_SCRIPT_NOT_UPDATED") errMsgs.push(`${file.name}: Apps Script AI 중계가 설정되지 않았습니다. [AI 설정]을 확인하거나 PDF/직접 입력을 이용해 주세요.`);
+          else errMsgs.push(`${file.name}: ${err.message}`);
+        }
+      }
+      renderCertCoatingCheckResult("", errMsgs.join(" / "));
+    }
+
+    window.handleCertCoatingDrag = function (e, isOver) {
+      e.preventDefault(); e.stopPropagation();
+      document.getElementById("certCoatingDropZone")?.classList.toggle("is-dragover", isOver);
+    };
+    window.handleCertCoatingDrop = function (e) {
+      e.preventDefault(); e.stopPropagation();
+      document.getElementById("certCoatingDropZone")?.classList.remove("is-dragover");
+      if (e.dataTransfer?.files?.length) processCertCoatingFiles(e.dataTransfer.files);
+    };
+    window.handleCertCoatingFileSelect = function (e) {
+      if (e.target?.files?.length) processCertCoatingFiles(e.target.files);
+      if (e.target) e.target.value = "";
+    };
+    window.handleCertCoatingPaste = function (e) {
+      const files = Array.from(e.clipboardData?.files || []).filter(f => /^image\//i.test(f.type) || f.type === "application/pdf");
+      if (files.length > 0) {
+        e.preventDefault();
+        processCertCoatingFiles(files);
+      }
+    };
+    window.toggleCertCoatingManualBox = function (force = null) {
+      const box = document.getElementById("certCoatingManualBox");
+      if (!box) return;
+      const open = force !== null ? force : box.classList.contains("hidden");
+      box.classList.toggle("hidden", !open);
+      if (open) document.getElementById("ccManText")?.focus();
+    };
+    window.applyCertCoatingManualInput = function () {
+      const lot = (document.getElementById("ccManLot")?.value || "").trim();
+      const part = (document.getElementById("ccManPart")?.value || "").trim();
+      const surf = (document.getElementById("ccManSurface")?.value || "").trim();
+      const txt = (document.getElementById("ccManText")?.value || "").trim();
+      if (!txt) { showToast("비교할 코팅 수치 텍스트를 입력해 주세요."); return; }
+      const parsed = parseCoatingGraphText(txt);
+      certCoatingGraphs.push({
+        fileName: `직접입력_${certCoatingGraphs.length + 1}`,
+        source: "직접 입력",
+        lotNo: lot || parsed.lotNo,
+        partNo: part || parsed.partNo,
+        surface: surf || parsed.surface,
+        description: parsed.description,
+        measurements: parsed.measurements,
+        thumbUrl: ""
+      });
+      ["ccManLot", "ccManPart", "ccManSurface", "ccManText"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+      toggleCertCoatingManualBox(false);
+      renderCertCoatingCheckResult();
+    };
+    window.previewCoatingGraphThumb = function (idx) {
+      const g = certCoatingGraphs[idx];
+      if (!g || !g.thumbUrl) return;
+      const thumbs = certCoatingGraphs.map(x => x.thumbUrl).filter(Boolean);
+      const tIdx = Math.max(0, thumbs.indexOf(g.thumbUrl));
+      lightboxPhotos = thumbs;
+      lightboxIndex = tIdx;
+      updateLightboxView();
+      document.getElementById("lightboxModal")?.classList.remove("hidden");
+      pushModalHistory("lightboxModal");
+    };
+    window.removeCertCoatingGraph = function (idx) {
+      certCoatingGraphs.splice(idx, 1);
+      renderCertCoatingCheckResult();
+    };
+    window.clearCertCoatingCheck = function () {
+      certCoatingGraphs = [];
+      const el = document.getElementById("certCoatingCheckResult");
+      if (el) { el.classList.add("hidden"); el.innerHTML = ""; }
+      const box = document.getElementById("certCoatingManualBox");
+      if (box) box.classList.add("hidden");
+    };
+
+    // Allow Ctrl+V image paste anywhere inside open #certModal
+    document.addEventListener("paste", e => {
+      const modal = document.getElementById("certModal");
+      if (!modal || modal.classList.contains("hidden")) return;
+      if (document.activeElement && document.activeElement.id === "certCoatingDropZone") return;
+      const files = Array.from(e.clipboardData?.files || []).filter(f => /^image\//i.test(f.type));
+      if (files.length > 0) {
+        e.preventDefault();
+        processCertCoatingFiles(files);
+      }
+    });
+
     window.openCertModalWithDocxCheck = function () {
       if (!selectedRecordId) return;
       openCertModal(selectedRecordId);
@@ -10231,11 +11130,21 @@
       document.getElementById("certDocxInput")?.click();
     };
 
+    window.openCertModalWithCoatingCheck = function () {
+      if (!selectedRecordId) return;
+      openCertModal(selectedRecordId);
+      const body = document.getElementById("certModalBody");
+      if (body) body.scrollTop = 0;
+      document.getElementById("certCoatingDropZone")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      document.getElementById("certCoatingInput")?.click();
+    };
+
     window.openCertModal = function (recordId) {
       const r = records.find(x => x.id === recordId);
       if (!r) return;
       document.getElementById("certRecordId").value = r.id;
       clearCertDocxCheck();
+      clearCertCoatingCheck();
       certSpecAutoAppliedNote = "";
       const badge = document.getElementById("certSavedBadge");
       const delBtn = document.getElementById("certDeleteBtn");
@@ -10421,8 +11330,12 @@
 
       const certData = collectCertDataFromModal();
       const evErrs = evaluateCertRows(certData.testRows, { dimTol: certData.dimTol, thkTol: certData.thkTol }).issues.filter(i => i.level === "err");
-      if (evErrs.length > 0) {
-        const ok = confirm(`아래 ${evErrs.length}건의 오류가 감지되었습니다. 그래도 저장할까요?\n\n` + evErrs.map(e => `- [${e.label}] ${e.msg}`).join("\n"));
+      const coatErrs = (certCoatingGraphs.length > 0 && typeof runCoatingGraphDoubleCheck === "function")
+        ? runCoatingGraphDoubleCheck(certCoatingGraphs, records[idx]).filter(f => f.level === "err").map(f => ({ label: `코팅검수·${f.field}`, msg: f.note }))
+        : [];
+      const allSaveErrs = [...evErrs, ...coatErrs];
+      if (allSaveErrs.length > 0) {
+        const ok = confirm(`아래 ${allSaveErrs.length}건의 오류가 감지되었습니다. 그래도 저장할까요?\n\n` + allSaveErrs.map(e => `- [${e.label}] ${e.msg}`).join("\n"));
         if (!ok) { btn1.disabled = false; btn2.disabled = false; return; }
       }
       const autoReportDone = document.getElementById("cAutoMarkReportDone").checked;
@@ -11216,7 +12129,7 @@
       return m ? m[0] : "";
     }
 
-    async function callGeminiOrderOcr(base64Data, mimeType) {
+    async function callGeminiVisionJson(base64Data, mimeType, promptText) {
       const cfg = getAiOcrCfg();
       if (cfg.mode === "DIRECT_KEY") {
         if (!cfg.apiKey) throw new Error("NEED_KEY");
@@ -11229,7 +12142,7 @@
             body: JSON.stringify({
               contents: [{
                 parts: [
-                  { text: ORDER_SHEET_OCR_PROMPT },
+                  { text: promptText },
                   { inline_data: { mime_type: mimeType, data: base64Data } }
                 ]
               }],
@@ -11253,7 +12166,7 @@
             action: "ocr_order",
             imageBase64: base64Data,
             mimeType,
-            prompt: ORDER_SHEET_OCR_PROMPT
+            prompt: promptText
           })
         });
         const rawText = await res.text();
@@ -11263,6 +12176,9 @@
         if (!data.ok) throw new Error(data.error || "Apps Script OCR 오류");
         return parseAiJsonLoose(data.text);
       }
+    }
+    function callGeminiOrderOcr(base64Data, mimeType) {
+      return callGeminiVisionJson(base64Data, mimeType, ORDER_SHEET_OCR_PROMPT);
     }
 
     function applyOrderOcrToForm(parsed) {
