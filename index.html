@@ -398,10 +398,160 @@
     body.theme-dark .dense-count-chip-green { background-color: rgba(6, 95, 70, 0.32); color: #6ee7b7; }
     body.theme-dark .text-\[\#9a3412\], body.theme-dark .text-\[\#b45309\], body.theme-dark .text-\[\#92400e\] { color: #fcd34d !important; }
     body.theme-dark .text-\[\#166534\], body.theme-dark .text-\[\#2c8a56\] { color: #6ee7b7 !important; }
+
+    /* 홈 대시보드 (A 모던 블루) */
+    body.on-home-tab:not(.theme-dark) { background-color: #f1f5fa !important; }
+    body.on-home-tab:not(.theme-dark) .dense-nav {
+      background-color: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      margin-left: -0.625rem;
+      margin-right: -0.625rem;
+      padding-left: 0.625rem;
+      padding-right: 0.625rem;
+    }
+    @media (min-width: 640px) {
+      body.on-home-tab:not(.theme-dark) .dense-nav {
+        margin-left: -1.25rem;
+        margin-right: -1.25rem;
+        padding-left: 1.25rem;
+        padding-right: 1.25rem;
+      }
+    }
+    .home-wrap { padding-top: 8px; padding-bottom: 8px; }
+    .home-card {
+      background-color: #ffffff;
+      border: 1px solid #e4eaf2;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.032);
+    }
+    .home-kpi-card {
+      background-color: #ffffff;
+      border: 1px solid #e4eaf2;
+      border-radius: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.032);
+      padding: 16px 18px 18px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 108px;
+      cursor: pointer;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
+    }
+    .home-kpi-card:hover {
+      border-color: #93b8e4;
+      box-shadow: 0 6px 18px rgba(24, 95, 168, 0.09);
+      transform: translateY(-1px);
+    }
+    .home-kpi-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .home-kpi-icon svg { width: 16px; height: 16px; stroke-width: 1.9; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+    .home-priority-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 6px;
+      border-bottom: 1px solid #f0f4f8;
+      text-align: left;
+      font-size: 12.5px;
+      color: #334155;
+      border-radius: 6px;
+      transition: background-color 0.12s ease;
+      cursor: pointer;
+    }
+    .home-priority-row:last-child { border-bottom: none; }
+    .home-priority-row:hover { background-color: #f4f8fd; }
+    .home-dot { width: 6px; height: 6px; border-radius: 9999px; display: inline-block; flex-shrink: 0; }
+    .home-due-row {
+      width: 100%;
+      display: block;
+      text-align: left;
+      padding: 6px 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 0.12s ease;
+    }
+    .home-due-row:hover { background-color: #f4f8fd; }
+    .home-bar-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background-color: #e9eff6;
+      overflow: hidden;
+    }
+    .home-bar-fill {
+      height: 100%;
+      border-radius: 9999px;
+      transition: width 0.35s ease;
+    }
+    .home-donut-fg { transition: stroke-dashoffset 0.45s ease; }
+    .home-recent-table { width: 100%; border-collapse: collapse; min-width: 680px; }
+    .home-recent-table thead tr { background-color: #f7f9fc; border-top: 1px solid #e6ecf4; border-bottom: 1px solid #e6ecf4; }
+    .home-recent-table thead th { padding: 10px 16px; font-size: 11.5px; font-weight: 600; color: #64748b; text-align: left; white-space: nowrap; }
+    .home-recent-table tbody tr { border-bottom: 1px solid #f0f4f8; cursor: pointer; transition: background-color 0.12s ease; }
+    .home-recent-table tbody tr:last-child { border-bottom: none; }
+    .home-recent-table tbody tr:hover { background-color: #f5f9ff; }
+    .home-recent-table tbody td { padding: 12px 16px; font-size: 12.5px; color: #334155; vertical-align: middle; }
+    .home-stage-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    .home-sp-done { background-color: #e6f6ed; color: #15803d; }
+    .home-sp-planned { background-color: #eef2f8; color: #334155; }
+    .home-sp-progress { background-color: #e8f1fc; color: #185fa8; }
+    .home-sp-doc { background-color: #f2ecfe; color: #6d28d9; }
+    .home-sp-pack { background-color: #fef3dc; color: #b45309; }
+    .home-sp-hold { background-color: #fdecec; color: #b91c1c; }
+
+    /* 홈 대시보드 다크 모드 */
+    body.theme-dark.on-home-tab { background-color: #0b1120 !important; }
+    body.theme-dark .home-card,
+    body.theme-dark .home-kpi-card {
+      background-color: #0f172a;
+      border-color: #1e293b;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.28);
+    }
+    body.theme-dark .home-kpi-card:hover {
+      border-color: #3b82f6;
+      box-shadow: 0 6px 18px rgba(37, 99, 235, 0.22);
+    }
+    body.theme-dark .home-kpi-icon { opacity: 0.92; }
+    body.theme-dark .home-priority-row { border-bottom-color: #1e293b; color: #cbd5e1; }
+    body.theme-dark .home-priority-row:hover,
+    body.theme-dark .home-due-row:hover,
+    body.theme-dark .home-recent-table tbody tr:hover { background-color: #162238; }
+    body.theme-dark .home-bar-track { background-color: #1e293b; }
+    body.theme-dark .home-recent-table thead tr { background-color: #131d31; border-color: #1e293b; }
+    body.theme-dark .home-recent-table thead th { color: #94a3b8; }
+    body.theme-dark .home-recent-table tbody tr { border-bottom-color: #1e293b; }
+    body.theme-dark .home-recent-table tbody td { color: #cbd5e1; }
+    body.theme-dark .home-sp-done { background-color: rgba(22, 163, 74, 0.22); color: #6ee7b7; }
+    body.theme-dark .home-sp-planned { background-color: rgba(100, 116, 139, 0.28); color: #cbd5e1; }
+    body.theme-dark .home-sp-progress { background-color: rgba(37, 99, 235, 0.24); color: #93c5fd; }
+    body.theme-dark .home-sp-doc { background-color: rgba(124, 58, 237, 0.26); color: #c4b5fd; }
+    body.theme-dark .home-sp-pack { background-color: rgba(217, 119, 6, 0.24); color: #fcd34d; }
+    body.theme-dark .home-sp-hold { background-color: rgba(220, 38, 38, 0.24); color: #fca5a5; }
+    body.theme-dark #homeDonutTrack { stroke: #1e293b; }
+    body.theme-dark #homeDonutFg { stroke: #3b82f6; }
     #quickStatusPopover { position: fixed; z-index: 95; min-width: 132px; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col theme-dense">
+<body class="min-h-screen flex flex-col theme-dense on-home-tab">
 
   <div id="quickStatusPopover" class="hidden bg-white border border-slate-200 rounded-xl shadow-2xl p-1.5 space-y-0.5 text-xs" onclick="event.stopPropagation()"></div>
 
@@ -424,9 +574,9 @@
       <!-- 상단 줄 (모바일/태블릿: 로고 + 잠금/업무등록, PC: 좌측 로고) -->
       <div class="flex items-center justify-between gap-2 min-w-0">
         <div class="flex items-baseline gap-2 min-w-0">
-          <span class="font-extrabold tracking-wide text-[15px] sm:text-base leading-none whitespace-nowrap">ZENOPS</span>
+          <button type="button" onclick="switchTab('home')" title="홈 대시보드로 이동" class="font-extrabold tracking-wide text-[15px] sm:text-base leading-none whitespace-nowrap hover:opacity-90 transition cursor-pointer">ZENOPS</button>
           <span class="hidden sm:inline text-xs text-white/85 font-medium whitespace-nowrap">품질팀</span>
-          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v68</span>
+          <span class="text-[10px] font-mono text-white/55 font-medium shrink-0">v69</span>
         </div>
         <div class="flex lg:hidden items-center gap-1.5 shrink-0">
           <button onclick="lockScreenNow()" id="headerLockBtnMobile" class="hidden items-center justify-center px-2 py-1 rounded-[3px] border border-white/30 bg-white/10 hover:bg-white/20 text-xs text-white transition shrink-0" title="화면 잠금">🔒</button>
@@ -453,9 +603,10 @@
   </header>
 
   <main class="flex-1 max-w-[1600px] w-full mx-auto px-2.5 sm:px-5 pb-6 space-y-2.5">
-    <!-- 상단 8개 메뉴 탭 (밑줄형 · 모바일 4x2 그리드) -->
-    <nav class="dense-nav grid grid-cols-4 md:flex md:items-center md:gap-1 lg:gap-2">
-      <button onclick="switchTab('list')" id="tab-list" class="tab-btn dense-tab is-active text-center md:whitespace-nowrap leading-tight">업무 이력 조회</button>
+    <!-- 상단 9개 메뉴 탭 (밑줄형 · 모바일 3x3 그리드) -->
+    <nav class="dense-nav grid grid-cols-3 md:flex md:items-center md:gap-1 lg:gap-2">
+      <button onclick="switchTab('home')" id="tab-home" class="tab-btn dense-tab is-active text-center md:whitespace-nowrap leading-tight">홈</button>
+      <button onclick="switchTab('list')" id="tab-list" class="tab-btn dense-tab text-center md:whitespace-nowrap leading-tight">업무 이력 조회</button>
       <button onclick="switchTab('packing')" id="tab-packing" class="tab-btn dense-tab text-center md:whitespace-nowrap leading-tight"><span>포장 예정</span> <span id="packingTabBadge" class="dense-tab-cnt">0</span></button>
       <button onclick="switchTab('calendar')" id="tab-calendar" class="tab-btn dense-tab text-center md:whitespace-nowrap leading-tight"><span>캘린더 일정</span> <span id="calTabBadge" class="dense-tab-cnt">0</span></button>
       <button onclick="switchTab('defect')" id="tab-defect" class="tab-btn dense-tab text-center md:whitespace-nowrap leading-tight">수량 · 불량률 집계</button>
@@ -466,7 +617,7 @@
     </nav>
 
     <!-- 진행 단계별 연결 KPI 스트립 + 영업납기 우선순위 바 -->
-    <section class="space-y-2">
+    <section id="globalKpiSection" class="hidden space-y-2">
       <div class="kpi-strip grid grid-cols-4 lg:grid-cols-8">
         <button onclick="quickFilter('ALL')" id="kpi-ALL" style="--kpi-accent:#1f5a92" class="kpi-card kpi-cell is-active px-2.5 py-2 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-0.5 lg:gap-1 min-w-0">
           <div class="flex items-center justify-between lg:justify-start gap-1.5 min-w-0">
@@ -529,7 +680,167 @@
       </div>
     </section>
 
-    <section id="view-list" class="space-y-2.5 animate-fade">
+    <section id="view-home" class="home-wrap space-y-4 animate-fade">
+      <!-- 상단 타이틀 & 요약 줄 -->
+      <div class="flex flex-wrap items-end justify-between gap-2 px-0.5 pt-1">
+        <div>
+          <h1 class="text-[20px] sm:text-[22px] font-extrabold text-slate-900 tracking-tight leading-tight">품질팀 업무 현황</h1>
+          <div id="homeSubtitleLine" class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-slate-500 font-medium">
+            <button type="button" onclick="switchTab('calendar')" class="hover:text-[#185fa8] hover:underline transition">오늘 일정 <span id="homeSubTodayCal" class="font-semibold text-slate-700 tab-num">0건</span></button>
+            <span class="text-slate-300">·</span>
+            <button type="button" onclick="openListFromHome({ due: 'OVERDUE' })" class="hover:underline transition">영업 납기 <span id="homeSubOverdue" class="font-semibold text-slate-600 tab-num">지연 0건</span></button>
+            <span class="text-slate-300">·</span>
+            <button type="button" onclick="openListFromHome({ stage: '서류대기', docSub: 'DONE_MISSING' })" class="hover:underline transition">서류 <span id="homeSubDocMiss" class="font-semibold text-slate-600 tab-num">누락 0건</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1행: 진행단계별 6개 KPI 카드 -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+        <button type="button" onclick="openListFromHome({ stage: 'ALL' })" class="home-kpi-card">
+          <div class="flex items-center justify-between gap-2 w-full">
+            <span class="text-[12.5px] font-semibold text-slate-600">전체 업무</span>
+            <span class="home-kpi-icon" style="background-color:#eef4fb; color:#185fa8;"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg></span>
+          </div>
+          <div class="mt-4 flex items-baseline">
+            <span id="homeKpiTotal" class="text-[28px] sm:text-[30px] font-extrabold text-slate-900 tracking-tight leading-none tab-num">0</span>
+            <span class="text-xs font-medium text-slate-400 ml-1">건</span>
+          </div>
+        </button>
+
+        <button type="button" onclick="openListFromHome({ stage: '작업예정' })" class="home-kpi-card">
+          <div class="flex items-center justify-between gap-2 w-full">
+            <span class="text-[12.5px] font-semibold text-slate-600">작업 예정</span>
+            <span class="home-kpi-icon" style="background-color:#f1f4f8; color:#475569;"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+          </div>
+          <div class="mt-4 flex items-baseline">
+            <span id="homeKpiPlanned" class="text-[28px] sm:text-[30px] font-extrabold text-slate-900 tracking-tight leading-none tab-num">0</span>
+            <span class="text-xs font-medium text-slate-400 ml-1">건</span>
+          </div>
+        </button>
+
+        <button type="button" onclick="openListFromHome({ stage: '진행중' })" class="home-kpi-card">
+          <div class="flex items-center justify-between gap-2 w-full">
+            <span class="text-[12.5px] font-semibold text-slate-600">진행 중</span>
+            <span class="home-kpi-icon" style="background-color:#eef4fb; color:#185fa8;"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg></span>
+          </div>
+          <div class="mt-4 flex items-baseline">
+            <span id="homeKpiProgress" class="text-[28px] sm:text-[30px] font-extrabold text-slate-900 tracking-tight leading-none tab-num">0</span>
+            <span class="text-xs font-medium text-slate-400 ml-1">건</span>
+          </div>
+        </button>
+
+        <button type="button" onclick="openListFromHome({ stage: '서류대기' })" class="home-kpi-card">
+          <div class="flex items-center justify-between gap-2 w-full">
+            <span class="text-[12.5px] font-semibold text-slate-600">서류 대기</span>
+            <span class="home-kpi-icon" style="background-color:#f3efff; color:#6d28d9;"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span>
+          </div>
+          <div class="mt-4 flex items-baseline">
+            <span id="homeKpiDoc" class="text-[28px] sm:text-[30px] font-extrabold text-slate-900 tracking-tight leading-none tab-num">0</span>
+            <span class="text-xs font-medium text-slate-400 ml-1">건</span>
+          </div>
+        </button>
+
+        <button type="button" onclick="openListFromHome({ stage: '포장대기' })" class="home-kpi-card">
+          <div class="flex items-center justify-between gap-2 w-full">
+            <span class="text-[12.5px] font-semibold text-slate-600">포장 대기</span>
+            <span class="home-kpi-icon" style="background-color:#fef6e7; color:#b45309;"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>
+          </div>
+          <div class="mt-4 flex items-baseline">
+            <span id="homeKpiPack" class="text-[28px] sm:text-[30px] font-extrabold text-slate-900 tracking-tight leading-none tab-num">0</span>
+            <span class="text-xs font-medium text-slate-400 ml-1">건</span>
+          </div>
+        </button>
+
+        <button type="button" onclick="openListFromHome({ stage: '완료' })" class="home-kpi-card">
+          <div class="flex items-center justify-between gap-2 w-full">
+            <span class="text-[12.5px] font-semibold text-slate-600">업무 완료</span>
+            <span class="home-kpi-icon" style="background-color:#eaf7f0; color:#15803d;"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="8.5 12.5 10.8 14.8 15.8 9.8"/></svg></span>
+          </div>
+          <div class="mt-4 flex items-baseline">
+            <span id="homeKpiDone" class="text-[28px] sm:text-[30px] font-extrabold text-slate-900 tracking-tight leading-none tab-num">0</span>
+            <span class="text-xs font-medium text-slate-400 ml-1">건</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- 2행: 우선 확인 · 업무 완료율 · 영업 납기 -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- 우선 확인 -->
+        <div class="home-card p-5 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <h2 class="text-[14px] font-extrabold text-slate-900">우선 확인</h2>
+            <span class="text-[11px] text-slate-400 font-medium">항목별 중복 가능</span>
+          </div>
+          <div id="homePriorityList" class="flex-1 flex flex-col justify-center"></div>
+        </div>
+
+        <!-- 업무 완료율 -->
+        <div class="home-card p-5 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-[14px] font-extrabold text-slate-900">업무 완료율</h2>
+            <span class="text-[11px] text-slate-400 font-medium">전체 업무 기준</span>
+          </div>
+          <div class="my-4 flex items-center justify-center">
+            <div class="relative w-[158px] h-[158px]">
+              <svg viewBox="0 0 160 160" class="w-full h-full -rotate-90">
+                <circle id="homeDonutTrack" cx="80" cy="80" r="62" fill="none" stroke="#e6edf5" stroke-width="14"></circle>
+                <circle id="homeDonutFg" class="home-donut-fg" cx="80" cy="80" r="62" fill="none" stroke="#185fa8" stroke-width="14" stroke-dasharray="389.56" stroke-dashoffset="389.56"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <strong id="homeDonutPct" class="text-[26px] font-extrabold text-slate-900 leading-none tracking-tight tab-num">0.0%</strong>
+                <span id="homeDonutRatio" class="text-[11.5px] text-slate-500 mt-1.5 font-medium tab-num">0 / 0건</span>
+              </div>
+            </div>
+          </div>
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-[11.5px] text-slate-500 font-medium">
+              <button type="button" onclick="openListFromHome({ stage: '완료' })" class="hover:text-[#185fa8] hover:underline transition">완료 <strong id="homeDoneCountText" class="font-bold text-slate-700 tab-num">0건</strong></button>
+              <button type="button" onclick="openListFromHome({ statusFilter: 'ACTIVE_ONLY' })" class="hover:text-[#185fa8] hover:underline transition">미완료 <strong id="homeOpenCountText" class="font-bold text-slate-700 tab-num">0건</strong></button>
+            </div>
+            <div class="home-bar-track" style="height:7px;">
+              <div id="homeDoneLinearBar" class="home-bar-fill" style="width:0%; background-color:#185fa8;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 영업 납기 -->
+        <div class="home-card p-5 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 class="text-[14px] font-extrabold text-slate-900">영업 납기</h2>
+            <span id="homeDueSumLabel" class="text-[11px] text-slate-400 font-medium tab-num">표시 항목 합계 0건</span>
+          </div>
+          <div id="homeDueBarsList" class="flex-1 flex flex-col justify-between gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- 3행: 최근 업무 이력 -->
+      <div class="home-card overflow-hidden">
+        <div class="px-5 py-3.5 flex items-center justify-between gap-2">
+          <h2 class="text-[14px] font-extrabold text-slate-900">최근 업무 이력</h2>
+          <button type="button" onclick="openListFromHome({ stage: 'ALL' })" class="text-[12px] font-semibold text-[#185fa8] hover:underline inline-flex items-center gap-1 transition">업무 이력 조회 <span>→</span></button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="home-recent-table">
+            <thead>
+              <tr>
+                <th class="w-[12%]">작업일</th>
+                <th class="w-[18%]">관리번호</th>
+                <th class="w-[30%]">제품명</th>
+                <th class="w-[18%]">업무 제목</th>
+                <th class="w-[11%]">작업수량</th>
+                <th class="w-[11%]">단계</th>
+              </tr>
+            </thead>
+            <tbody id="homeRecentBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <p id="homeFootNote" class="text-[11px] text-slate-400 px-1 pt-0.5">실시간 연동 기준 · 단계별 수치는 중복 포함될 수 있으며, 카드나 항목을 클릭하면 업무 이력 조회로 이동합니다.</p>
+    </section>
+
+    <section id="view-list" class="hidden space-y-2.5 animate-fade">
       <!-- 서류대기 보기: 서류대기 단계 + 완료 상태 중 성적서·코팅데이터 미완료/대기 건 -->
       <div id="docTodoBar" class="hidden due-bar px-2.5 py-1.5 flex flex-wrap items-center gap-1.5 text-xs">
         <span class="text-[11px] font-bold text-slate-700 shrink-0 mr-0.5">서류대기:</span>
@@ -2388,7 +2699,7 @@
     function getTodayKst(offsetDays = 0) { return formatKstYmd(Date.now() + offsetDays * 86400000); }
     const _initKst = getKstParts();
 
-    let records = [], activityLogs = [], photoCache = {}, currentTab = "list", quickFilterMode = "ALL", selectedRecordId = null, tempPhotos = [], tempDocs = [], db = null;
+    let records = [], activityLogs = [], photoCache = {}, currentTab = "home", quickFilterMode = "ALL", selectedRecordId = null, tempPhotos = [], tempDocs = [], db = null;
     let defectPeriodMode = "ALL", vendorScopeMode = "INCOMING", lightboxPhotos = [], lightboxIndex = 0;
     let zoomScale = 1, panX = 0, panY = 0, isDragging = false, dragStartX = 0, dragStartY = 0, initialPinchDist = 0, initialPinchScale = 1, lastTapTime = 0;
     let modalStack = [], isHandlingPopState = false, lastBackPressTime = 0, toastTimer = null;
@@ -2974,6 +3285,7 @@
         if (badge) { badge.textContent = `연동 완료 (${calendarEvents.length}건)`; badge.className = "text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold"; }
         document.getElementById("calLastUpdatedText").textContent = `최근 동기화: ${getKstParts().hm}`;
         renderCalendarView();
+        if (currentTab === "home" && typeof renderHomeDashboard === "function") renderHomeDashboard();
         syncRes = await syncCalendarDueDatesToRecords({ silent: manual });
         if (manual) {
           if (syncRes.updated > 0) {
@@ -3606,7 +3918,7 @@
     window.resetLightboxZoom = () => setLightboxTransform(1, 0, 0);
 
     async function init() {
-      applySavedTheme(); syncOperatorUI(); syncListSortAndPageUI(); syncPackingFilterUI(); syncDetailFilterUI(); setupPackingFilterDropdownClose(); syncAiOcrSettingsUI(); setupMobileBackNavigation(); setupLightboxGestures(); checkPinLockOnLoad(); fetchGoogleCalendarEvents(false);
+      applySavedTheme(); syncOperatorUI(); renderHomeDashboard(); syncListSortAndPageUI(); syncPackingFilterUI(); syncDetailFilterUI(); setupPackingFilterDropdownClose(); syncAiOcrSettingsUI(); setupMobileBackNavigation(); setupLightboxGestures(); checkPinLockOnLoad(); fetchGoogleCalendarEvents(false);
       setInterval(() => { if (!document.hidden) fetchGoogleCalendarEvents(false); }, CAL_AUTO_SYNC_INTERVAL_MS);
       document.addEventListener("visibilitychange", () => {
         if (!document.hidden && Date.now() - lastCalendarFetchAt >= CAL_FOCUS_SYNC_COOLDOWN_MS) fetchGoogleCalendarEvents(false);
@@ -5655,6 +5967,7 @@
           return `${mGrpHdr}<div onclick="openDetailModal('${r.id}')" class="${normalizeStatus(r.status) === "작업예정" ? "is-planned-row " : ""}bg-white p-3 rounded-[3px] border border-[#cbd5e1] active:bg-slate-50 space-y-1.5"><div class="flex items-center justify-between gap-2"><div class="flex flex-wrap items-center gap-1 min-w-0"><span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 truncate">${esc(normalizeCategory(r.category))}</span>${mDueBadge}</div><div class="flex items-center gap-1.5 shrink-0">${statusBadgeWithIssue(r, true)}${toNum(r.qtyStock) > 0 ? `<button type="button" onclick="event.stopPropagation(); toggleStockTransfer('${r.id}')" class="stage-act-btn ${r.stockTransferred ? "stage-act-done" : "stage-act-pending"}">${r.stockTransferred ? "☑ 이관완료" : "☐ 재고이관"}</button>` : ""}</div></div><div class="font-bold text-slate-900 text-sm leading-snug break-words">${esc(r.title)}</div>${hasTr ? `<div class="text-xs bg-slate-50 px-2.5 py-2 rounded-lg border border-slate-200/80 space-y-1">${(r.lotNo || r.client || r.vendor) ? `<div class="flex flex-wrap items-center justify-between gap-1">${r.lotNo ? `<span class="font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200/80">관리번호: ${esc(r.lotNo)}</span>` : `<span></span>`}<div class="flex flex-wrap items-center gap-1">${r.client ? `<span class="font-bold text-slate-700">${esc(r.client)}</span>` : ""}${r.vendor ? `<span class="font-bold text-purple-800 bg-purple-50 px-1.5 py-0.5 rounded border border-purple-200">외주: ${esc(r.vendor)}</span>` : ""}</div></div>` : ""}${(r.productName || r.partNo) ? `<div class="text-slate-600 break-words leading-relaxed">${r.productName ? `<span>품명: <strong class="text-slate-800">${esc(r.productName)}</strong></span>` : ""}${(r.productName && r.partNo) ? ` · ` : ""}${r.partNo ? `<span>품번: <strong class="text-slate-800">${esc(r.partNo)}</strong></span>` : ""}</div>` : ""}</div>` : ""}${ql ? `<div class="text-xs font-bold text-purple-900 bg-purple-50 px-2.5 py-1 rounded-lg border border-purple-200/70">📦 ${esc(ql)}</div>` : ""}${mActionBtns}${mSubList}<div>${renderDocAndPackingBadges(r, "grid", true)}</div>${r.packingNote ? `<div class="text-xs text-teal-900 bg-teal-50/80 px-2.5 py-1.5 rounded-lg border border-teal-200/80 break-all whitespace-pre-line">📦 포장비고: ${esc(r.packingNote)}</div>` : ""}${(r.result || r.description) ? `<p class="text-xs text-slate-500 line-clamp-2 break-all">${esc(r.result || r.description)}</p>` : ""}<div class="flex items-center justify-between text-[11px] text-slate-400 pt-1.5 border-t border-slate-100"><span>작업: ${esc(r.workDate)}${r.completedDate ? ` · <strong class="text-emerald-700">완료: ${esc(r.completedDate)}</strong>` : ""} · ${r.worker === "작업예정" ? `<strong class="text-amber-800 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">🗓️ 작업예정</strong>` : `검사: <strong class="text-slate-700">${esc(r.worker)}</strong>`}${r.packer ? ` · 포장: <strong class="text-teal-700">${esc(r.packer)}</strong>` : ""}</span><span class="inline-flex items-center gap-1.5 shrink-0">${pCnt > 0 ? `📷 ${pCnt} ` : ""}${(r.files?.length || 0) > 0 ? `📎 ${r.files.length}` : ""}<button type="button" onclick="event.stopPropagation(); confirmDuplicateFromList('${r.id}')" class="stage-act-btn stage-act-copy">복제</button></span></div></div>`;
         }).join("");
       }
+      if (currentTab === "home") renderHomeDashboard();
       if (currentTab === "packing") renderPackingQueue();
       if (currentTab === "defect") renderDefectDashboard();
       if (currentTab === "issue") renderIssueDashboard();
@@ -5941,13 +6254,208 @@
       }
     };
 
+    window.openListFromHome = function ({ stage = "ALL", due = "ALL", docSub = "ALL", statusFilter = "" } = {}) {
+      ["filterKeyword", "filterCategory", "filterTitleType", "filterStatus", "filterPhotoStatus", "filterWorker", "filterVendor", "filterDateFrom", "filterDateTo"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      if (statusFilter) {
+        const stEl = document.getElementById("filterStatus");
+        if (stEl) stEl.value = statusFilter;
+      }
+      document.getElementById("filterDateType").value = "completedDate";
+      selectedReportFilters.clear();
+      selectedCoatingFilters.clear();
+      selectedPackingFilters.clear();
+      exactVendorFilter = null;
+      quickFilterMode = stage || "ALL";
+      dueFilterMode = due || "ALL";
+      docWaitSubFilter = docSub || "ALL";
+      photoTypeFilter = "ALL";
+      listCurrentPage = 1;
+      syncDocFilterButtons();
+      syncPackingFilterUI();
+      closePackingFilterMenu();
+      syncQuickAndDueUI();
+      syncDetailFilterUI();
+      switchTab("list");
+      renderAll();
+    };
+
+    function homeStagePillHtml(st) {
+      const ns = normalizeStatus(st);
+      const clsMap = {
+        "완료": "home-sp-done",
+        "작업예정": "home-sp-planned",
+        "진행중": "home-sp-progress",
+        "서류대기": "home-sp-doc",
+        "포장대기": "home-sp-pack",
+        "보류": "home-sp-hold"
+      };
+      return `<span class="home-stage-pill ${clsMap[ns] || "home-sp-planned"}">${esc(ns)}</span>`;
+    }
+
+    function renderHomeDashboard() {
+      const total = records.length;
+      const todayStr = getTodayKst();
+      const stageCounts = { "작업예정": 0, "진행중": 0, "서류대기": 0, "포장대기": 0, "완료": 0, "보류": 0 };
+      const dueCounts = { OVERDUE: 0, TODAY: 0, SOON: 0, SAFE: 0, NONE: 0 };
+      const allRecIds = new Set(records.map(r => r.id));
+      let docDoneMissingCnt = 0;
+      let photoTodoCnt = 0;
+
+      records.forEach(r => {
+        const ns = normalizeStatus(r.status);
+        stageCounts[ns] = (stageCounts[ns] || 0) + 1;
+        if (isDoneWithPendingDocs(r)) docDoneMissingCnt += 1;
+        if (isPhotoTodo(r)) photoTodoCnt += 1;
+        if (!r.parentRecordId || !allRecIds.has(r.parentRecordId)) {
+          const dk = getSalesDueInfo(r).key;
+          if (dueCounts[dk] !== undefined) dueCounts[dk] += 1;
+        }
+      });
+
+      const docWaitTotal = stageCounts["서류대기"] + docDoneMissingCnt;
+      const doneCnt = stageCounts["완료"];
+      const openCnt = Math.max(0, total - doneCnt);
+      const pct = total > 0 ? (doneCnt / total) * 100 : 0;
+      const todayCalCnt = calendarEventsLoaded
+        ? calendarEvents.filter(e => e.date === todayStr).length
+        : records.filter(r => r.workDate === todayStr).length;
+
+      // 상단 요약 줄
+      const subCal = document.getElementById("homeSubTodayCal");
+      if (subCal) subCal.textContent = `${todayCalCnt.toLocaleString()}건`;
+      const subOver = document.getElementById("homeSubOverdue");
+      if (subOver) {
+        subOver.textContent = `지연 ${dueCounts.OVERDUE.toLocaleString()}건`;
+        subOver.className = dueCounts.OVERDUE > 0 ? "font-bold text-[#dc2626] tab-num" : "font-semibold text-slate-600 tab-num";
+      }
+      const subDoc = document.getElementById("homeSubDocMiss");
+      if (subDoc) {
+        subDoc.textContent = `누락 ${docDoneMissingCnt.toLocaleString()}건`;
+        subDoc.className = docDoneMissingCnt > 0 ? "font-bold text-[#dc2626] tab-num" : "font-semibold text-slate-600 tab-num";
+      }
+
+      // 6개 KPI 카드
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v.toLocaleString(); };
+      setTxt("homeKpiTotal", total);
+      setTxt("homeKpiPlanned", stageCounts["작업예정"]);
+      setTxt("homeKpiProgress", stageCounts["진행중"]);
+      setTxt("homeKpiDoc", docWaitTotal);
+      setTxt("homeKpiPack", stageCounts["포장대기"]);
+      setTxt("homeKpiDone", doneCnt);
+
+      // 우선 확인 리스트
+      const priorityItems = [
+        { label: "영업 납기 지연", count: dueCounts.OVERDUE, dot: "#dc2626", activeCls: "text-[#dc2626]", act: "openListFromHome({ due: 'OVERDUE' })" },
+        { label: "서류 누락", count: docDoneMissingCnt, dot: "#dc2626", activeCls: "text-[#dc2626]", act: "openListFromHome({ stage: '서류대기', docSub: 'DONE_MISSING' })" },
+        { label: "포장 대기", count: stageCounts["포장대기"], dot: "#d97706", activeCls: "text-[#b45309]", act: "openListFromHome({ stage: '포장대기' })" },
+        { label: "사진 정리", count: photoTodoCnt, dot: "#185fa8", activeCls: "text-[#185fa8]", act: "openListFromHome({ stage: '사진정리' })" },
+        { label: "납기 미정", count: dueCounts.NONE, dot: "#64748b", activeCls: "text-slate-700", act: "openListFromHome({ due: 'NONE' })" },
+        { label: "현재 보류", count: stageCounts["보류"], dot: stageCounts["보류"] > 0 ? "#dc2626" : "#64748b", activeCls: "text-[#dc2626]", act: "openListFromHome({ stage: '보류' })" }
+      ];
+      const priEl = document.getElementById("homePriorityList");
+      if (priEl) {
+        priEl.innerHTML = priorityItems.map(it => {
+          const valCls = it.count > 0 ? `${it.activeCls} font-bold` : "text-slate-400 font-semibold";
+          return `<button type="button" onclick="${it.act}" class="home-priority-row">
+            <span class="inline-flex items-center gap-2.5"><span class="home-dot" style="background-color:${it.dot};"></span><span class="font-medium">${esc(it.label)}</span></span>
+            <span class="inline-flex items-center gap-2 tab-num"><span class="${valCls}">${it.count.toLocaleString()}건</span><span class="text-slate-300 text-sm leading-none">›</span></span>
+          </button>`;
+        }).join("");
+      }
+
+      // 업무 완료율 도넛 & 하단 바
+      const circ = 2 * Math.PI * 62;
+      const fg = document.getElementById("homeDonutFg");
+      if (fg) {
+        fg.setAttribute("stroke-dasharray", circ.toFixed(2));
+        fg.setAttribute("stroke-dashoffset", (circ * (1 - Math.min(1, Math.max(0, pct / 100)))).toFixed(2));
+      }
+      const pctEl = document.getElementById("homeDonutPct");
+      if (pctEl) pctEl.textContent = `${pct.toFixed(1)}%`;
+      const ratioEl = document.getElementById("homeDonutRatio");
+      if (ratioEl) ratioEl.textContent = `${doneCnt.toLocaleString()} / ${total.toLocaleString()}건`;
+      const doneTxt = document.getElementById("homeDoneCountText");
+      if (doneTxt) doneTxt.textContent = `${doneCnt.toLocaleString()}건`;
+      const openTxt = document.getElementById("homeOpenCountText");
+      if (openTxt) openTxt.textContent = `${openCnt.toLocaleString()}건`;
+      const linBar = document.getElementById("homeDoneLinearBar");
+      if (linBar) linBar.style.width = `${pct.toFixed(1)}%`;
+
+      // 영업 납기 막대
+      const dueSum = dueCounts.OVERDUE + dueCounts.TODAY + dueCounts.SOON + dueCounts.SAFE + dueCounts.NONE;
+      const dueSumEl = document.getElementById("homeDueSumLabel");
+      if (dueSumEl) dueSumEl.textContent = `표시 항목 합계 ${dueSum.toLocaleString()}건`;
+      const dueBars = [
+        { key: "OVERDUE", label: "지연", count: dueCounts.OVERDUE, color: "#d92d20" },
+        { key: "TODAY", label: "오늘", count: dueCounts.TODAY, color: "#ea580c" },
+        { key: "SOON", label: "임박 · 3일", count: dueCounts.SOON, color: "#d18a00" },
+        { key: "SAFE", label: "예정", count: dueCounts.SAFE, color: "#185fa8" },
+        { key: "NONE", label: "납기 미정", count: dueCounts.NONE, color: "#64748b" }
+      ];
+      const dueListEl = document.getElementById("homeDueBarsList");
+      if (dueListEl) {
+        dueListEl.innerHTML = dueBars.map(b => {
+          const wPct = dueSum > 0 ? (b.count / dueSum) * 100 : 0;
+          const minW = b.count > 0 ? "min-width:6px;" : "";
+          return `<button type="button" onclick="openListFromHome({ due: '${b.key}' })" class="home-due-row">
+            <div class="flex items-center justify-between text-[12px] mb-1.5">
+              <span class="font-medium text-slate-600">${esc(b.label)}</span>
+              <strong class="font-bold text-slate-900 tab-num">${b.count.toLocaleString()}건</strong>
+            </div>
+            <div class="home-bar-track">
+              <div class="home-bar-fill" style="width:${wPct.toFixed(1)}%; ${minW} background-color:${b.color};"></div>
+            </div>
+          </button>`;
+        }).join("");
+      }
+
+      // 최근 업무 이력 (최신 5건)
+      const recent = records
+        .filter(r => !r.parentRecordId || !allRecIds.has(r.parentRecordId))
+        .slice()
+        .sort((a, b) => String(b.workDate || "").localeCompare(String(a.workDate || "")) || (b.updatedAt || 0) - (a.updatedAt || 0))
+        .slice(0, 5);
+      const tbody = document.getElementById("homeRecentBody");
+      if (tbody) {
+        if (recent.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-xs text-slate-400">등록된 업무 이력이 없습니다.</td></tr>`;
+        } else {
+          tbody.innerHTML = recent.map(r => {
+            const wk = getEffectiveWorkQty(r);
+            const qtyDisp = wk !== "" ? `${Number(wk).toLocaleString()} ea` : "-";
+            return `<tr onclick="openDetailModal('${esc(r.id)}')">
+              <td class="font-mono text-[12px] text-slate-600 whitespace-nowrap tab-num">${esc(r.workDate || "-")}</td>
+              <td class="font-bold text-[#185fa8] whitespace-nowrap">${esc(r.lotNo || r.workNo || "-")}</td>
+              <td class="text-slate-800 max-w-[320px] truncate" title="${esc(r.productName || "")}">${esc(r.productName || "-")}</td>
+              <td class="text-slate-700 font-medium max-w-[200px] truncate" title="${esc(r.title || "")}">${esc(r.title || "-")}</td>
+              <td class="text-slate-600 whitespace-nowrap tab-num">${esc(qtyDisp)}</td>
+              <td class="whitespace-nowrap">${homeStagePillHtml(r.status)}</td>
+            </tr>`;
+          }).join("");
+        }
+      }
+
+      const foot = document.getElementById("homeFootNote");
+      if (foot) {
+        foot.textContent = docDoneMissingCnt > 0
+          ? `실시간 연동 기준 · 서류 대기 ${docWaitTotal}건에는 완료 후 누락 ${docDoneMissingCnt}건이 함께 표시되며, 단계별 수치는 합산하지 않습니다.`
+          : `실시간 연동 기준 · 각 카드나 항목을 클릭하면 업무 이력 조회에서 해당 조건으로 바로 열립니다.`;
+      }
+    }
+
     window.switchTab = function (tab) {
       currentTab = tab;
-      ["list", "packing", "calendar", "defect", "issue", "trace", "stats", "activity"].forEach(t => {
-        document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tab);
+      ["home", "list", "packing", "calendar", "defect", "issue", "trace", "stats", "activity"].forEach(t => {
+        document.getElementById(`view-${t}`)?.classList.toggle("hidden", t !== tab);
         const btn = document.getElementById(`tab-${t}`);
-        btn.className = `tab-btn dense-tab text-center md:whitespace-nowrap leading-tight${t === tab ? " is-active" : ""}`;
+        if (btn) btn.className = `tab-btn dense-tab text-center md:whitespace-nowrap leading-tight${t === tab ? " is-active" : ""}`;
       });
+      document.getElementById("globalKpiSection")?.classList.toggle("hidden", tab === "home");
+      document.body.classList.toggle("on-home-tab", tab === "home");
+      if (tab === "home") renderHomeDashboard();
       if (tab === "packing") renderPackingQueue();
       if (tab === "calendar") renderCalendarView();
       if (tab === "defect") renderDefectDashboard();
